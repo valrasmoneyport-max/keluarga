@@ -171,6 +171,8 @@ function showMemError(msg) {
 function updateProfileUI() {
   userLabel.textContent = myProfile.display_name || "Keluarga";
   userAvatar.textContent = myProfile.avatar || "😊";
+  const mobileAvatarEl = document.getElementById("mobile-user-avatar");
+  if (mobileAvatarEl) mobileAvatarEl.textContent = myProfile.avatar || "😊";
   userPill.title = isDemo
     ? "Mode Pratinjau — Klik untuk ubah nama panggilan"
     : `${currentUser?.email || ""} — Klik untuk ubah nama panggilan`;
@@ -1377,6 +1379,7 @@ document.getElementById("close-modal-btn").addEventListener("click", closeModal)
 
 document.getElementById("user-pill").addEventListener("click", openProfileModal);
 document.getElementById("mobile-profile-btn").addEventListener("click", openProfileModal);
+document.getElementById("mobile-topbar-profile").addEventListener("click", openProfileModal);
 document.getElementById("close-profile-btn").addEventListener("click", closeProfileModal);
 
 document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
