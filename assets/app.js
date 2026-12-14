@@ -11,6 +11,7 @@ const hasSupabase = Boolean(cleanUrl && anonKey);
 const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
 
 const STORAGE_KEY = "keluargasite_dark_ceria_demo_v2";
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB agar aman untuk kuota & batas unggah Supabase
 
 const EXPENSE_CATEGORIES = [
   "Makan & Belanja",
@@ -62,7 +63,7 @@ const DEFAULT_DEMO = {
     { id: "w2", title: "Mesin Kopi Keluarga ☕", estimated_amount: 1800000, notes: "Biar hemat jajan kopi di luar", status: "ditabung", votes: 2 }
   ],
   memories: [
-    { id: "m1", title: "Piknik Sore di Taman 🧺", story: "Tawa, angin sore, dan es krim bareng keluarga kecil kita. Sederhana tapi bikin bahagia!", memory_date: todayIso(), photo_url: "", photo_path: "" }
+    { id: "m1", title: "Piknik Sore di Taman 🧺", story: "Tawa, angin sore, dan es krim bareng keluarga kecil kita. Sederhana tapi bikin bahagia!", memory_date: todayIso(), photo_url: "", photo_path: "", media_type: "image" }
   ]
 };
 
@@ -73,8 +74,10 @@ let state = { transactions: [], goals: [], wishlist: [], memories: [] };
 const authView = document.getElementById("auth-view");
 const appView = document.getElementById("app-view");
 const userLabel = document.getElementById("user-label");
+const userPill = document.getElementById("user-pill");
 const noticeEl = document.getElementById("app-notice");
 const modalBackdrop = document.getElementById("modal-backdrop");
+const memErrorEl = document.getElementById("mem-error");
 
 function formatRp(val) {
   return new Intl.NumberFormat("id-ID", {
@@ -99,6 +102,12 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+function isVideoMemory(mem) {
+  if (mem.media_type === "video") return true;
+  const path = String(mem.photo_path || "");
+  return /\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(path);
+}
+
 function showNotice(msg) {
   if (!msg) {
     noticeEl.hidden = true;
@@ -107,6 +116,16 @@ function showNotice(msg) {
   }
   noticeEl.hidden = false;
   noticeEl.textContent = msg;
+}
+
+function showMemError(msg) {
+  if (!msg) {
+    memErrorEl.hidden = true;
+    memErrorEl.textContent = "";
+    return;
+  }
+  memErrorEl.hidden = false;
+  memErrorEl.textContent = msg;
 }
 
 function updateGreeting(nameLabel) {
@@ -178,6 +197,7 @@ function setTxType(txType) {
 }
 
 function openModal(pane = "tx") {
+  showMemError("");
   switchModalPane(pane);
   modalBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
@@ -198,26 +218,36 @@ function switchModalPane(pane) {
 }
 
 async function compressImage(file) {
-  const bitmap = await createImageBitmap(file);
-  const maxDim = 1440;
-  let { width, height } = bitmap;
-  if (width > maxDim || height > maxDim) {
-    if (width >= height) {
-      height = Math.round((height * maxDim) / width);
-      width = maxDim;
-    } else {
-      width = Math.round((width * maxDim) / height);
-      height = maxDim;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1440;
+    let { width, height } = bitmap;
+    if (width > maxDim || height > maxDim) {
+      if (width >= height) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
     }
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
 
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.78);
-  });
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.78);
+    });
+    if (blob) {
+      return { blob, ext: "jpg", contentType: "image/jpeg" };
+    }
+  } catch {
+    // Fallback ke file asli jika browser tidak mendukung decode format gambar tertentu
+  }
+
+  const fallbackExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  return { blob: file, ext: fallbackExt, contentType: file.type || "image/jpeg" };
 }
 
 async function loadFromSupabase() {
@@ -488,19 +518,28 @@ function renderMemories() {
   }
 
   el.innerHTML = state.memories
-    .map((m) => `
-      <article class="card memory-card">
-        ${m.photo_url ? `<img class="memory-photo" src="${m.photo_url}" alt="${escapeHtml(m.title)}" />` : `<div class="memory-placeholder">🏡✨</div>`}
-        <div class="memory-body">
-          <div class="card-top-row">
-            <h3>${escapeHtml(m.title)}</h3>
-            <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+    .map((m) => {
+      let mediaHtml = `<div class="memory-placeholder">🏡✨</div>`;
+      if (m.photo_url) {
+        mediaHtml = isVideoMemory(m)
+          ? `<video class="memory-video" controls playsinline preload="metadata" src="${m.photo_url}"></video>`
+          : `<img class="memory-photo" src="${m.photo_url}" alt="${escapeHtml(m.title)}" />`;
+      }
+
+      return `
+        <article class="card memory-card">
+          ${mediaHtml}
+          <div class="memory-body">
+            <div class="card-top-row">
+              <h3>${escapeHtml(m.title)}</h3>
+              <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+            </div>
+            <div class="muted xs" style="margin-top:4px;">📅 ${escapeHtml(formatDateId(m.memory_date))}</div>
+            ${m.story ? `<p class="memory-story">${escapeHtml(m.story)}</p>` : ""}
           </div>
-          <div class="muted xs" style="margin-top:4px;">📅 ${escapeHtml(formatDateId(m.memory_date))}</div>
-          ${m.story ? `<p class="memory-story">${escapeHtml(m.story)}</p>` : ""}
-        </div>
-      </article>
-    `)
+        </article>
+      `;
+    })
     .join("");
 
   el.querySelectorAll("[data-del-mem]").forEach((b) => {
@@ -716,20 +755,55 @@ async function deleteWishlist(id) {
 }
 
 async function addMemory({ title, story, memory_date, file }) {
+  const isVideo = Boolean(file && (file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(file.name || "")));
+
+  if (isVideo && file.size > MAX_VIDEO_BYTES) {
+    return {
+      ok: false,
+      error: "Ukuran video maksimal 25 MB agar hemat kuota storage dan tidak gagal saat diunggah."
+    };
+  }
+
   if (isDemo) {
-    const photoUrl = file ? URL.createObjectURL(file) : "";
-    state.memories.unshift({ id: "m-" + Date.now(), title, story, memory_date, photo_url: photoUrl, photo_path: "" });
+    const previewUrl = file ? URL.createObjectURL(file) : "";
+    state.memories.unshift({
+      id: "m-" + Date.now(),
+      title,
+      story,
+      memory_date,
+      photo_url: previewUrl,
+      photo_path: "",
+      media_type: isVideo ? "video" : "image"
+    });
     saveDemoState();
     renderMemories();
-    return;
+    return { ok: true };
   }
 
   let photoPath = null;
   if (file) {
-    const compressed = await compressImage(file);
-    photoPath = `${currentUser.id}/${Date.now()}.jpg`;
-    const { error: upErr } = await supabase.storage.from("family-memories").upload(photoPath, compressed);
-    if (upErr) return showNotice(`Gagal unggah foto: ${upErr.message}`);
+    let uploadBody = file;
+    let ext = "jpg";
+    let contentType = file.type || "application/octet-stream";
+
+    if (isVideo) {
+      ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      contentType = file.type || "video/mp4";
+    } else {
+      const processed = await compressImage(file);
+      uploadBody = processed.blob;
+      ext = processed.ext;
+      contentType = processed.contentType;
+    }
+
+    photoPath = `${currentUser.id}/${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from("family-memories")
+      .upload(photoPath, uploadBody, { contentType, upsert: false });
+
+    if (upErr) {
+      return { ok: false, error: `Gagal unggah file: ${upErr.message}` };
+    }
   }
 
   const { data, error } = await supabase
@@ -737,7 +811,10 @@ async function addMemory({ title, story, memory_date, file }) {
     .insert([{ title, story, memory_date, photo_path: photoPath, created_by: currentUser.id }])
     .select()
     .single();
-  if (error) return showNotice(`Gagal simpan kenangan: ${error.message}`);
+
+  if (error) {
+    return { ok: false, error: `Gagal simpan data kenangan: ${error.message}` };
+  }
 
   let photoUrl = "";
   if (photoPath) {
@@ -745,8 +822,9 @@ async function addMemory({ title, story, memory_date, file }) {
     photoUrl = signed?.signedUrl || "";
   }
 
-  state.memories.unshift({ ...data, photo_url: photoUrl });
+  state.memories.unshift({ ...data, photo_url: photoUrl, media_type: isVideo ? "video" : "image" });
   renderMemories();
+  return { ok: true };
 }
 
 async function deleteMemory(id) {
@@ -776,7 +854,8 @@ function enterApp(user, demo = false) {
 
   const rawName = demo ? "Keluarga" : (user.email || "Keluarga").split("@")[0];
   const niceName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-  userLabel.textContent = demo ? "Mode Pratinjau" : user.email;
+  userLabel.textContent = demo ? "Pratinjau" : niceName;
+  userPill.title = demo ? "Mode Pratinjau Contoh Data" : (user.email || niceName);
   updateGreeting(niceName);
 
   if (demo) {
@@ -925,25 +1004,35 @@ document.getElementById("wish-form").addEventListener("submit", async (e) => {
   switchTab("wishlist");
 });
 
-document.getElementById("mem-form").addEventListener("submit", async (e) => {
+document.getElementById("memory-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  showMemError("");
   const title = document.getElementById("mem-title").value.trim();
   if (!title) return;
 
   const btn = document.getElementById("mem-submit-btn");
   btn.disabled = true;
-  btn.textContent = "Menyimpan kenangan...";
+  btn.textContent = "Mengunggah & menyimpan...";
+
   try {
-    await addMemory({
+    const result = await addMemory({
       title,
       memory_date: document.getElementById("mem-date").value,
       story: document.getElementById("mem-story").value.trim(),
       file: document.getElementById("mem-file").files[0] || null
     });
+
+    if (!result.ok) {
+      showMemError(result.error || "Gagal menyimpan kenangan.");
+      return;
+    }
+
     e.target.reset();
     document.getElementById("mem-date").value = todayIso();
     closeModal();
     switchTab("memories");
+  } catch (err) {
+    showMemError(err?.message || "Terjadi kendala saat mengunggah file.");
   } finally {
     btn.disabled = false;
     btn.textContent = "Simpan Kenangan 📸";
