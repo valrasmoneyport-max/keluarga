@@ -10,8 +10,8 @@ const anonKey = String(cfg.SUPABASE_ANON_KEY || "").trim();
 const hasSupabase = Boolean(cleanUrl && anonKey);
 const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
 
-const STORAGE_KEY = "keluargasite_dark_ceria_demo_v2";
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // 25 MB agar aman untuk kuota & batas unggah Supabase
+const STORAGE_KEY = "keluargasite_dark_ceria_v4_demo";
+const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 const EXPENSE_CATEGORIES = [
   "Makan & Belanja",
@@ -46,38 +46,58 @@ function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function currentMonthKey() {
+  return todayIso().slice(0, 7);
+}
+
 const DEFAULT_DEMO = {
+  profile: { display_name: "Ayah", avatar: "👨🏻" },
+  profilesMap: {
+    "demo-ayah": { display_name: "Ayah", avatar: "👨🏻" },
+    "demo-bunda": { display_name: "Bunda", avatar: "👩🏻" }
+  },
   transactions: [
-    { id: "d1", type: "income", category: "Gaji", amount: 6500000, description: "Gaji Bulanan Ayah", tx_date: todayIso(), savings_goal_id: null },
-    { id: "d2", type: "expense", category: "Makan & Belanja", amount: 420000, description: "Belanja Sayur & Buah Mingguan", tx_date: todayIso(), savings_goal_id: null },
-    { id: "d3", type: "saving", category: "Setoran Target Tabungan", amount: 500000, description: "Setor: Dana Liburan Keluarga", tx_date: todayIso(), savings_goal_id: "g1" },
-    { id: "d4", type: "expense", category: "Tagihan & Rumah", amount: 350000, description: "Listrik & WiFi Rumah", tx_date: todayIso(), savings_goal_id: null },
-    { id: "d5", type: "expense", category: "Jajan & Hiburan", amount: 125000, description: "Es Krim & Kopi Sore Bareng", tx_date: todayIso(), savings_goal_id: null }
+    { id: "d1", type: "income", category: "Gaji", amount: 6500000, description: "Gaji Bulanan Ayah", tx_date: todayIso(), savings_goal_id: null, created_by: "demo-ayah" },
+    { id: "d2", type: "expense", category: "Makan & Belanja", amount: 420000, description: "Belanja Sayur & Buah Mingguan", tx_date: todayIso(), savings_goal_id: null, created_by: "demo-bunda" },
+    { id: "d3", type: "saving", category: "Setoran Target Tabungan", amount: 500000, description: "Setor: Dana Liburan Keluarga", tx_date: todayIso(), savings_goal_id: "g1", created_by: "demo-ayah" },
+    { id: "d4", type: "expense", category: "Tagihan & Rumah", amount: 350000, description: "Listrik & WiFi Rumah", tx_date: todayIso(), savings_goal_id: null, created_by: "demo-ayah" },
+    { id: "d5", type: "expense", category: "Jajan & Hiburan", amount: 125000, description: "Es Krim & Kopi Sore Bareng", tx_date: todayIso(), savings_goal_id: null, created_by: "demo-bunda" }
   ],
   goals: [
-    { id: "g1", title: "Dana Liburan Keluarga ✈️", target_amount: 5000000, current_amount: 2750000, target_date: "2027-06-15" },
-    { id: "g2", title: "Sepeda Baru Adek 🚲", target_amount: 2000000, current_amount: 1400000, target_date: "2027-02-01" }
+    { id: "g1", title: "Dana Liburan Keluarga ✈️", target_amount: 5000000, current_amount: 2750000, target_date: "2027-06-15", created_by: "demo-ayah" },
+    { id: "g2", title: "Sepeda Baru Adek 🚲", target_amount: 2000000, current_amount: 1400000, target_date: "2027-02-01", created_by: "demo-bunda" }
   ],
   wishlist: [
-    { id: "w1", title: "Staycation Akhir Pekan 🏕️", estimated_amount: 2500000, notes: "Cari penginapan dengan taman luas untuk anak-anak", status: "ide", votes: 3 },
-    { id: "w2", title: "Mesin Kopi Keluarga ☕", estimated_amount: 1800000, notes: "Biar hemat jajan kopi di luar", status: "ditabung", votes: 2 }
+    { id: "w1", title: "Staycation Akhir Pekan 🏕️", estimated_amount: 2500000, notes: "Cari penginapan dengan taman luas untuk anak-anak", status: "ide", votes: 3, created_by: "demo-bunda" },
+    { id: "w2", title: "Mesin Kopi Keluarga ☕", estimated_amount: 1800000, notes: "Biar hemat jajan kopi di luar", status: "ditabung", votes: 2, created_by: "demo-ayah" }
   ],
   memories: [
-    { id: "m1", title: "Piknik Sore di Taman 🧺", story: "Tawa, angin sore, dan es krim bareng keluarga kecil kita. Sederhana tapi bikin bahagia!", memory_date: todayIso(), photo_url: "", photo_path: "", media_type: "image" }
+    { id: "m1", title: "Piknik Sore di Taman 🧺", story: "Tawa, angin sore, dan es krim bareng keluarga kecil kita. Sederhana tapi bikin bahagia!", memory_date: todayIso(), photo_url: "", photo_path: "", media_type: "image", created_by: "demo-bunda" }
   ]
 };
 
 let isDemo = false;
 let currentUser = null;
+let myProfile = { display_name: "Keluarga", avatar: "😊" };
+let profilesMap = {};
+let selectedMonth = currentMonthKey();
+let txSearchQuery = "";
+let deferredInstallPrompt = null;
+
 let state = { transactions: [], goals: [], wishlist: [], memories: [] };
 
 const authView = document.getElementById("auth-view");
 const appView = document.getElementById("app-view");
 const userLabel = document.getElementById("user-label");
+const userAvatar = document.getElementById("user-avatar");
 const userPill = document.getElementById("user-pill");
 const noticeEl = document.getElementById("app-notice");
 const modalBackdrop = document.getElementById("modal-backdrop");
+const profileBackdrop = document.getElementById("profile-backdrop");
 const memErrorEl = document.getElementById("mem-error");
+const lightboxEl = document.getElementById("lightbox");
+const desktopInstallBtn = document.getElementById("install-pwa-btn");
+const mobileInstallBtn = document.getElementById("mobile-install-btn");
 
 function formatRp(val) {
   return new Intl.NumberFormat("id-ID", {
@@ -94,6 +114,14 @@ function formatDateId(dateStr) {
   return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(d);
 }
 
+function formatMonthLabel(ym) {
+  if (ym === "all") return "Semua Bulan";
+  const [y, m] = ym.split("-");
+  const d = new Date(Number(y), Number(m) - 1, 1);
+  if (Number.isNaN(d.getTime())) return ym;
+  return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(d);
+}
+
 function escapeHtml(str) {
   return String(str || "")
     .replaceAll("&", "&amp;")
@@ -106,6 +134,18 @@ function isVideoMemory(mem) {
   if (mem.media_type === "video") return true;
   const path = String(mem.photo_path || "");
   return /\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(path);
+}
+
+function getAuthorBadge(userId) {
+  if (!userId) return "";
+  const p = profilesMap[userId];
+  if (p && p.display_name) {
+    return `<span class="author-tag">${escapeHtml(p.avatar || "👤")} ${escapeHtml(p.display_name)}</span>`;
+  }
+  if (currentUser && userId === currentUser.id) {
+    return `<span class="author-tag">${escapeHtml(myProfile.avatar)} ${escapeHtml(myProfile.display_name)}</span>`;
+  }
+  return "";
 }
 
 function showNotice(msg) {
@@ -128,7 +168,13 @@ function showMemError(msg) {
   memErrorEl.textContent = msg;
 }
 
-function updateGreeting(nameLabel) {
+function updateProfileUI() {
+  userLabel.textContent = myProfile.display_name || "Keluarga";
+  userAvatar.textContent = myProfile.avatar || "😊";
+  userPill.title = isDemo
+    ? "Mode Pratinjau — Klik untuk ubah nama panggilan"
+    : `${currentUser?.email || ""} — Klik untuk ubah nama panggilan`;
+
   const hour = new Date().getHours();
   let sapaan = "Halo";
   let emoji = "✨";
@@ -146,7 +192,7 @@ function updateGreeting(nameLabel) {
     emoji = "🌙✨";
   }
 
-  document.getElementById("greeting-title").textContent = `${sapaan}, ${nameLabel}! ${emoji}`;
+  document.getElementById("greeting-title").textContent = `${sapaan}, ${myProfile.display_name}! ${emoji}`;
   document.getElementById("greeting-date").textContent = new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     day: "numeric",
@@ -156,17 +202,40 @@ function updateGreeting(nameLabel) {
 }
 
 function saveDemoState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({
+      profile: myProfile,
+      profilesMap,
+      ...state
+    })
+  );
 }
 
 function loadDemoState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) {
-    state = structuredClone(DEFAULT_DEMO);
+    const cloned = structuredClone(DEFAULT_DEMO);
+    myProfile = cloned.profile;
+    profilesMap = cloned.profilesMap;
+    state = {
+      transactions: cloned.transactions,
+      goals: cloned.goals,
+      wishlist: cloned.wishlist,
+      memories: cloned.memories
+    };
     saveDemoState();
     return;
   }
-  state = JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  myProfile = parsed.profile || { display_name: "Ayah", avatar: "👨🏻" };
+  profilesMap = parsed.profilesMap || DEFAULT_DEMO.profilesMap;
+  state = {
+    transactions: parsed.transactions || [],
+    goals: parsed.goals || [],
+    wishlist: parsed.wishlist || [],
+    memories: parsed.memories || []
+  };
 }
 
 function switchTab(tabName) {
@@ -196,15 +265,158 @@ function setTxType(txType) {
   if (!isSaving) populateCategories(txType);
 }
 
-function openModal(pane = "tx") {
+function resetModalForms() {
+  document.getElementById("modal-title").textContent = "Tambah Data Baru ✨";
+  document.getElementById("modal-switcher").hidden = false;
+
+  document.getElementById("tx-form").reset();
+  document.getElementById("tx-edit-id").value = "";
+  document.getElementById("tx-date").value = todayIso();
+  setTxType("expense");
+  document.getElementById("tx-submit-btn").textContent = "Simpan Transaksi ✨";
+
+  document.getElementById("goal-form").reset();
+  document.getElementById("goal-edit-id").value = "";
+  document.getElementById("goal-current-wrap").hidden = true;
+  document.getElementById("goal-submit-btn").textContent = "Buat Target Tabungan 🎯";
+
+  document.getElementById("wish-form").reset();
+  document.getElementById("wish-edit-id").value = "";
+  document.getElementById("wish-submit-btn").textContent = "Tambah ke Papan Wishlist 🎁";
+
+  document.getElementById("memory-form").reset();
+  document.getElementById("mem-edit-id").value = "";
+  document.getElementById("mem-date").value = todayIso();
+  document.getElementById("mem-file-label").textContent = "Foto atau Video Kenangan (foto dikompresi otomatis, video maks. 25 MB)";
+  document.getElementById("mem-submit-btn").textContent = "Simpan Kenangan 📸";
   showMemError("");
+}
+
+function openModal(pane = "tx") {
+  resetModalForms();
   switchModalPane(pane);
+  modalBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function openEditTransaction(id) {
+  const tx = state.transactions.find((t) => t.id === id);
+  if (!tx) return;
+  resetModalForms();
+  document.getElementById("modal-title").textContent = "✏️ Edit Transaksi";
+  document.getElementById("modal-switcher").hidden = true;
+  switchModalPane("tx");
+
+  document.getElementById("tx-edit-id").value = tx.id;
+  setTxType(tx.type || "expense");
+  document.getElementById("tx-amount").value = tx.amount;
+  document.getElementById("tx-date").value = tx.tx_date || todayIso();
+  if (tx.type === "saving") {
+    document.getElementById("tx-goal").value = tx.savings_goal_id || "";
+  } else {
+    document.getElementById("tx-category").value = tx.category;
+  }
+  document.getElementById("tx-desc").value = tx.description || "";
+  document.getElementById("tx-submit-btn").textContent = "Simpan Perubahan ✨";
+
+  modalBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function openEditGoal(id) {
+  const g = state.goals.find((x) => x.id === id);
+  if (!g) return;
+  resetModalForms();
+  document.getElementById("modal-title").textContent = "✏️ Edit Target Tabungan";
+  document.getElementById("modal-switcher").hidden = true;
+  switchModalPane("goal");
+
+  document.getElementById("goal-edit-id").value = g.id;
+  document.getElementById("goal-title").value = g.title || "";
+  document.getElementById("goal-target").value = g.target_amount || "";
+  document.getElementById("goal-date").value = g.target_date || "";
+  document.getElementById("goal-current-wrap").hidden = false;
+  document.getElementById("goal-current").value = g.current_amount || 0;
+  document.getElementById("goal-submit-btn").textContent = "Simpan Perubahan 🎯";
+
+  modalBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function openEditWishlist(id) {
+  const w = state.wishlist.find((x) => x.id === id);
+  if (!w) return;
+  resetModalForms();
+  document.getElementById("modal-title").textContent = "✏️ Edit Wishlist";
+  document.getElementById("modal-switcher").hidden = true;
+  switchModalPane("wish");
+
+  document.getElementById("wish-edit-id").value = w.id;
+  document.getElementById("wish-title").value = w.title || "";
+  document.getElementById("wish-amount").value = w.estimated_amount || "";
+  document.getElementById("wish-notes").value = w.notes || "";
+  document.getElementById("wish-submit-btn").textContent = "Simpan Perubahan 🎁";
+
+  modalBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function openEditMemory(id) {
+  const m = state.memories.find((x) => x.id === id);
+  if (!m) return;
+  resetModalForms();
+  document.getElementById("modal-title").textContent = "✏️ Edit Kenangan";
+  document.getElementById("modal-switcher").hidden = true;
+  switchModalPane("memory");
+
+  document.getElementById("mem-edit-id").value = m.id;
+  document.getElementById("mem-title").value = m.title || "";
+  document.getElementById("mem-date").value = m.memory_date || todayIso();
+  document.getElementById("mem-story").value = m.story || "";
+  document.getElementById("mem-file-label").textContent = "Ganti Foto / Video (kosongkan jika tidak ingin mengganti)";
+  document.getElementById("mem-submit-btn").textContent = "Simpan Perubahan 📸";
+
   modalBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
 }
 
 function closeModal() {
   modalBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function openProfileModal() {
+  document.getElementById("profile-name").value = myProfile.display_name || "";
+  setSelectedAvatar(myProfile.avatar || "😊");
+  const st = document.getElementById("profile-status");
+  st.hidden = true;
+  st.textContent = "";
+  profileBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeProfileModal() {
+  profileBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function setSelectedAvatar(emoji) {
+  document.getElementById("profile-avatar").value = emoji;
+  document.querySelectorAll("#avatar-picker .avatar-opt").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.avatar === emoji);
+  });
+}
+
+function openLightbox(src, caption) {
+  document.getElementById("lightbox-img").src = src;
+  document.getElementById("lightbox-caption").textContent = caption || "";
+  lightboxEl.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  lightboxEl.hidden = true;
+  document.getElementById("lightbox-img").src = "";
   document.body.style.overflow = "";
 }
 
@@ -243,11 +455,31 @@ async function compressImage(file) {
       return { blob, ext: "jpg", contentType: "image/jpeg" };
     }
   } catch {
-    // Fallback ke file asli jika browser tidak mendukung decode format gambar tertentu
+    // fallback file asli
   }
 
   const fallbackExt = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   return { blob: file, ext: fallbackExt, contentType: file.type || "image/jpeg" };
+}
+
+async function loadProfilesQuietly() {
+  if (!supabase || isDemo) return;
+  try {
+    const { data, error } = await supabase.from("family_profiles").select("id, display_name, avatar");
+    if (!error && Array.isArray(data)) {
+      const map = {};
+      data.forEach((p) => {
+        map[p.id] = { display_name: p.display_name, avatar: p.avatar || "😊" };
+      });
+      profilesMap = map;
+      if (currentUser && map[currentUser.id]) {
+        myProfile = { ...myProfile, ...map[currentUser.id] };
+        updateProfileUI();
+      }
+    }
+  } catch {
+    // Tabel family_profiles opsional
+  }
 }
 
 async function loadFromSupabase() {
@@ -264,6 +496,8 @@ async function loadFromSupabase() {
     showNotice(`Gagal memuat data Supabase: ${firstErr.message}`);
     return;
   }
+
+  await loadProfilesQuietly();
 
   const memories = await Promise.all(
     (memRes.data || []).map(async (m) => {
@@ -282,22 +516,58 @@ async function loadFromSupabase() {
   renderAll();
 }
 
+function renderMonthFilterOptions() {
+  const select = document.getElementById("month-filter");
+  const months = new Set([currentMonthKey()]);
+  state.transactions.forEach((t) => {
+    if (t.tx_date && t.tx_date.length >= 7) {
+      months.add(t.tx_date.slice(0, 7));
+    }
+  });
+  const sorted = Array.from(months).sort((a, b) => b.localeCompare(a));
+  if (selectedMonth !== "all" && !sorted.includes(selectedMonth)) {
+    selectedMonth = currentMonthKey();
+  }
+
+  select.innerHTML = [
+    ...sorted.map((ym) => `<option value="${ym}">${escapeHtml(formatMonthLabel(ym))}</option>`),
+    `<option value="all">📅 Semua Waktu</option>`
+  ].join("");
+  select.value = selectedMonth;
+}
+
 function renderAll() {
+  renderMonthFilterOptions();
   renderFinance();
   renderGoalsAndWishlist();
   renderMemories();
 }
 
 function renderFinance() {
-  const income = state.transactions.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-  const expense = state.transactions.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
-  const saving = state.transactions.filter((t) => t.type === "saving").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const periodTx = selectedMonth === "all"
+    ? state.transactions
+    : state.transactions.filter((t) => (t.tx_date || "").startsWith(selectedMonth));
+
+  const q = txSearchQuery.trim().toLowerCase();
+  const visibleTx = q
+    ? periodTx.filter((t) =>
+        String(t.description || "").toLowerCase().includes(q) ||
+        String(t.category || "").toLowerCase().includes(q)
+      )
+    : periodTx;
+
+  const income = periodTx.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expense = periodTx.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const saving = periodTx.filter((t) => t.type === "saving").reduce((s, t) => s + Number(t.amount || 0), 0);
   const balance = income - expense - saving;
 
+  const periodText = formatMonthLabel(selectedMonth);
   document.getElementById("sum-income").textContent = formatRp(income);
   document.getElementById("sum-expense").textContent = formatRp(expense);
   document.getElementById("sum-balance").textContent = formatRp(balance);
-  document.getElementById("sum-saving-note").textContent = `Total setor tabungan: ${formatRp(saving)}`;
+  document.getElementById("sum-saving-note").textContent = `Setor tabungan (${periodText}): ${formatRp(saving)}`;
+  document.getElementById("period-income-note").textContent = `Periode ${periodText}`;
+  document.getElementById("period-expense-note").textContent = `Periode ${periodText}`;
 
   const badge = document.getElementById("balance-badge");
   if (balance < 0) {
@@ -313,22 +583,27 @@ function renderFinance() {
     ? state.goals.map((g) => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join("")
     : `<option value="">Belum ada target tabungan</option>`;
 
-  renderExpenseDonut(expense);
+  renderExpenseDonut(periodTx, expense);
   renderFinanceGoalsPreview();
 
   const listEl = document.getElementById("tx-list");
-  if (!state.transactions.length) {
-    listEl.innerHTML = `<div class="empty-state">Belum ada transaksi tercatat. Klik <strong>+ Transaksi</strong> untuk mulai mencatat! ✨</div>`;
+  if (!visibleTx.length) {
+    listEl.innerHTML = `<div class="empty-state">${
+      q
+        ? "Tidak ada transaksi yang cocok dengan pencarianmu."
+        : `Belum ada transaksi di periode <strong>${escapeHtml(periodText)}</strong>. Klik <strong>+ Transaksi</strong> untuk mencatat! ✨`
+    }</div>`;
     return;
   }
 
-  listEl.innerHTML = state.transactions
+  listEl.innerHTML = visibleTx
     .map((tx) => {
       const meta = CATEGORY_META[tx.category] || CATEGORY_META["Lainnya"];
       const isIncome = tx.type === "income";
       const isSaving = tx.type === "saving";
       const sign = isIncome ? "+" : "-";
       const amtClass = isIncome ? "text-mint" : isSaving ? "text-amber" : "text-coral";
+      const author = getAuthorBadge(tx.created_by);
 
       return `
         <div class="tx-row">
@@ -339,11 +614,13 @@ function renderFinance() {
               <div class="tx-meta">
                 <span class="pill ${meta.pill}">${escapeHtml(tx.category)}</span>
                 <span class="muted xs">${escapeHtml(formatDateId(tx.tx_date))}</span>
+                ${author}
               </div>
             </div>
           </div>
           <div class="tx-right">
             <strong class="${amtClass}">${sign}${formatRp(tx.amount)}</strong>
+            <button type="button" class="btn btn-ghost btn-xs" data-edit-tx="${tx.id}" title="Edit">✏️</button>
             <button type="button" class="btn btn-ghost btn-xs" data-del-tx="${tx.id}" title="Hapus">✕</button>
           </div>
         </div>
@@ -351,18 +628,21 @@ function renderFinance() {
     })
     .join("");
 
+  listEl.querySelectorAll("[data-edit-tx]").forEach((btn) => {
+    btn.addEventListener("click", () => openEditTransaction(btn.dataset.editTx));
+  });
   listEl.querySelectorAll("[data-del-tx]").forEach((btn) => {
     btn.addEventListener("click", () => deleteTransaction(btn.dataset.delTx));
   });
 }
 
-function renderExpenseDonut(totalExpense) {
+function renderExpenseDonut(periodTx, totalExpense) {
   const donut = document.getElementById("expense-donut");
   const legend = document.getElementById("expense-legend");
   document.getElementById("donut-total").textContent = formatRp(totalExpense);
 
   const grouped = {};
-  state.transactions
+  periodTx
     .filter((t) => t.type === "expense")
     .forEach((t) => {
       grouped[t.category] = (grouped[t.category] || 0) + Number(t.amount || 0);
@@ -371,7 +651,7 @@ function renderExpenseDonut(totalExpense) {
   const entries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
   if (!entries.length || totalExpense <= 0) {
     donut.style.background = "#222b42";
-    legend.innerHTML = `<p class="muted xs">Belum ada data pengeluaran untuk ditampilkan di grafik.</p>`;
+    legend.innerHTML = `<p class="muted xs">Belum ada data pengeluaran di periode ini.</p>`;
     return;
   }
 
@@ -446,7 +726,11 @@ function renderGoalsAndWishlist() {
           <div class="card">
             <div class="card-top-row">
               <strong>${escapeHtml(g.title)}</strong>
-              <span class="pill pill-mint">${pct}%</span>
+              <div class="card-tools">
+                <span class="pill pill-mint">${pct}%</span>
+                <button type="button" class="btn btn-ghost btn-xs" data-edit-goal="${g.id}" title="Edit target">✏️</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-del-goal="${g.id}" title="Hapus target">✕</button>
+              </div>
             </div>
             <div class="muted xs" style="margin-top:4px;">
               ${formatRp(cur)} dari ${formatRp(g.target_amount)}
@@ -469,6 +753,8 @@ function renderGoalsAndWishlist() {
         if (amt > 0) topUpGoal(form.dataset.topupGoal, amt);
       });
     });
+    goalsEl.querySelectorAll("[data-edit-goal]").forEach((b) => b.addEventListener("click", () => openEditGoal(b.dataset.editGoal)));
+    goalsEl.querySelectorAll("[data-del-goal]").forEach((b) => b.addEventListener("click", () => deleteGoal(b.dataset.delGoal)));
   }
 
   const wishEl = document.getElementById("wish-list");
@@ -490,12 +776,16 @@ function renderGoalsAndWishlist() {
               <strong>${escapeHtml(w.title)}</strong>
               ${statusPill}
             </div>
-            ${Number(w.estimated_amount) > 0 ? `<div class="text-amber xs" style="margin-top:5px;font-weight:600;">Perkiraan: ${formatRp(w.estimated_amount)}</div>` : ""}
+            <div class="tx-meta" style="margin-top:6px;">
+              ${Number(w.estimated_amount) > 0 ? `<span class="text-amber xs" style="font-weight:600;">Perkiraan: ${formatRp(w.estimated_amount)}</span>` : ""}
+              ${getAuthorBadge(w.created_by)}
+            </div>
             ${w.notes ? `<p class="muted small" style="margin:8px 0 0;">${escapeHtml(w.notes)}</p>` : ""}
             <div class="row-actions">
               <button type="button" class="btn btn-glass btn-xs" data-vote="${w.id}">👍 Vote (${w.votes || 0})</button>
               ${w.status === "ide" && Number(w.estimated_amount) > 0 ? `<button type="button" class="btn btn-mint-soft btn-xs" data-promote="${w.id}">🎯 Jadikan Target</button>` : ""}
               ${w.status !== "tercapai" ? `<button type="button" class="btn btn-amber-soft btn-xs" data-achieve="${w.id}">🎉 Tercapai</button>` : ""}
+              <button type="button" class="btn btn-ghost btn-xs" data-edit-wish="${w.id}" title="Edit">✏️</button>
               <button type="button" class="btn btn-ghost btn-xs" data-del-wish="${w.id}">Hapus</button>
             </div>
           </div>
@@ -506,6 +796,7 @@ function renderGoalsAndWishlist() {
     wishEl.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", () => voteWishlist(b.dataset.vote)));
     wishEl.querySelectorAll("[data-promote]").forEach((b) => b.addEventListener("click", () => promoteWishlist(b.dataset.promote)));
     wishEl.querySelectorAll("[data-achieve]").forEach((b) => b.addEventListener("click", () => achieveWishlist(b.dataset.achieve)));
+    wishEl.querySelectorAll("[data-edit-wish]").forEach((b) => b.addEventListener("click", () => openEditWishlist(b.dataset.editWish)));
     wishEl.querySelectorAll("[data-del-wish]").forEach((b) => b.addEventListener("click", () => deleteWishlist(b.dataset.delWish)));
   }
 }
@@ -523,7 +814,7 @@ function renderMemories() {
       if (m.photo_url) {
         mediaHtml = isVideoMemory(m)
           ? `<video class="memory-video" controls playsinline preload="metadata" src="${m.photo_url}"></video>`
-          : `<img class="memory-photo" src="${m.photo_url}" alt="${escapeHtml(m.title)}" />`;
+          : `<img class="memory-photo" data-zoom-src="${m.photo_url}" data-zoom-cap="${escapeHtml(m.title)}" src="${m.photo_url}" alt="${escapeHtml(m.title)}" />`;
       }
 
       return `
@@ -532,9 +823,15 @@ function renderMemories() {
           <div class="memory-body">
             <div class="card-top-row">
               <h3>${escapeHtml(m.title)}</h3>
-              <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+              <div class="card-tools">
+                <button type="button" class="btn btn-ghost btn-xs" data-edit-mem="${m.id}" title="Edit">✏️</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+              </div>
             </div>
-            <div class="muted xs" style="margin-top:4px;">📅 ${escapeHtml(formatDateId(m.memory_date))}</div>
+            <div class="tx-meta" style="margin-top:5px;">
+              <span class="muted xs">📅 ${escapeHtml(formatDateId(m.memory_date))}</span>
+              ${getAuthorBadge(m.created_by)}
+            </div>
             ${m.story ? `<p class="memory-story">${escapeHtml(m.story)}</p>` : ""}
           </div>
         </article>
@@ -542,14 +839,39 @@ function renderMemories() {
     })
     .join("");
 
+  el.querySelectorAll("[data-zoom-src]").forEach((img) => {
+    img.addEventListener("click", () => openLightbox(img.dataset.zoomSrc, img.dataset.zoomCap));
+  });
+  el.querySelectorAll("[data-edit-mem]").forEach((b) => {
+    b.addEventListener("click", () => openEditMemory(b.dataset.editMem));
+  });
   el.querySelectorAll("[data-del-mem]").forEach((b) => {
     b.addEventListener("click", () => deleteMemory(b.dataset.delMem));
   });
 }
 
-async function addTransaction(payload) {
+async function saveTransaction(payload, editId) {
+  if (editId) {
+    if (isDemo) {
+      state.transactions = state.transactions.map((t) => (t.id === editId ? { ...t, ...payload } : t));
+      saveDemoState();
+      renderAll();
+      return;
+    }
+    const { data, error } = await supabase
+      .from("transactions")
+      .update(payload)
+      .eq("id", editId)
+      .select()
+      .single();
+    if (error) return showNotice(`Gagal mengubah transaksi: ${error.message}`);
+    state.transactions = state.transactions.map((t) => (t.id === editId ? data : t));
+    renderAll();
+    return;
+  }
+
   if (isDemo) {
-    state.transactions.unshift({ ...payload, id: "tx-" + Date.now() });
+    state.transactions.unshift({ ...payload, id: "tx-" + Date.now(), created_by: "demo-ayah" });
     if (payload.type === "saving" && payload.savings_goal_id) {
       const g = state.goals.find((x) => x.id === payload.savings_goal_id);
       if (g) g.current_amount = Number(g.current_amount || 0) + Number(payload.amount || 0);
@@ -579,21 +901,41 @@ async function addTransaction(payload) {
 }
 
 async function deleteTransaction(id) {
+  if (!window.confirm("Hapus catatan transaksi ini?")) return;
   if (isDemo) {
     state.transactions = state.transactions.filter((t) => t.id !== id);
     saveDemoState();
-    renderFinance();
+    renderAll();
     return;
   }
   const { error } = await supabase.from("transactions").delete().eq("id", id);
   if (error) return showNotice(error.message);
   state.transactions = state.transactions.filter((t) => t.id !== id);
-  renderFinance();
+  renderAll();
 }
 
-async function addGoal(payload) {
+async function saveGoal(payload, editId) {
+  if (editId) {
+    if (isDemo) {
+      state.goals = state.goals.map((g) => (g.id === editId ? { ...g, ...payload } : g));
+      saveDemoState();
+      renderAll();
+      return;
+    }
+    const { data, error } = await supabase
+      .from("savings_goals")
+      .update(payload)
+      .eq("id", editId)
+      .select()
+      .single();
+    if (error) return showNotice(error.message);
+    state.goals = state.goals.map((g) => (g.id === editId ? data : g));
+    renderAll();
+    return;
+  }
+
   if (isDemo) {
-    state.goals.unshift({ ...payload, id: "g-" + Date.now(), current_amount: 0 });
+    state.goals.unshift({ ...payload, id: "g-" + Date.now(), current_amount: 0, created_by: "demo-ayah" });
     saveDemoState();
     renderAll();
     return;
@@ -610,6 +952,20 @@ async function addGoal(payload) {
   }
 }
 
+async function deleteGoal(id) {
+  if (!window.confirm("Hapus target tabungan ini?")) return;
+  if (isDemo) {
+    state.goals = state.goals.filter((g) => g.id !== id);
+    saveDemoState();
+    renderAll();
+    return;
+  }
+  const { error } = await supabase.from("savings_goals").delete().eq("id", id);
+  if (error) return showNotice(error.message);
+  state.goals = state.goals.filter((g) => g.id !== id);
+  renderAll();
+}
+
 async function topUpGoal(goalId, amt) {
   const g = state.goals.find((x) => x.id === goalId);
   if (!g) return;
@@ -624,7 +980,8 @@ async function topUpGoal(goalId, amt) {
       amount: amt,
       description: `Setor: ${g.title}`,
       tx_date: todayIso(),
-      savings_goal_id: goalId
+      savings_goal_id: goalId,
+      created_by: "demo-ayah"
     });
     saveDemoState();
     renderAll();
@@ -652,9 +1009,28 @@ async function topUpGoal(goalId, amt) {
   renderAll();
 }
 
-async function addWishlist(payload) {
+async function saveWishlist(payload, editId) {
+  if (editId) {
+    if (isDemo) {
+      state.wishlist = state.wishlist.map((w) => (w.id === editId ? { ...w, ...payload } : w));
+      saveDemoState();
+      renderGoalsAndWishlist();
+      return;
+    }
+    const { data, error } = await supabase
+      .from("wishlist_items")
+      .update(payload)
+      .eq("id", editId)
+      .select()
+      .single();
+    if (error) return showNotice(error.message);
+    state.wishlist = state.wishlist.map((w) => (w.id === editId ? data : w));
+    renderGoalsAndWishlist();
+    return;
+  }
+
   if (isDemo) {
-    state.wishlist.unshift({ ...payload, id: "w-" + Date.now(), status: "ide", votes: 1 });
+    state.wishlist.unshift({ ...payload, id: "w-" + Date.now(), status: "ide", votes: 1, created_by: "demo-ayah" });
     saveDemoState();
     renderGoalsAndWishlist();
     return;
@@ -691,7 +1067,7 @@ async function promoteWishlist(id) {
   const targetAmount = Number(w.estimated_amount) || 100000;
 
   if (isDemo) {
-    state.goals.unshift({ id: "g-" + Date.now(), title: w.title, target_amount: targetAmount, current_amount: 0, target_date: "" });
+    state.goals.unshift({ id: "g-" + Date.now(), title: w.title, target_amount: targetAmount, current_amount: 0, target_date: "", created_by: "demo-ayah" });
     w.status = "ditabung";
     saveDemoState();
     renderAll();
@@ -726,7 +1102,7 @@ async function achieveWishlist(id) {
   };
 
   if (isDemo) {
-    state.memories.unshift({ ...memPayload, id: "m-" + Date.now() });
+    state.memories.unshift({ ...memPayload, id: "m-" + Date.now(), created_by: "demo-ayah" });
     saveDemoState();
     renderAll();
     return;
@@ -743,6 +1119,7 @@ async function achieveWishlist(id) {
 }
 
 async function deleteWishlist(id) {
+  if (!window.confirm("Hapus item wishlist ini?")) return;
   if (isDemo) {
     state.wishlist = state.wishlist.filter((x) => x.id !== id);
     saveDemoState();
@@ -754,7 +1131,7 @@ async function deleteWishlist(id) {
   renderGoalsAndWishlist();
 }
 
-async function addMemory({ title, story, memory_date, file }) {
+async function saveMemory({ title, story, memory_date, file }, editId) {
   const isVideo = Boolean(file && (file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(file.name || "")));
 
   if (isVideo && file.size > MAX_VIDEO_BYTES) {
@@ -765,22 +1142,41 @@ async function addMemory({ title, story, memory_date, file }) {
   }
 
   if (isDemo) {
-    const previewUrl = file ? URL.createObjectURL(file) : "";
-    state.memories.unshift({
-      id: "m-" + Date.now(),
-      title,
-      story,
-      memory_date,
-      photo_url: previewUrl,
-      photo_path: "",
-      media_type: isVideo ? "video" : "image"
-    });
+    const previewUrl = file ? URL.createObjectURL(file) : null;
+    if (editId) {
+      state.memories = state.memories.map((m) =>
+        m.id === editId
+          ? {
+              ...m,
+              title,
+              story,
+              memory_date,
+              photo_url: previewUrl !== null ? previewUrl : m.photo_url,
+              media_type: file ? (isVideo ? "video" : "image") : m.media_type
+            }
+          : m
+      );
+    } else {
+      state.memories.unshift({
+        id: "m-" + Date.now(),
+        title,
+        story,
+        memory_date,
+        photo_url: previewUrl || "",
+        photo_path: "",
+        media_type: isVideo ? "video" : "image",
+        created_by: "demo-ayah"
+      });
+    }
     saveDemoState();
     renderMemories();
     return { ok: true };
   }
 
-  let photoPath = null;
+  const existing = editId ? state.memories.find((m) => m.id === editId) : null;
+  let photoPath = existing ? existing.photo_path : null;
+  let newSignedUrl = existing ? existing.photo_url : "";
+
   if (file) {
     let uploadBody = file;
     let ext = "jpg";
@@ -796,14 +1192,36 @@ async function addMemory({ title, story, memory_date, file }) {
       contentType = processed.contentType;
     }
 
-    photoPath = `${currentUser.id}/${Date.now()}.${ext}`;
+    const nextPath = `${currentUser.id}/${Date.now()}.${ext}`;
     const { error: upErr } = await supabase.storage
       .from("family-memories")
-      .upload(photoPath, uploadBody, { contentType, upsert: false });
+      .upload(nextPath, uploadBody, { contentType, upsert: false });
 
     if (upErr) {
       return { ok: false, error: `Gagal unggah file: ${upErr.message}` };
     }
+
+    if (existing && existing.photo_path) {
+      await supabase.storage.from("family-memories").remove([existing.photo_path]);
+    }
+    photoPath = nextPath;
+    const { data: signed } = await supabase.storage.from("family-memories").createSignedUrl(photoPath, 3600);
+    newSignedUrl = signed?.signedUrl || "";
+  }
+
+  if (editId) {
+    const { data, error } = await supabase
+      .from("memories")
+      .update({ title, story, memory_date, photo_path: photoPath })
+      .eq("id", editId)
+      .select()
+      .single();
+    if (error) return { ok: false, error: `Gagal memperbarui kenangan: ${error.message}` };
+    state.memories = state.memories.map((m) =>
+      m.id === editId ? { ...data, photo_url: newSignedUrl, media_type: file ? (isVideo ? "video" : "image") : m.media_type } : m
+    );
+    renderMemories();
+    return { ok: true };
   }
 
   const { data, error } = await supabase
@@ -811,23 +1229,15 @@ async function addMemory({ title, story, memory_date, file }) {
     .insert([{ title, story, memory_date, photo_path: photoPath, created_by: currentUser.id }])
     .select()
     .single();
+  if (error) return { ok: false, error: `Gagal simpan data kenangan: ${error.message}` };
 
-  if (error) {
-    return { ok: false, error: `Gagal simpan data kenangan: ${error.message}` };
-  }
-
-  let photoUrl = "";
-  if (photoPath) {
-    const { data: signed } = await supabase.storage.from("family-memories").createSignedUrl(photoPath, 3600);
-    photoUrl = signed?.signedUrl || "";
-  }
-
-  state.memories.unshift({ ...data, photo_url: photoUrl, media_type: isVideo ? "video" : "image" });
+  state.memories.unshift({ ...data, photo_url: newSignedUrl, media_type: isVideo ? "video" : "image" });
   renderMemories();
   return { ok: true };
 }
 
 async function deleteMemory(id) {
+  if (!window.confirm("Hapus kenangan ini?")) return;
   const m = state.memories.find((x) => x.id === id);
   if (!m) return;
 
@@ -846,22 +1256,50 @@ async function deleteMemory(id) {
   renderMemories();
 }
 
+async function saveProfile(displayName, avatar) {
+  myProfile = { display_name: displayName, avatar };
+  updateProfileUI();
+
+  if (isDemo) {
+    profilesMap["demo-ayah"] = { ...myProfile };
+    saveDemoState();
+    renderAll();
+    return { ok: true, note: "Profil pratinjau tersimpan." };
+  }
+
+  profilesMap[currentUser.id] = { ...myProfile };
+  await supabase.auth.updateUser({ data: { display_name: displayName, avatar } });
+
+  try {
+    await supabase
+      .from("family_profiles")
+      .upsert({ id: currentUser.id, display_name: displayName, avatar });
+  } catch {
+    // Jika tabel family_profiles belum dijalankan, user_metadata tetap sudah tersimpan
+  }
+  renderAll();
+  return { ok: true, note: "Profil berhasil diperbarui!" };
+}
+
 function enterApp(user, demo = false) {
   isDemo = demo;
   currentUser = user;
   authView.hidden = true;
   appView.hidden = false;
 
-  const rawName = demo ? "Keluarga" : (user.email || "Keluarga").split("@")[0];
-  const niceName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-  userLabel.textContent = demo ? "Pratinjau" : niceName;
-  userPill.title = demo ? "Mode Pratinjau Contoh Data" : (user.email || niceName);
-  updateGreeting(niceName);
-
   if (demo) {
     loadDemoState();
+    updateProfileUI();
     renderAll();
   } else {
+    const rawName = (user.email || "Keluarga").split("@")[0];
+    const fallbackName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+    myProfile = {
+      display_name: user.user_metadata?.display_name || fallbackName,
+      avatar: user.user_metadata?.avatar || "😊"
+    };
+    profilesMap[user.id] = { ...myProfile };
+    updateProfileUI();
     loadFromSupabase();
   }
 }
@@ -870,9 +1308,45 @@ function exitApp() {
   isDemo = false;
   currentUser = null;
   closeModal();
+  closeProfileModal();
+  closeLightbox();
   appView.hidden = true;
   authView.hidden = false;
 }
+
+// PWA SERVICE WORKER & INSTALL BUTTON
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+function showInstallButtons(visible) {
+  desktopInstallBtn.hidden = !visible;
+  mobileInstallBtn.hidden = !visible;
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  showInstallButtons(true);
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  showInstallButtons(false);
+});
+
+async function triggerPwaInstall() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  showInstallButtons(false);
+}
+
+desktopInstallBtn.addEventListener("click", triggerPwaInstall);
+mobileInstallBtn.addEventListener("click", triggerPwaInstall);
 
 // INIT DEFAULTS & EVENTS
 document.getElementById("tx-date").value = todayIso();
@@ -887,16 +1361,42 @@ document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
 });
 
+document.getElementById("month-filter").addEventListener("change", (e) => {
+  selectedMonth = e.target.value;
+  renderFinance();
+});
+
+document.getElementById("tx-search").addEventListener("input", (e) => {
+  txSearchQuery = e.target.value || "";
+  renderFinance();
+});
+
 document.getElementById("open-add-modal-btn").addEventListener("click", () => openModal("tx"));
 document.getElementById("mobile-add-btn").addEventListener("click", () => openModal("tx"));
 document.getElementById("close-modal-btn").addEventListener("click", closeModal);
 
+document.getElementById("user-pill").addEventListener("click", openProfileModal);
+document.getElementById("mobile-profile-btn").addEventListener("click", openProfileModal);
+document.getElementById("close-profile-btn").addEventListener("click", closeProfileModal);
+
+document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+lightboxEl.addEventListener("click", (e) => {
+  if (e.target === lightboxEl) closeLightbox();
+});
+
 modalBackdrop.addEventListener("click", (e) => {
   if (e.target === modalBackdrop) closeModal();
 });
+profileBackdrop.addEventListener("click", (e) => {
+  if (e.target === profileBackdrop) closeProfileModal();
+});
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !modalBackdrop.hidden) closeModal();
+  if (e.key === "Escape") {
+    if (!lightboxEl.hidden) closeLightbox();
+    else if (!profileBackdrop.hidden) closeProfileModal();
+    else if (!modalBackdrop.hidden) closeModal();
+  }
 });
 
 document.querySelectorAll("[data-open-modal]").forEach((btn) => {
@@ -909,6 +1409,28 @@ document.querySelectorAll(".modal-tab-btn").forEach((btn) => {
 
 document.querySelectorAll("#tx-type-pills .type-pill").forEach((btn) => {
   btn.addEventListener("click", () => setTxType(btn.dataset.txType));
+});
+
+document.querySelectorAll("#avatar-picker .avatar-opt").forEach((btn) => {
+  btn.addEventListener("click", () => setSelectedAvatar(btn.dataset.avatar));
+});
+
+document.getElementById("profile-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("profile-name").value.trim();
+  const avatar = document.getElementById("profile-avatar").value || "😊";
+  if (!name) return;
+
+  const btn = document.getElementById("profile-submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
+  try {
+    await saveProfile(name, avatar);
+    closeProfileModal();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Simpan Profil ✨";
+  }
 });
 
 document.getElementById("login-form").addEventListener("submit", async (e) => {
@@ -958,48 +1480,58 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
 
 document.getElementById("tx-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const editId = document.getElementById("tx-edit-id").value;
   const type = document.getElementById("tx-type").value;
   const amount = Number(document.getElementById("tx-amount").value);
   if (!amount || amount <= 0) return;
 
-  await addTransaction({
-    type,
-    amount,
-    tx_date: document.getElementById("tx-date").value,
-    category: type === "saving" ? "Setoran Target Tabungan" : document.getElementById("tx-category").value,
-    savings_goal_id: type === "saving" ? document.getElementById("tx-goal").value || null : null,
-    description: document.getElementById("tx-desc").value.trim()
-  });
+  await saveTransaction(
+    {
+      type,
+      amount,
+      tx_date: document.getElementById("tx-date").value,
+      category: type === "saving" ? "Setoran Target Tabungan" : document.getElementById("tx-category").value,
+      savings_goal_id: type === "saving" ? document.getElementById("tx-goal").value || null : null,
+      description: document.getElementById("tx-desc").value.trim()
+    },
+    editId || null
+  );
 
-  document.getElementById("tx-amount").value = "";
-  document.getElementById("tx-desc").value = "";
   closeModal();
 });
 
 document.getElementById("goal-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const editId = document.getElementById("goal-edit-id").value;
   const title = document.getElementById("goal-title").value.trim();
   const target_amount = Number(document.getElementById("goal-target").value);
   const target_date = document.getElementById("goal-date").value || null;
   if (!title || target_amount <= 0) return;
 
-  await addGoal({ title, target_amount, target_date });
-  e.target.reset();
+  const payload = { title, target_amount, target_date };
+  if (editId) {
+    payload.current_amount = Math.max(0, Number(document.getElementById("goal-current").value) || 0);
+  }
+
+  await saveGoal(payload, editId || null);
   closeModal();
   switchTab("wishlist");
 });
 
 document.getElementById("wish-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const editId = document.getElementById("wish-edit-id").value;
   const title = document.getElementById("wish-title").value.trim();
   if (!title) return;
 
-  await addWishlist({
-    title,
-    estimated_amount: Number(document.getElementById("wish-amount").value) || 0,
-    notes: document.getElementById("wish-notes").value.trim()
-  });
-  e.target.reset();
+  await saveWishlist(
+    {
+      title,
+      estimated_amount: Number(document.getElementById("wish-amount").value) || 0,
+      notes: document.getElementById("wish-notes").value.trim()
+    },
+    editId || null
+  );
   closeModal();
   switchTab("wishlist");
 });
@@ -1007,35 +1539,37 @@ document.getElementById("wish-form").addEventListener("submit", async (e) => {
 document.getElementById("memory-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   showMemError("");
+  const editId = document.getElementById("mem-edit-id").value;
   const title = document.getElementById("mem-title").value.trim();
   if (!title) return;
 
   const btn = document.getElementById("mem-submit-btn");
   btn.disabled = true;
-  btn.textContent = "Mengunggah & menyimpan...";
+  btn.textContent = "Menyimpan kenangan...";
 
   try {
-    const result = await addMemory({
-      title,
-      memory_date: document.getElementById("mem-date").value,
-      story: document.getElementById("mem-story").value.trim(),
-      file: document.getElementById("mem-file").files[0] || null
-    });
+    const result = await saveMemory(
+      {
+        title,
+        memory_date: document.getElementById("mem-date").value,
+        story: document.getElementById("mem-story").value.trim(),
+        file: document.getElementById("mem-file").files[0] || null
+      },
+      editId || null
+    );
 
     if (!result.ok) {
       showMemError(result.error || "Gagal menyimpan kenangan.");
       return;
     }
 
-    e.target.reset();
-    document.getElementById("mem-date").value = todayIso();
     closeModal();
     switchTab("memories");
   } catch (err) {
-    showMemError(err?.message || "Terjadi kendala saat mengunggah file.");
+    showMemError(err?.message || "Terjadi kendala saat menyimpan kenangan.");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Simpan Kenangan 📸";
+    btn.textContent = editId ? "Simpan Perubahan 📸" : "Simpan Kenangan 📸";
   }
 });
 

@@ -2,13 +2,20 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d111d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KeluargaSite" />
   <title>KeluargaSite — Ruang Hangat Keluarga</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/style.css?v=4" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -67,10 +74,11 @@
         </nav>
 
         <div class="topbar-actions">
-          <div class="user-pill" id="user-pill" title="Akun aktif">
-            <span class="user-dot"></span>
+          <button type="button" class="user-pill" id="user-pill" title="Atur nama panggilan & avatar">
+            <span id="user-avatar">😊</span>
             <span id="user-label">Keluarga</span>
-          </div>
+          </button>
+          <button id="install-pwa-btn" type="button" class="btn btn-mint-soft btn-xs" hidden title="Pasang ke layar utama HP">📲 Pasang</button>
           <button id="open-add-modal-btn" type="button" class="btn btn-coral btn-sm-pill">+ Tambah ✨</button>
           <button id="logout-btn" type="button" class="btn btn-ghost btn-icon" title="Keluar">Keluar</button>
         </div>
@@ -83,13 +91,27 @@
           <h1 id="greeting-title">Halo Keluarga! ✨</h1>
           <p id="greeting-date" class="muted small"></p>
         </div>
-        <button type="button" class="btn btn-coral mobile-add-btn" id="mobile-add-btn">+ Tambah Data ✨</button>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-mint-soft btn-xs mobile-install-btn" id="mobile-install-btn" hidden>📲 Pasang App</button>
+          <button type="button" class="btn btn-glass btn-xs mobile-profile-btn" id="mobile-profile-btn">👤 Profil</button>
+          <button type="button" class="btn btn-coral mobile-add-btn" id="mobile-add-btn">+ Tambah Data ✨</button>
+        </div>
       </section>
 
       <div id="app-notice" class="notice" hidden></div>
 
       <!-- TAB 1: KEUANGAN -->
       <section id="tab-finance" class="tab-panel active">
+        <div class="filter-bar">
+          <div class="filter-left">
+            <span class="xs muted">Periode:</span>
+            <select id="month-filter" class="filter-select" aria-label="Filter bulan keuangan"></select>
+          </div>
+          <div class="filter-right">
+            <input id="tx-search" type="search" class="search-input" placeholder="Cari catatan atau kategori..." />
+          </div>
+        </div>
+
         <div class="summary-grid">
           <div class="card hero-balance-card">
             <div class="card-top-row">
@@ -98,7 +120,7 @@
             </div>
             <div id="sum-balance" class="hero-amount">Rp 0</div>
             <div class="hero-foot">
-              <span id="sum-saving-note" class="xs muted-light">Total setor tabungan: Rp 0</span>
+              <span id="sum-saving-note" class="xs muted-light">Setor tabungan: Rp 0</span>
               <svg class="sparkline" viewBox="0 0 120 34" fill="none" aria-hidden="true">
                 <path d="M4 28 C 22 26, 28 14, 46 18 C 64 22, 74 6, 94 12 C 104 15, 110 8, 116 4" stroke="url(#sparkGrad)" stroke-width="3" stroke-linecap="round" />
                 <circle cx="116" cy="4" r="3.5" fill="#2dd4bf" />
@@ -118,7 +140,7 @@
               <span class="dot dot-mint"></span>
             </div>
             <div id="sum-income" class="stat-value text-mint">Rp 0</div>
-            <p class="muted xs stat-sub">Gaji, bonus &amp; hasil usaha</p>
+            <p id="period-income-note" class="muted xs stat-sub">Gaji, bonus &amp; hasil usaha</p>
           </div>
 
           <div class="card stat-card">
@@ -127,7 +149,7 @@
               <span class="dot dot-coral"></span>
             </div>
             <div id="sum-expense" class="stat-value text-coral">Rp 0</div>
-            <p class="muted xs stat-sub">Makan, tagihan &amp; kebutuhan</p>
+            <p id="period-expense-note" class="muted xs stat-sub">Makan, tagihan &amp; kebutuhan</p>
           </div>
         </div>
 
@@ -160,7 +182,7 @@
 
           <div class="card">
             <div class="card-head">
-              <h2>🧾 Riwayat Transaksi Terakhir</h2>
+              <h2>🧾 Riwayat Transaksi</h2>
               <button type="button" class="btn btn-mint-soft btn-xs" data-open-modal="tx">+ Transaksi</button>
             </div>
             <div id="tx-list" class="tx-list"></div>
@@ -225,7 +247,7 @@
     </nav>
   </div>
 
-  <!-- MODAL TAMBAH DATA -->
+  <!-- MODAL TAMBAH / EDIT DATA -->
   <div id="modal-backdrop" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-header">
@@ -233,7 +255,7 @@
         <button type="button" id="close-modal-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
       </div>
 
-      <div class="modal-switcher" role="tablist">
+      <div id="modal-switcher" class="modal-switcher" role="tablist">
         <button type="button" class="modal-tab-btn active" data-modal-pane="tx">💰 Transaksi</button>
         <button type="button" class="modal-tab-btn" data-modal-pane="goal">🎯 Tabungan</button>
         <button type="button" class="modal-tab-btn" data-modal-pane="wish">🎁 Wishlist</button>
@@ -242,6 +264,7 @@
 
       <!-- FORM TRANSAKSI -->
       <form id="tx-form" class="modal-pane active stack">
+        <input type="hidden" id="tx-edit-id" value="" />
         <div class="type-pills" id="tx-type-pills">
           <button type="button" class="type-pill active" data-tx-type="expense">🛍️ Pengeluaran</button>
           <button type="button" class="type-pill" data-tx-type="income">📈 Pemasukan</button>
@@ -271,11 +294,12 @@
             <input id="tx-desc" type="text" placeholder="Misal: Belanja sayur &amp; buah" />
           </label>
         </div>
-        <button type="submit" class="btn btn-coral full-width">Simpan Transaksi ✨</button>
+        <button type="submit" id="tx-submit-btn" class="btn btn-coral full-width">Simpan Transaksi ✨</button>
       </form>
 
       <!-- FORM TARGET TABUNGAN -->
       <form id="goal-form" class="modal-pane stack">
+        <input type="hidden" id="goal-edit-id" value="" />
         <label class="field">
           <span>Nama Target Tabungan</span>
           <input id="goal-title" type="text" required placeholder="Misal: Dana Liburan Keluarga ✈️" />
@@ -290,11 +314,16 @@
             <input id="goal-date" type="date" />
           </label>
         </div>
-        <button type="submit" class="btn btn-mint full-width">Buat Target Tabungan 🎯</button>
+        <label id="goal-current-wrap" class="field" hidden>
+          <span>Dana Terkumpul Saat Ini (Rp)</span>
+          <input id="goal-current" type="number" min="0" step="any" placeholder="0" />
+        </label>
+        <button type="submit" id="goal-submit-btn" class="btn btn-mint full-width">Buat Target Tabungan 🎯</button>
       </form>
 
       <!-- FORM WISHLIST -->
       <form id="wish-form" class="modal-pane stack">
+        <input type="hidden" id="wish-edit-id" value="" />
         <label class="field">
           <span>Ide / Keinginan Keluarga</span>
           <input id="wish-title" type="text" required placeholder="Misal: Staycation Akhir Pekan 🏕️" />
@@ -307,11 +336,12 @@
           <span>Catatan Singkat</span>
           <input id="wish-notes" type="text" placeholder="Cari tempat yang ramah anak..." />
         </label>
-        <button type="submit" class="btn btn-amber full-width">Tambah ke Papan Wishlist 🎁</button>
+        <button type="submit" id="wish-submit-btn" class="btn btn-amber full-width">Tambah ke Papan Wishlist 🎁</button>
       </form>
 
-      <!-- FORM KENANGAN (ID diperbaiki ke memory-form + dukung foto & video) -->
+      <!-- FORM KENANGAN -->
       <form id="memory-form" class="modal-pane stack">
+        <input type="hidden" id="mem-edit-id" value="" />
         <div class="form-grid">
           <label class="field">
             <span>Judul Momen</span>
@@ -327,7 +357,7 @@
           <textarea id="mem-story" rows="3" placeholder="Tuliskan cerita hangat di balik momen ini..."></textarea>
         </label>
         <label class="field">
-          <span>Foto atau Video Kenangan (foto dikompresi otomatis, video maks. 25 MB)</span>
+          <span id="mem-file-label">Foto atau Video Kenangan (foto dikompresi otomatis, video maks. 25 MB)</span>
           <input id="mem-file" type="file" accept="image/*,video/*" />
         </label>
         <p id="mem-error" class="error-text" hidden></p>
@@ -336,7 +366,44 @@
     </div>
   </div>
 
+  <!-- MODAL PROFIL ANGGOTA KELUARGA -->
+  <div id="profile-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="modal-header">
+        <h2 id="profile-modal-title">👤 Profil Anggota Keluarga</h2>
+        <button type="button" id="close-profile-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
+      </div>
+      <form id="profile-form" class="stack">
+        <label class="field">
+          <span>Nama Panggilan (tampil di sapaan &amp; label catatan)</span>
+          <input id="profile-name" type="text" required maxlength="30" placeholder="Misal: Ayah, Bunda, Kakak..." />
+        </label>
+        <div class="field">
+          <span>Pilih Ikon Avatar</span>
+          <div id="avatar-picker" class="avatar-picker">
+            <button type="button" class="avatar-opt" data-avatar="👨🏻">👨🏻</button>
+            <button type="button" class="avatar-opt" data-avatar="👩🏻">👩🏻</button>
+            <button type="button" class="avatar-opt" data-avatar="🧕🏻">🧕🏻</button>
+            <button type="button" class="avatar-opt" data-avatar="🧒🏻">🧒🏻</button>
+            <button type="button" class="avatar-opt" data-avatar="😊">😊</button>
+            <button type="button" class="avatar-opt" data-avatar="🏡">🏡</button>
+          </div>
+          <input type="hidden" id="profile-avatar" value="😊" />
+        </div>
+        <p id="profile-status" class="muted xs" hidden></p>
+        <button type="submit" id="profile-submit-btn" class="btn btn-mint full-width">Simpan Profil ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX FOTO KENANGAN -->
+  <div id="lightbox" class="lightbox" hidden>
+    <button type="button" id="lightbox-close" class="btn btn-glass btn-xs lightbox-close" aria-label="Tutup foto">✕ Tutup</button>
+    <img id="lightbox-img" src="" alt="" />
+    <p id="lightbox-caption" class="small muted-light"></p>
+  </div>
+
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/app.js?v=4"></script>
 </body>
 </html>

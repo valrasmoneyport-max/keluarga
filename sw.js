@@ -1,10 +1,10 @@
-const CACHE_NAME = "keluargasite-v3-shell";
+const CACHE_NAME = "keluargasite-v4-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
-  "./assets/style.css",
-  "./assets/app.js",
+  "./manifest.json",
+  "./assets/style.css?v=4",
+  "./assets/app.js?v=4",
   "./assets/config.js",
   "./assets/icon-192.png",
   "./assets/icon-512.png"
@@ -26,7 +26,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first agar update baru dari GitHub Pages selalu cepat terbaca, fallback cache saat offline
+// Network-first untuk aset situs lokal; jangan intercept request Supabase
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
