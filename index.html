@@ -3,211 +3,336 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeluargaSite — Keuangan, Tabungan, Wishlist & Kenangan</title>
+  <meta name="theme-color" content="#0d111d" />
+  <title>KeluargaSite — Ruang Hangat Keluarga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- AUTH VIEW -->
   <div id="auth-view" class="auth-wrapper">
     <div class="auth-card">
-      <div class="brand">
-        <div class="brand-badge">KS</div>
+      <div class="brand auth-brand">
+        <div class="brand-badge">🏡</div>
         <div>
           <h1>KeluargaSite</h1>
-          <p class="muted">Ruang privat keluarga di GitHub Pages + Supabase</p>
+          <p class="muted small">Ruang hangat &amp; privat keluarga kecil kita</p>
         </div>
       </div>
 
       <form id="login-form" class="stack">
         <label class="field">
           <span>Email Anggota Keluarga</span>
-          <input id="login-email" type="email" required placeholder="nama@keluarga.com" />
+          <input id="login-email" type="email" required placeholder="ayah1@gmail.com" autocomplete="email" />
         </label>
         <label class="field">
           <span>Kata Sandi</span>
-          <input id="login-password" type="password" required placeholder="••••••••" />
+          <input id="login-password" type="password" required placeholder="••••••••" autocomplete="current-password" />
         </label>
         <p id="auth-error" class="error-text" hidden></p>
-        <button type="submit" class="btn btn-primary full-width">Masuk</button>
+        <button type="submit" id="login-submit-btn" class="btn btn-coral full-width">Masuk ke Ruang Keluarga ✨</button>
       </form>
 
       <div class="divider"></div>
       <p class="hint">
-        Belum mengisi konfigurasi Supabase di <code>assets/config.js</code>? Kamu bisa uji coba tampilan dan alurnya dulu:
+        Belum mengisi <code>assets/config.js</code> atau ingin lihat tampilannya dulu?
       </p>
-      <button id="demo-btn" type="button" class="btn btn-secondary full-width">
-        Buka Mode Pratinjau Contoh Data
+      <button id="demo-btn" type="button" class="btn btn-glass full-width">
+        👀 Buka Mode Pratinjau Contoh Data
       </button>
     </div>
   </div>
 
+  <!-- MAIN APP VIEW -->
   <div id="app-view" hidden>
     <header class="topbar">
       <div class="container topbar-inner">
         <div class="brand">
-          <div class="brand-badge">KS</div>
+          <div class="brand-badge">🏡</div>
           <div>
-            <strong>KeluargaSite</strong>
-            <div id="user-label" class="muted small"></div>
+            <strong class="brand-title">KeluargaSite</strong>
+            <div class="muted xs">Ruang Hangat Keluarga</div>
           </div>
         </div>
-        <button id="logout-btn" type="button" class="btn btn-ghost">Keluar</button>
+
+        <nav class="desktop-tabs" aria-label="Navigasi utama">
+          <button type="button" class="tab-btn active" data-tab="finance">💰 Keuangan</button>
+          <button type="button" class="tab-btn" data-tab="wishlist">🎯 Tabungan &amp; Wishlist</button>
+          <button type="button" class="tab-btn" data-tab="memories">📸 Jurnal Kenangan</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="user-pill" title="Akun aktif">
+            <span class="user-dot"></span>
+            <span id="user-label">Keluarga</span>
+          </div>
+          <button id="open-add-modal-btn" type="button" class="btn btn-coral btn-sm-pill">+ Tambah Data ✨</button>
+          <button id="logout-btn" type="button" class="btn btn-ghost btn-icon" title="Keluar">Keluar</button>
+        </div>
       </div>
     </header>
 
     <main class="container main-content">
-      <div id="app-notice" class="notice" hidden></div>
+      <section class="hero-greeting">
+        <div>
+          <h1 id="greeting-title">Halo Keluarga! ✨</h1>
+          <p id="greeting-date" class="muted small"></p>
+        </div>
+        <button type="button" class="btn btn-coral mobile-add-btn" id="mobile-add-btn">+ Tambah Data ✨</button>
+      </section>
 
-      <nav class="tabs" aria-label="Menu utama">
-        <button type="button" class="tab-btn active" data-tab="finance">Keuangan</button>
-        <button type="button" class="tab-btn" data-tab="wishlist">Tabungan &amp; Wishlist</button>
-        <button type="button" class="tab-btn" data-tab="memories">Jurnal Kenangan</button>
-      </nav>
+      <div id="app-notice" class="notice" hidden></div>
 
       <!-- TAB 1: KEUANGAN -->
       <section id="tab-finance" class="tab-panel active">
         <div class="summary-grid">
-          <div class="card">
-            <span class="muted small">Pemasukan</span>
-            <div id="sum-income" class="stat-value income">Rp 0</div>
+          <div class="card hero-balance-card">
+            <div class="card-top-row">
+              <span class="label-soft">Sisa Kas Bersih 💰</span>
+              <span id="balance-badge" class="pill pill-mint">Kas Sehat</span>
+            </div>
+            <div id="sum-balance" class="hero-amount">Rp 0</div>
+            <div class="hero-foot">
+              <span id="sum-saving-note" class="xs muted-light">Total setor tabungan: Rp 0</span>
+              <svg class="sparkline" viewBox="0 0 120 34" fill="none" aria-hidden="true">
+                <path d="M4 28 C 22 26, 28 14, 46 18 C 64 22, 74 6, 94 12 C 104 15, 110 8, 116 4" stroke="url(#sparkGrad)" stroke-width="3" stroke-linecap="round" />
+                <circle cx="116" cy="4" r="3.5" fill="#2dd4bf" />
+                <defs>
+                  <linearGradient id="sparkGrad" x1="4" y1="28" x2="116" y2="4" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#14b8a6" />
+                    <stop offset="1" stop-color="#fbbf24" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
           </div>
-          <div class="card">
-            <span class="muted small">Pengeluaran</span>
-            <div id="sum-expense" class="stat-value expense">Rp 0</div>
+
+          <div class="card stat-card">
+            <div class="card-top-row">
+              <span class="muted small">Pemasukan 📈</span>
+              <span class="dot dot-mint"></span>
+            </div>
+            <div id="sum-income" class="stat-value text-mint">Rp 0</div>
+            <p class="muted xs stat-sub">Gaji, bonus &amp; hasil usaha</p>
           </div>
-          <div class="card">
-            <span class="muted small">Sisa Kas Bersih</span>
-            <div id="sum-balance" class="stat-value">Rp 0</div>
+
+          <div class="card stat-card">
+            <div class="card-top-row">
+              <span class="muted small">Pengeluaran 🛍️</span>
+              <span class="dot dot-coral"></span>
+            </div>
+            <div id="sum-expense" class="stat-value text-coral">Rp 0</div>
+            <p class="muted xs stat-sub">Makan, tagihan &amp; kebutuhan</p>
           </div>
         </div>
 
-        <form id="tx-form" class="card stack">
-          <div class="card-head">
-            <h2>Catat Transaksi Cepat</h2>
-            <select id="tx-type" class="select-inline">
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-              <option value="saving">Setor Tabungan</option>
-            </select>
+        <div class="dashboard-split">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>🍩 Porsi Pengeluaran</h2>
+                <button type="button" class="btn btn-glass btn-xs" data-open-modal="tx">+ Catat</button>
+              </div>
+              <div id="expense-chart-wrap" class="chart-wrap">
+                <div id="expense-donut" class="donut-chart">
+                  <div class="donut-hole">
+                    <span class="xs muted">Keluar</span>
+                    <strong id="donut-total" class="xs">Rp 0</strong>
+                  </div>
+                </div>
+                <div id="expense-legend" class="legend-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>🎯 Progres Tabungan</h2>
+                <button type="button" class="btn btn-glass btn-xs" data-jump-tab="wishlist">Lihat Semua</button>
+              </div>
+              <div id="finance-goals-preview" class="stack-sm"></div>
+            </div>
           </div>
 
-          <div class="form-grid">
-            <label class="field">
-              <span>Nominal (Rp)</span>
-              <input id="tx-amount" type="number" min="1" step="any" required placeholder="50000" />
-            </label>
-            <label class="field">
-              <span>Tanggal</span>
-              <input id="tx-date" type="date" required />
-            </label>
-            <label id="tx-category-wrap" class="field">
-              <span>Kategori</span>
-              <select id="tx-category">
-                <option value="Makan &amp; Belanja">Makan &amp; Belanja</option>
-                <option value="Tagihan &amp; Rumah">Tagihan &amp; Rumah</option>
-                <option value="Transportasi">Transportasi</option>
-                <option value="Anak &amp; Kesehatan">Anak &amp; Kesehatan</option>
-                <option value="Jajan &amp; Hiburan">Jajan &amp; Hiburan</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </label>
-            <label id="tx-goal-wrap" class="field" hidden>
-              <span>Target Tabungan</span>
-              <select id="tx-goal"></select>
-            </label>
-            <label class="field">
-              <span>Catatan Singkat</span>
-              <input id="tx-desc" type="text" placeholder="Misal: Belanja sayur &amp; buah" />
-            </label>
+          <div class="card">
+            <div class="card-head">
+              <h2>🧾 Riwayat Transaksi Terakhir</h2>
+              <button type="button" class="btn btn-mint-soft btn-xs" data-open-modal="tx">+ Transaksi</button>
+            </div>
+            <div id="tx-list" class="tx-list"></div>
           </div>
-
-          <div>
-            <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
-          </div>
-        </form>
-
-        <div class="card stack">
-          <h3>Riwayat Transaksi</h3>
-          <div id="tx-list" class="list-stack"></div>
         </div>
       </section>
 
       <!-- TAB 2: TABUNGAN & WISHLIST -->
-      <section id="tab-wishlist" class="tab-panel stack-lg">
-        <div class="stack">
-          <h2>Target Tabungan Bersama</h2>
-          <form id="goal-form" class="card form-grid">
-            <label class="field span-2">
-              <span>Nama Target</span>
-              <input id="goal-title" type="text" required placeholder="Dana Liburan Keluarga" />
-            </label>
-            <label class="field">
-              <span>Target Nominal (Rp)</span>
-              <input id="goal-target" type="number" min="1" step="any" required placeholder="5000000" />
-            </label>
-            <label class="field">
-              <span>Target Tanggal (Opsional)</span>
-              <input id="goal-date" type="date" />
-            </label>
-            <div class="span-2">
-              <button type="submit" class="btn btn-primary">+ Buat Target Tabungan</button>
+      <section id="tab-wishlist" class="tab-panel">
+        <div class="section-block">
+          <div class="section-header">
+            <div>
+              <h2>🎯 Target Tabungan Bersama</h2>
+              <p class="muted xs">Cicil impian keluarga bareng-bareng dan pantau progresnya</p>
             </div>
-          </form>
-          <div id="goals-list" class="two-col-grid"></div>
+            <button type="button" class="btn btn-mint-soft btn-sm" data-open-modal="goal">+ Buat Target</button>
+          </div>
+          <div id="goals-list" class="cards-grid"></div>
         </div>
 
-        <div class="stack">
-          <h2>Papan Ide &amp; Wishlist Bersama</h2>
-          <form id="wish-form" class="card form-grid">
-            <label class="field">
-              <span>Ide / Keinginan</span>
-              <input id="wish-title" type="text" required placeholder="Weekend Staycation" />
-            </label>
-            <label class="field">
-              <span>Perkiraan Biaya (Rp)</span>
-              <input id="wish-amount" type="number" min="0" step="any" placeholder="2500000" />
-            </label>
-            <label class="field span-2">
-              <span>Catatan Singkat</span>
-              <input id="wish-notes" type="text" placeholder="Catatan rencana atau alasan..." />
-            </label>
-            <div class="span-2">
-              <button type="submit" class="btn btn-accent">+ Tambah ke Wishlist</button>
+        <div class="section-block">
+          <div class="section-header">
+            <div>
+              <h2>🎁 Papan Ide &amp; Wishlist Bersama</h2>
+              <p class="muted xs">Kumpulkan ide liburan atau barang impian lalu vote bersama</p>
             </div>
-          </form>
-          <div id="wish-list" class="two-col-grid"></div>
+            <button type="button" class="btn btn-amber-soft btn-sm" data-open-modal="wish">+ Tambah Ide</button>
+          </div>
+          <div id="wish-list" class="cards-grid"></div>
         </div>
       </section>
 
       <!-- TAB 3: JURNAL KENANGAN -->
-      <section id="tab-memories" class="tab-panel stack">
-        <form id="mem-form" class="card stack">
-          <h2>Tambah Jurnal &amp; Foto Kenangan</h2>
-          <div class="form-grid">
-            <label class="field">
-              <span>Judul Momen</span>
-              <input id="mem-title" type="text" required placeholder="Piknik Sore di Taman" />
-            </label>
-            <label class="field">
-              <span>Tanggal Momen</span>
-              <input id="mem-date" type="date" required />
-            </label>
+      <section id="tab-memories" class="tab-panel">
+        <div class="section-block">
+          <div class="section-header">
+            <div>
+              <h2>📸 Jurnal &amp; Album Kenangan Privat</h2>
+              <p class="muted xs">Simpan momen hangat keluarga lengkap dengan foto yang terkompresi otomatis</p>
+            </div>
+            <button type="button" class="btn btn-coral btn-sm" data-open-modal="memory">+ Simpan Kenangan</button>
           </div>
-          <label class="field">
-            <span>Cerita Singkat</span>
-            <textarea id="mem-story" rows="3" placeholder="Tuliskan cerita hangat di balik momen ini..."></textarea>
-          </label>
-          <label class="field">
-            <span>Foto (otomatis dikompresi di browser sebelum diunggah)</span>
-            <input id="mem-file" type="file" accept="image/*" />
-          </label>
-          <div>
-            <button type="submit" class="btn btn-primary">Simpan Kenangan</button>
-          </div>
-        </form>
-
-        <div id="memories-list" class="two-col-grid"></div>
+          <div id="memories-list" class="memories-grid"></div>
+        </div>
       </section>
     </main>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-nav" aria-label="Menu bawah HP">
+      <button type="button" class="mobile-tab-btn active" data-tab="finance">
+        <span class="m-icon">💰</span>
+        <span>Keuangan</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-tab="wishlist">
+        <span class="m-icon">🎯</span>
+        <span>Tabungan</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-tab="memories">
+        <span class="m-icon">📸</span>
+        <span>Kenangan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL TAMBAH DATA -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Tambah Data Baru ✨</h2>
+        <button type="button" id="close-modal-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-switcher" role="tablist">
+        <button type="button" class="modal-tab-btn active" data-modal-pane="tx">💰 Transaksi</button>
+        <button type="button" class="modal-tab-btn" data-modal-pane="goal">🎯 Tabungan</button>
+        <button type="button" class="modal-tab-btn" data-modal-pane="wish">🎁 Wishlist</button>
+        <button type="button" class="modal-tab-btn" data-modal-pane="memory">📸 Kenangan</button>
+      </div>
+
+      <!-- FORM TRANSAKSI -->
+      <form id="tx-form" class="modal-pane active stack">
+        <div class="type-pills" id="tx-type-pills">
+          <button type="button" class="type-pill active" data-tx-type="expense">🛍️ Pengeluaran</button>
+          <button type="button" class="type-pill" data-tx-type="income">📈 Pemasukan</button>
+          <button type="button" class="type-pill" data-tx-type="saving">🐷 Setor Tabungan</button>
+        </div>
+        <input type="hidden" id="tx-type" value="expense" />
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Nominal (Rp)</span>
+            <input id="tx-amount" type="number" min="1" step="any" required placeholder="50000" />
+          </label>
+          <label class="field">
+            <span>Tanggal</span>
+            <input id="tx-date" type="date" required />
+          </label>
+          <label id="tx-category-wrap" class="field">
+            <span>Kategori</span>
+            <select id="tx-category"></select>
+          </label>
+          <label id="tx-goal-wrap" class="field" hidden>
+            <span>Pilih Target Tabungan</span>
+            <select id="tx-goal"></select>
+          </label>
+          <label class="field">
+            <span>Catatan Singkat</span>
+            <input id="tx-desc" type="text" placeholder="Misal: Belanja sayur &amp; buah" />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-coral full-width">Simpan Transaksi ✨</button>
+      </form>
+
+      <!-- FORM TARGET TABUNGAN -->
+      <form id="goal-form" class="modal-pane stack">
+        <label class="field">
+          <span>Nama Target Tabungan</span>
+          <input id="goal-title" type="text" required placeholder="Misal: Dana Liburan Keluarga ✈️" />
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Target Nominal (Rp)</span>
+            <input id="goal-target" type="number" min="1" step="any" required placeholder="5000000" />
+          </label>
+          <label class="field">
+            <span>Target Tanggal (Opsional)</span>
+            <input id="goal-date" type="date" />
+          </label>
+        </div>
+        <button type="submit" class="btn btn-mint full-width">Buat Target Tabungan 🎯</button>
+      </form>
+
+      <!-- FORM WISHLIST -->
+      <form id="wish-form" class="modal-pane stack">
+        <label class="field">
+          <span>Ide / Keinginan Keluarga</span>
+          <input id="wish-title" type="text" required placeholder="Misal: Staycation Akhir Pekan 🏕️" />
+        </label>
+        <label class="field">
+          <span>Perkiraan Biaya (Rp, Opsional)</span>
+          <input id="wish-amount" type="number" min="0" step="any" placeholder="2500000" />
+        </label>
+        <label class="field">
+          <span>Catatan Singkat</span>
+          <input id="wish-notes" type="text" placeholder="Cari tempat yang ramah anak..." />
+        </label>
+        <button type="submit" class="btn btn-amber full-width">Tambah ke Papan Wishlist 🎁</button>
+      </form>
+
+      <!-- FORM KENANGAN -->
+      <form id="mem-form" class="modal-pane stack">
+        <div class="form-grid">
+          <label class="field">
+            <span>Judul Momen</span>
+            <input id="mem-title" type="text" required placeholder="Piknik Sore di Taman 🧺" />
+          </label>
+          <label class="field">
+            <span>Tanggal Momen</span>
+            <input id="mem-date" type="date" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Cerita Singkat</span>
+          <textarea id="mem-story" rows="3" placeholder="Tuliskan cerita hangat di balik momen ini..."></textarea>
+        </label>
+        <label class="field">
+          <span>Foto Kenangan (otomatis dikompresi agar hemat kuota)</span>
+          <input id="mem-file" type="file" accept="image/*" />
+        </label>
+        <button type="submit" id="mem-submit-btn" class="btn btn-coral full-width">Simpan Kenangan 📸</button>
+      </form>
+    </div>
   </div>
 
   <script src="assets/config.js"></script>
