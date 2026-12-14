@@ -10,7 +10,7 @@ const anonKey = String(cfg.SUPABASE_ANON_KEY || "").trim();
 const hasSupabase = Boolean(cleanUrl && anonKey);
 const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
 
-const STORAGE_KEY = "keluargasite_dark_ceria_v4_demo";
+const STORAGE_KEY = "sabtikafamily_dark_ceria_v6_demo";
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 const EXPENSE_CATEGORIES = [

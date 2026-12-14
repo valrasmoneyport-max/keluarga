@@ -131,22 +131,50 @@ body {
 /* AUTH */
 .auth-wrapper {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 20px;
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   z-index: 1;
+}
+
+.auth-wrapper::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  background: url("login-bg.jpg") center 28% / cover no-repeat;
+  filter: blur(9px) brightness(0.62) saturate(1.08);
+  transform: scale(1.06);
+  z-index: -2;
+}
+
+.auth-wrapper::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(13, 17, 29, 0.35) 0%,
+    rgba(13, 17, 29, 0.72) 100%
+  );
+  z-index: -1;
 }
 
 .auth-card {
   width: 100%;
   max-width: 430px;
-  background: rgba(21, 27, 44, 0.9);
+  position: relative;
+  z-index: 2;
+  background: rgba(17, 23, 39, 0.78);
   backdrop-filter: blur(18px);
-  border: 1px solid var(--border-strong);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 24px;
   padding: 28px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
 .brand {
