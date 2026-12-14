@@ -1,24 +1,68 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cfg = window.KELUARGA_CONFIG || {};
-const hasSupabase = Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
-const supabase = hasSupabase ? createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+const rawUrl = String(cfg.SUPABASE_URL || "").trim();
+const cleanUrl = rawUrl
+  .replace(/\/(?:rest|auth|storage|realtime|graphql)\/v1\/?.*$/i, "")
+  .replace(/\/+$/, "");
+const anonKey = String(cfg.SUPABASE_ANON_KEY || "").trim();
 
-const STORAGE_KEY = "keluargasite_demo_state_v1";
+const hasSupabase = Boolean(cleanUrl && anonKey);
+const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
+
+const STORAGE_KEY = "keluargasite_dark_ceria_demo_v2";
+
+const EXPENSE_CATEGORIES = [
+  "Makan & Belanja",
+  "Tagihan & Rumah",
+  "Transportasi",
+  "Anak & Kesehatan",
+  "Jajan & Hiburan",
+  "Lainnya"
+];
+
+const INCOME_CATEGORIES = [
+  "Gaji",
+  "Bonus / Rezeki",
+  "Hasil Usaha",
+  "Lainnya"
+];
+
+const CATEGORY_META = {
+  "Makan & Belanja": { icon: "🛒", color: "#fb7185", bg: "rgba(251,113,133,0.16)", pill: "pill-coral" },
+  "Tagihan & Rumah": { icon: "⚡", color: "#38bdf8", bg: "rgba(56,189,248,0.16)", pill: "pill-sky" },
+  "Transportasi": { icon: "🚗", color: "#fbbf24", bg: "rgba(251,191,36,0.16)", pill: "pill-amber" },
+  "Anak & Kesehatan": { icon: "🧸", color: "#a78bfa", bg: "rgba(167,139,250,0.16)", pill: "pill-violet" },
+  "Jajan & Hiburan": { icon: "🍦", color: "#f97316", bg: "rgba(249,115,22,0.16)", pill: "pill-amber" },
+  "Gaji": { icon: "💵", color: "#2dd4bf", bg: "rgba(45,212,191,0.16)", pill: "pill-mint" },
+  "Bonus / Rezeki": { icon: "✨", color: "#2dd4bf", bg: "rgba(45,212,191,0.16)", pill: "pill-mint" },
+  "Hasil Usaha": { icon: "🏪", color: "#2dd4bf", bg: "rgba(45,212,191,0.16)", pill: "pill-mint" },
+  "Setoran Target Tabungan": { icon: "🐷", color: "#fbbf24", bg: "rgba(251,191,36,0.16)", pill: "pill-amber" },
+  "Lainnya": { icon: "📌", color: "#94a3b8", bg: "rgba(148,163,184,0.16)", pill: "pill-sky" }
+};
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 const DEFAULT_DEMO = {
   transactions: [
-    { id: "d1", type: "income", category: "Gaji", amount: 6000000, description: "Gaji bulanan", tx_date: todayIso(), savings_goal_id: null },
-    { id: "d2", type: "expense", category: "Makan & Belanja", amount: 140000, description: "Belanja mingguan", tx_date: todayIso(), savings_goal_id: null }
+    { id: "d1", type: "income", category: "Gaji", amount: 6500000, description: "Gaji Bulanan Ayah", tx_date: todayIso(), savings_goal_id: null },
+    { id: "d2", type: "expense", category: "Makan & Belanja", amount: 420000, description: "Belanja Sayur & Buah Mingguan", tx_date: todayIso(), savings_goal_id: null },
+    { id: "d3", type: "saving", category: "Setoran Target Tabungan", amount: 500000, description: "Setor: Dana Liburan Keluarga", tx_date: todayIso(), savings_goal_id: "g1" },
+    { id: "d4", type: "expense", category: "Tagihan & Rumah", amount: 350000, description: "Listrik & WiFi Rumah", tx_date: todayIso(), savings_goal_id: null },
+    { id: "d5", type: "expense", category: "Jajan & Hiburan", amount: 125000, description: "Es Krim & Kopi Sore Bareng", tx_date: todayIso(), savings_goal_id: null }
   ],
   goals: [
-    { id: "g1", title: "Dana Liburan Keluarga", target_amount: 4000000, current_amount: 1200000, target_date: "" }
+    { id: "g1", title: "Dana Liburan Keluarga ✈️", target_amount: 5000000, current_amount: 2750000, target_date: "2027-06-15" },
+    { id: "g2", title: "Sepeda Baru Adek 🚲", target_amount: 2000000, current_amount: 1400000, target_date: "2027-02-01" }
   ],
   wishlist: [
-    { id: "w1", title: "Kamera Saku Keluarga", estimated_amount: 2500000, notes: "Untuk dokumentasi perjalanan", status: "ide", votes: 2 }
+    { id: "w1", title: "Staycation Akhir Pekan 🏕️", estimated_amount: 2500000, notes: "Cari penginapan dengan taman luas untuk anak-anak", status: "ide", votes: 3 },
+    { id: "w2", title: "Mesin Kopi Keluarga ☕", estimated_amount: 1800000, notes: "Biar hemat jajan kopi di luar", status: "ditabung", votes: 2 }
   ],
   memories: [
-    { id: "m1", title: "Sarapan Bersama di Minggu Pagi", story: "Cerita santai sambil merencanakan pekan depan.", memory_date: todayIso(), photo_url: "", photo_path: "" }
+    { id: "m1", title: "Piknik Sore di Taman 🧺", story: "Tawa, angin sore, dan es krim bareng keluarga kecil kita. Sederhana tapi bikin bahagia!", memory_date: todayIso(), photo_url: "", photo_path: "" }
   ]
 };
 
@@ -30,10 +74,7 @@ const authView = document.getElementById("auth-view");
 const appView = document.getElementById("app-view");
 const userLabel = document.getElementById("user-label");
 const noticeEl = document.getElementById("app-notice");
-
-function todayIso() {
-  return new Date().toISOString().slice(0, 10);
-}
+const modalBackdrop = document.getElementById("modal-backdrop");
 
 function formatRp(val) {
   return new Intl.NumberFormat("id-ID", {
@@ -41,6 +82,21 @@ function formatRp(val) {
     currency: "IDR",
     maximumFractionDigits: 0
   }).format(Number(val) || 0);
+}
+
+function formatDateId(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(`${dateStr}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(d);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function showNotice(msg) {
@@ -51,6 +107,33 @@ function showNotice(msg) {
   }
   noticeEl.hidden = false;
   noticeEl.textContent = msg;
+}
+
+function updateGreeting(nameLabel) {
+  const hour = new Date().getHours();
+  let sapaan = "Halo";
+  let emoji = "✨";
+  if (hour >= 4 && hour < 11) {
+    sapaan = "Selamat Pagi";
+    emoji = "☀️";
+  } else if (hour >= 11 && hour < 15) {
+    sapaan = "Selamat Siang";
+    emoji = "🌤️";
+  } else if (hour >= 15 && hour < 19) {
+    sapaan = "Selamat Sore";
+    emoji = "🌇";
+  } else {
+    sapaan = "Selamat Malam";
+    emoji = "🌙✨";
+  }
+
+  document.getElementById("greeting-title").textContent = `${sapaan}, ${nameLabel}! ${emoji}`;
+  document.getElementById("greeting-date").textContent = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date());
 }
 
 function saveDemoState() {
@@ -68,11 +151,49 @@ function loadDemoState() {
 }
 
 function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
+  document.querySelectorAll(".tab-btn, .mobile-tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function populateCategories(txType) {
+  const select = document.getElementById("tx-category");
+  const list = txType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  select.innerHTML = list.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+}
+
+function setTxType(txType) {
+  document.getElementById("tx-type").value = txType;
+  document.querySelectorAll("#tx-type-pills .type-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.txType === txType);
+  });
+  const isSaving = txType === "saving";
+  document.getElementById("tx-category-wrap").hidden = isSaving;
+  document.getElementById("tx-goal-wrap").hidden = !isSaving;
+  if (!isSaving) populateCategories(txType);
+}
+
+function openModal(pane = "tx") {
+  switchModalPane(pane);
+  modalBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  modalBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function switchModalPane(pane) {
+  document.querySelectorAll(".modal-tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.modalPane === pane);
+  });
+  document.querySelectorAll(".modal-pane").forEach((form) => {
+    form.classList.toggle("active", form.id === `${pane}-form`);
   });
 }
 
@@ -92,8 +213,7 @@ async function compressImage(file) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(bitmap, 0, 0, width, height);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.78);
@@ -103,14 +223,15 @@ async function compressImage(file) {
 async function loadFromSupabase() {
   showNotice("");
   const [txRes, goalRes, wishRes, memRes] = await Promise.all([
-    supabase.from("transactions").select("*").order("tx_date", { ascending: false }),
+    supabase.from("transactions").select("*").order("tx_date", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("savings_goals").select("*").order("created_at", { ascending: false }),
-    supabase.from("wishlist_items").select("*").order("votes", { ascending: false }),
-    supabase.from("memories").select("*").order("memory_date", { ascending: false })
+    supabase.from("wishlist_items").select("*").order("votes", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("memories").select("*").order("memory_date", { ascending: false }).order("created_at", { ascending: false })
   ]);
 
-  if (txRes.error || goalRes.error || wishRes.error || memRes.error) {
-    showNotice("Gagal memuat data Supabase. Pastikan skrip schema.sql sudah dijalankan di SQL Editor.");
+  const firstErr = txRes.error || goalRes.error || wishRes.error || memRes.error;
+  if (firstErr) {
+    showNotice(`Gagal memuat data Supabase: ${firstErr.message}`);
     return;
   }
 
@@ -146,30 +267,54 @@ function renderFinance() {
   document.getElementById("sum-income").textContent = formatRp(income);
   document.getElementById("sum-expense").textContent = formatRp(expense);
   document.getElementById("sum-balance").textContent = formatRp(balance);
+  document.getElementById("sum-saving-note").textContent = `Total setor tabungan: ${formatRp(saving)}`;
+
+  const badge = document.getElementById("balance-badge");
+  if (balance < 0) {
+    badge.textContent = "Perlu Rem";
+    badge.className = "pill pill-coral";
+  } else {
+    badge.textContent = "Kas Sehat ✨";
+    badge.className = "pill pill-mint";
+  }
 
   const goalSelect = document.getElementById("tx-goal");
   goalSelect.innerHTML = state.goals.length
     ? state.goals.map((g) => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join("")
     : `<option value="">Belum ada target tabungan</option>`;
 
+  renderExpenseDonut(expense);
+  renderFinanceGoalsPreview();
+
   const listEl = document.getElementById("tx-list");
   if (!state.transactions.length) {
-    listEl.innerHTML = `<p class="muted small">Belum ada transaksi.</p>`;
+    listEl.innerHTML = `<div class="empty-state">Belum ada transaksi tercatat. Klik <strong>+ Transaksi</strong> untuk mulai mencatat! ✨</div>`;
     return;
   }
 
   listEl.innerHTML = state.transactions
     .map((tx) => {
-      const sign = tx.type === "income" ? "+" : "-";
+      const meta = CATEGORY_META[tx.category] || CATEGORY_META["Lainnya"];
+      const isIncome = tx.type === "income";
+      const isSaving = tx.type === "saving";
+      const sign = isIncome ? "+" : "-";
+      const amtClass = isIncome ? "text-mint" : isSaving ? "text-amber" : "text-coral";
+
       return `
-        <div class="list-item">
-          <div>
-            <div><strong>${escapeHtml(tx.description || tx.category)}</strong></div>
-            <div class="muted small">${escapeHtml(tx.category)} • ${escapeHtml(tx.tx_date)}</div>
+        <div class="tx-row">
+          <div class="tx-left">
+            <div class="tx-icon" style="background:${meta.bg};">${meta.icon}</div>
+            <div style="min-width:0;">
+              <div class="tx-title">${escapeHtml(tx.description || tx.category)}</div>
+              <div class="tx-meta">
+                <span class="pill ${meta.pill}">${escapeHtml(tx.category)}</span>
+                <span class="muted xs">${escapeHtml(formatDateId(tx.tx_date))}</span>
+              </div>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <strong>${sign}${formatRp(tx.amount)}</strong>
-            <button type="button" class="btn btn-ghost btn-sm" data-del-tx="${tx.id}">Hapus</button>
+          <div class="tx-right">
+            <strong class="${amtClass}">${sign}${formatRp(tx.amount)}</strong>
+            <button type="button" class="btn btn-ghost btn-xs" data-del-tx="${tx.id}" title="Hapus">✕</button>
           </div>
         </div>
       `;
@@ -181,10 +326,86 @@ function renderFinance() {
   });
 }
 
+function renderExpenseDonut(totalExpense) {
+  const donut = document.getElementById("expense-donut");
+  const legend = document.getElementById("expense-legend");
+  document.getElementById("donut-total").textContent = formatRp(totalExpense);
+
+  const grouped = {};
+  state.transactions
+    .filter((t) => t.type === "expense")
+    .forEach((t) => {
+      grouped[t.category] = (grouped[t.category] || 0) + Number(t.amount || 0);
+    });
+
+  const entries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+  if (!entries.length || totalExpense <= 0) {
+    donut.style.background = "#222b42";
+    legend.innerHTML = `<p class="muted xs">Belum ada data pengeluaran untuk ditampilkan di grafik.</p>`;
+    return;
+  }
+
+  let acc = 0;
+  const stops = entries.map(([cat, val]) => {
+    const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
+    const pct = (val / totalExpense) * 100;
+    const start = acc;
+    acc += pct;
+    return `${meta.color} ${start.toFixed(1)}% ${acc.toFixed(1)}%`;
+  });
+
+  donut.style.background = `conic-gradient(${stops.join(", ")})`;
+
+  legend.innerHTML = entries
+    .map(([cat, val]) => {
+      const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
+      const pct = Math.round((val / totalExpense) * 100);
+      return `
+        <div class="legend-item">
+          <div class="legend-left">
+            <span class="legend-swatch" style="background:${meta.color};"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${meta.icon} ${escapeHtml(cat)}</span>
+          </div>
+          <span class="muted xs"><strong>${pct}%</strong> • ${formatRp(val)}</span>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderFinanceGoalsPreview() {
+  const wrap = document.getElementById("finance-goals-preview");
+  if (!state.goals.length) {
+    wrap.innerHTML = `<p class="muted xs">Belum ada target tabungan. Yuk buat impian pertama di tab Tabungan &amp; Wishlist!</p>`;
+    return;
+  }
+
+  wrap.innerHTML = state.goals
+    .slice(0, 2)
+    .map((g) => {
+      const cur = Number(g.current_amount || 0);
+      const tgt = Math.max(1, Number(g.target_amount || 1));
+      const pct = Math.min(100, Math.round((cur / tgt) * 100));
+      return `
+        <div>
+          <div class="card-top-row">
+            <strong class="small">${escapeHtml(g.title)}</strong>
+            <span class="pill pill-mint">${pct}%</span>
+          </div>
+          <div class="progress-track" style="margin:8px 0 4px;">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="muted xs">${formatRp(cur)} dari ${formatRp(g.target_amount)}</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
 function renderGoalsAndWishlist() {
   const goalsEl = document.getElementById("goals-list");
   if (!state.goals.length) {
-    goalsEl.innerHTML = `<div class="card"><p class="muted small">Belum ada target tabungan.</p></div>`;
+    goalsEl.innerHTML = `<div class="card empty-state">Belum ada target tabungan. Klik <strong>+ Buat Target</strong> untuk memulai! 🎯</div>`;
   } else {
     goalsEl.innerHTML = state.goals
       .map((g) => {
@@ -193,15 +414,18 @@ function renderGoalsAndWishlist() {
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
         return `
           <div class="card">
-            <div class="card-head">
+            <div class="card-top-row">
               <strong>${escapeHtml(g.title)}</strong>
-              <span class="badge">${pct}%</span>
+              <span class="pill pill-mint">${pct}%</span>
             </div>
-            <div class="muted small">${formatRp(cur)} dari ${formatRp(g.target_amount)}</div>
+            <div class="muted xs" style="margin-top:4px;">
+              ${formatRp(cur)} dari ${formatRp(g.target_amount)}
+              ${g.target_date ? ` • Target ${escapeHtml(formatDateId(g.target_date))}` : ""}
+            </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             <form class="inline-form" data-topup-goal="${g.id}">
               <input type="number" min="1" step="any" required placeholder="Nominal setor (Rp)" />
-              <button type="submit" class="btn btn-primary btn-sm">Setor</button>
+              <button type="submit" class="btn btn-mint btn-sm">+ Setor</button>
             </form>
           </div>
         `;
@@ -219,25 +443,34 @@ function renderGoalsAndWishlist() {
 
   const wishEl = document.getElementById("wish-list");
   if (!state.wishlist.length) {
-    wishEl.innerHTML = `<div class="card"><p class="muted small">Belum ada item wishlist.</p></div>`;
+    wishEl.innerHTML = `<div class="card empty-state">Belum ada ide di wishlist. Klik <strong>+ Tambah Ide</strong>! 🎁</div>`;
   } else {
     wishEl.innerHTML = state.wishlist
-      .map((w) => `
-        <div class="card">
-          <div class="card-head">
-            <strong>${escapeHtml(w.title)}</strong>
-            <span class="badge">${escapeHtml(w.status)}</span>
+      .map((w) => {
+        const statusPill =
+          w.status === "tercapai"
+            ? `<span class="pill pill-mint">Tercapai 🎉</span>`
+            : w.status === "ditabung"
+              ? `<span class="pill pill-amber">Ditabung 🎯</span>`
+              : `<span class="pill pill-violet">Ide Seru ✨</span>`;
+
+        return `
+          <div class="card">
+            <div class="card-top-row">
+              <strong>${escapeHtml(w.title)}</strong>
+              ${statusPill}
+            </div>
+            ${Number(w.estimated_amount) > 0 ? `<div class="text-amber xs" style="margin-top:5px;font-weight:600;">Perkiraan: ${formatRp(w.estimated_amount)}</div>` : ""}
+            ${w.notes ? `<p class="muted small" style="margin:8px 0 0;">${escapeHtml(w.notes)}</p>` : ""}
+            <div class="row-actions">
+              <button type="button" class="btn btn-glass btn-xs" data-vote="${w.id}">👍 Vote (${w.votes || 0})</button>
+              ${w.status === "ide" && Number(w.estimated_amount) > 0 ? `<button type="button" class="btn btn-mint-soft btn-xs" data-promote="${w.id}">🎯 Jadikan Target</button>` : ""}
+              ${w.status !== "tercapai" ? `<button type="button" class="btn btn-amber-soft btn-xs" data-achieve="${w.id}">🎉 Tercapai</button>` : ""}
+              <button type="button" class="btn btn-ghost btn-xs" data-del-wish="${w.id}">Hapus</button>
+            </div>
           </div>
-          ${Number(w.estimated_amount) > 0 ? `<div class="muted small">Perkiraan: ${formatRp(w.estimated_amount)}</div>` : ""}
-          ${w.notes ? `<p class="small" style="margin:8px 0 0;">${escapeHtml(w.notes)}</p>` : ""}
-          <div class="row-actions">
-            <button type="button" class="btn btn-secondary btn-sm" data-vote="${w.id}">Vote (${w.votes || 0})</button>
-            ${w.status === "ide" && Number(w.estimated_amount) > 0 ? `<button type="button" class="btn btn-primary btn-sm" data-promote="${w.id}">Jadikan Target</button>` : ""}
-            ${w.status !== "tercapai" ? `<button type="button" class="btn btn-accent btn-sm" data-achieve="${w.id}">Tercapai</button>` : ""}
-            <button type="button" class="btn btn-ghost btn-sm" data-del-wish="${w.id}">Hapus</button>
-          </div>
-        </div>
-      `)
+        `;
+      })
       .join("");
 
     wishEl.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", () => voteWishlist(b.dataset.vote)));
@@ -250,21 +483,21 @@ function renderGoalsAndWishlist() {
 function renderMemories() {
   const el = document.getElementById("memories-list");
   if (!state.memories.length) {
-    el.innerHTML = `<div class="card"><p class="muted small">Belum ada kenangan tersimpan.</p></div>`;
+    el.innerHTML = `<div class="card empty-state">Belum ada kenangan tersimpan. Klik <strong>+ Simpan Kenangan</strong> untuk mengabadikan momen pertama! 📸</div>`;
     return;
   }
 
   el.innerHTML = state.memories
     .map((m) => `
       <article class="card memory-card">
-        ${m.photo_url ? `<img src="${m.photo_url}" alt="${escapeHtml(m.title)}" />` : ""}
+        ${m.photo_url ? `<img class="memory-photo" src="${m.photo_url}" alt="${escapeHtml(m.title)}" />` : `<div class="memory-placeholder">🏡✨</div>`}
         <div class="memory-body">
-          <div class="card-head">
+          <div class="card-top-row">
             <h3>${escapeHtml(m.title)}</h3>
-            <button type="button" class="btn btn-ghost btn-sm" data-del-mem="${m.id}">Hapus</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
           </div>
-          <div class="muted small">${escapeHtml(m.memory_date)}</div>
-          ${m.story ? `<p style="margin:10px 0 0;font-size:14px;">${escapeHtml(m.story)}</p>` : ""}
+          <div class="muted xs" style="margin-top:4px;">📅 ${escapeHtml(formatDateId(m.memory_date))}</div>
+          ${m.story ? `<p class="memory-story">${escapeHtml(m.story)}</p>` : ""}
         </div>
       </article>
     `)
@@ -273,14 +506,6 @@ function renderMemories() {
   el.querySelectorAll("[data-del-mem]").forEach((b) => {
     b.addEventListener("click", () => deleteMemory(b.dataset.delMem));
   });
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 async function addTransaction(payload) {
@@ -300,7 +525,7 @@ async function addTransaction(payload) {
     .insert([{ ...payload, created_by: currentUser.id }])
     .select()
     .single();
-  if (error) return showNotice(error.message);
+  if (error) return showNotice(`Gagal menyimpan transaksi: ${error.message}`);
 
   state.transactions.unshift(data);
   if (payload.type === "saving" && payload.savings_goal_id) {
@@ -322,10 +547,9 @@ async function deleteTransaction(id) {
     return;
   }
   const { error } = await supabase.from("transactions").delete().eq("id", id);
-  if (!error) {
-    state.transactions = state.transactions.filter((t) => t.id !== id);
-    renderFinance();
-  }
+  if (error) return showNotice(error.message);
+  state.transactions = state.transactions.filter((t) => t.id !== id);
+  renderFinance();
 }
 
 async function addGoal(payload) {
@@ -340,7 +564,8 @@ async function addGoal(payload) {
     .insert([{ ...payload, current_amount: 0, created_by: currentUser.id }])
     .select()
     .single();
-  if (!error && data) {
+  if (error) return showNotice(error.message);
+  if (data) {
     state.goals.unshift(data);
     renderAll();
   }
@@ -367,7 +592,9 @@ async function topUpGoal(goalId, amt) {
     return;
   }
 
-  await supabase.from("savings_goals").update({ current_amount: next }).eq("id", goalId);
+  const { error: upErr } = await supabase.from("savings_goals").update({ current_amount: next }).eq("id", goalId);
+  if (upErr) return showNotice(upErr.message);
+
   g.current_amount = next;
   const { data: tx } = await supabase
     .from("transactions")
@@ -398,7 +625,8 @@ async function addWishlist(payload) {
     .insert([{ ...payload, status: "ide", votes: 1, created_by: currentUser.id }])
     .select()
     .single();
-  if (!error && data) {
+  if (error) return showNotice(error.message);
+  if (data) {
     state.wishlist.unshift(data);
     renderGoalsAndWishlist();
   }
@@ -431,11 +659,12 @@ async function promoteWishlist(id) {
     return;
   }
 
-  const { data: goal } = await supabase
+  const { data: goal, error } = await supabase
     .from("savings_goals")
     .insert([{ wishlist_id: w.id, title: w.title, target_amount: targetAmount, current_amount: 0, created_by: currentUser.id }])
     .select()
     .single();
+  if (error) return showNotice(error.message);
   if (goal) {
     state.goals.unshift(goal);
     await supabase.from("wishlist_items").update({ status: "ditabung" }).eq("id", w.id);
@@ -450,7 +679,7 @@ async function achieveWishlist(id) {
   w.status = "tercapai";
 
   const memPayload = {
-    title: `Tercapai: ${w.title}`,
+    title: `Tercapai: ${w.title} 🎉`,
     story: w.notes || "Target impian keluarga akhirnya terwujud!",
     memory_date: todayIso(),
     photo_path: "",
@@ -467,7 +696,7 @@ async function achieveWishlist(id) {
   await supabase.from("wishlist_items").update({ status: "tercapai" }).eq("id", w.id);
   const { data: mem } = await supabase
     .from("memories")
-    .insert([{ ...memPayload, wishlist_id: w.id, created_by: currentUser.id }])
+    .insert([{ title: memPayload.title, story: memPayload.story, memory_date: memPayload.memory_date, wishlist_id: w.id, created_by: currentUser.id }])
     .select()
     .single();
   if (mem) state.memories.unshift({ ...mem, photo_url: "" });
@@ -495,20 +724,20 @@ async function addMemory({ title, story, memory_date, file }) {
     return;
   }
 
-  let photoPath = "";
+  let photoPath = null;
   if (file) {
     const compressed = await compressImage(file);
     photoPath = `${currentUser.id}/${Date.now()}.jpg`;
     const { error: upErr } = await supabase.storage.from("family-memories").upload(photoPath, compressed);
-    if (upErr) return showNotice(upErr.message);
+    if (upErr) return showNotice(`Gagal unggah foto: ${upErr.message}`);
   }
 
   const { data, error } = await supabase
     .from("memories")
-    .insert([{ title, story, memory_date, photo_path: photoPath || null, created_by: currentUser.id }])
+    .insert([{ title, story, memory_date, photo_path: photoPath, created_by: currentUser.id }])
     .select()
     .single();
-  if (error) return showNotice(error.message);
+  if (error) return showNotice(`Gagal simpan kenangan: ${error.message}`);
 
   let photoUrl = "";
   if (photoPath) {
@@ -544,7 +773,11 @@ function enterApp(user, demo = false) {
   currentUser = user;
   authView.hidden = true;
   appView.hidden = false;
-  userLabel.textContent = demo ? "Mode Pratinjau Contoh Data (Lokal)" : user.email;
+
+  const rawName = demo ? "Keluarga" : (user.email || "Keluarga").split("@")[0];
+  const niceName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+  userLabel.textContent = demo ? "Mode Pratinjau" : user.email;
+  updateGreeting(niceName);
 
   if (demo) {
     loadDemoState();
@@ -557,43 +790,82 @@ function enterApp(user, demo = false) {
 function exitApp() {
   isDemo = false;
   currentUser = null;
+  closeModal();
   appView.hidden = true;
   authView.hidden = false;
 }
 
+// INIT DEFAULTS & EVENTS
 document.getElementById("tx-date").value = todayIso();
 document.getElementById("mem-date").value = todayIso();
+populateCategories("expense");
 
-document.querySelectorAll(".tab-btn").forEach((btn) => {
+document.querySelectorAll(".tab-btn, .mobile-tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
-document.getElementById("tx-type").addEventListener("change", (e) => {
-  const isSaving = e.target.value === "saving";
-  document.getElementById("tx-category-wrap").hidden = isSaving;
-  document.getElementById("tx-goal-wrap").hidden = !isSaving;
+document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
+});
+
+document.getElementById("open-add-modal-btn").addEventListener("click", () => openModal("tx"));
+document.getElementById("mobile-add-btn").addEventListener("click", () => openModal("tx"));
+document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+
+modalBackdrop.addEventListener("click", (e) => {
+  if (e.target === modalBackdrop) closeModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !modalBackdrop.hidden) closeModal();
+});
+
+document.querySelectorAll("[data-open-modal]").forEach((btn) => {
+  btn.addEventListener("click", () => openModal(btn.dataset.openModal));
+});
+
+document.querySelectorAll(".modal-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchModalPane(btn.dataset.modalPane));
+});
+
+document.querySelectorAll("#tx-type-pills .type-pill").forEach((btn) => {
+  btn.addEventListener("click", () => setTxType(btn.dataset.txType));
 });
 
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = document.getElementById("auth-error");
+  const submitBtn = document.getElementById("login-submit-btn");
   errEl.hidden = true;
 
   if (!hasSupabase) {
-    errEl.textContent = "Isi SUPABASE_URL dan SUPABASE_ANON_KEY di assets/config.js terlebih dahulu, atau gunakan Mode Pratinjau.";
+    errEl.textContent = "Isi SUPABASE_URL dan SUPABASE_ANON_KEY di assets/config.js terlebih dahulu, atau klik Mode Pratinjau.";
     errEl.hidden = false;
     return;
   }
 
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sedang masuk...";
   const email = document.getElementById("login-email").value.trim();
   const password = document.getElementById("login-password").value;
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    errEl.textContent = error.message;
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      errEl.textContent = error.message;
+      errEl.hidden = false;
+      return;
+    }
+    enterApp(data.user, false);
+  } catch (err) {
+    errEl.textContent = err?.message
+      ? `${err.message} — Periksa SUPABASE_URL di assets/config.js atau koneksi internet.`
+      : "Gagal terhubung ke Supabase.";
     errEl.hidden = false;
-    return;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Masuk ke Ruang Keluarga ✨";
   }
-  enterApp(data.user, false);
 });
 
 document.getElementById("demo-btn").addEventListener("click", () => enterApp(null, true));
@@ -622,6 +894,7 @@ document.getElementById("tx-form").addEventListener("submit", async (e) => {
 
   document.getElementById("tx-amount").value = "";
   document.getElementById("tx-desc").value = "";
+  closeModal();
 });
 
 document.getElementById("goal-form").addEventListener("submit", async (e) => {
@@ -633,6 +906,8 @@ document.getElementById("goal-form").addEventListener("submit", async (e) => {
 
   await addGoal({ title, target_amount, target_date });
   e.target.reset();
+  closeModal();
+  switchTab("wishlist");
 });
 
 document.getElementById("wish-form").addEventListener("submit", async (e) => {
@@ -646,6 +921,8 @@ document.getElementById("wish-form").addEventListener("submit", async (e) => {
     notes: document.getElementById("wish-notes").value.trim()
   });
   e.target.reset();
+  closeModal();
+  switchTab("wishlist");
 });
 
 document.getElementById("mem-form").addEventListener("submit", async (e) => {
@@ -653,14 +930,24 @@ document.getElementById("mem-form").addEventListener("submit", async (e) => {
   const title = document.getElementById("mem-title").value.trim();
   if (!title) return;
 
-  await addMemory({
-    title,
-    memory_date: document.getElementById("mem-date").value,
-    story: document.getElementById("mem-story").value.trim(),
-    file: document.getElementById("mem-file").files[0] || null
-  });
-  e.target.reset();
-  document.getElementById("mem-date").value = todayIso();
+  const btn = document.getElementById("mem-submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan kenangan...";
+  try {
+    await addMemory({
+      title,
+      memory_date: document.getElementById("mem-date").value,
+      story: document.getElementById("mem-story").value.trim(),
+      file: document.getElementById("mem-file").files[0] || null
+    });
+    e.target.reset();
+    document.getElementById("mem-date").value = todayIso();
+    closeModal();
+    switchTab("memories");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Simpan Kenangan 📸";
+  }
 });
 
 if (hasSupabase && supabase) {
@@ -668,5 +955,5 @@ if (hasSupabase && supabase) {
     if (data.session?.user) {
       enterApp(data.session.user, false);
     }
-  });
+  }).catch(() => {});
 }
