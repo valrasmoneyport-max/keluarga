@@ -1,13 +1,16 @@
-const CACHE_NAME = "keluargasite-v4-shell";
+const CACHE_NAME = "sabtikafamily-v6-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./assets/style.css?v=4",
-  "./assets/app.js?v=4",
+  "./assets/style.css?v=6",
+  "./assets/app.js?v=6",
   "./assets/config.js",
+  "./assets/favicon.ico",
+  "./assets/favicon.svg",
   "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "./assets/icon-512.png",
+  "./assets/login-bg.jpg"
 ];
 
 self.addEventListener("install", (event) => {

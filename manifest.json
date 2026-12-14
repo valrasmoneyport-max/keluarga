@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "KeluargaSite \u2014 Ruang Hangat Keluarga",
-  "short_name": "KeluargaSite",
+  "name": "SabtikaFamily — Ruang Hangat Keluarga",
+  "short_name": "SabtikaFamily",
   "description": "Aplikasi privat keluarga untuk pencatatan keuangan, target tabungan, papan wishlist, dan jurnal kenangan.",
   "start_url": "./",
   "scope": "./",
