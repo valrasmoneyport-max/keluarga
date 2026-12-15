@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=7" />
+  <link rel="stylesheet" href="assets/style.css?v=8" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -72,6 +72,7 @@
         <nav class="desktop-tabs" aria-label="Navigasi utama">
           <button type="button" class="tab-btn active" data-tab="finance">💰 Keuangan</button>
           <button type="button" class="tab-btn" data-tab="wishlist">🎯 Tabungan &amp; Wishlist</button>
+          <button type="button" class="tab-btn" data-tab="home">🏠 Rumah</button>
           <button type="button" class="tab-btn" data-tab="memories">📸 Kenangan</button>
         </nav>
 
@@ -108,12 +109,16 @@
       <!-- TAB 1: KEUANGAN -->
       <section id="tab-finance" class="tab-panel active">
         <div class="filter-bar">
-          <div class="filter-left">
-            <span class="xs muted">Periode:</span>
+          <div class="filter-group">
             <select id="month-filter" class="filter-select" aria-label="Filter bulan keuangan"></select>
+            <select id="member-filter" class="filter-select" aria-label="Filter anggota keluarga"></select>
           </div>
           <div class="filter-right">
             <input id="tx-search" type="search" class="search-input" placeholder="Cari catatan atau kategori..." />
+            <div class="export-actions">
+              <button type="button" id="export-csv-btn" class="btn btn-glass btn-xs" title="Unduh laporan Excel/CSV">📥 CSV</button>
+              <button type="button" id="export-pdf-btn" class="btn btn-glass btn-xs" title="Cetak atau simpan PDF">🖨️ PDF</button>
+            </div>
           </div>
         </div>
 
@@ -121,11 +126,14 @@
           <div class="card hero-balance-card">
             <div class="card-top-row">
               <span class="label-soft">Sisa Kas Bersih 💰</span>
-              <span id="balance-badge" class="pill pill-mint">Kas Sehat</span>
+              <div class="balance-head-actions">
+                <button type="button" id="toggle-balance-btn" class="eye-btn" title="Sembunyikan/tampilkan sisa kas" aria-label="Sembunyikan atau tampilkan sisa kas">👁️</button>
+                <span id="balance-badge" class="pill pill-mint">Kas Sehat</span>
+              </div>
             </div>
             <div id="sum-balance" class="hero-amount">Rp 0</div>
             <div class="hero-foot">
-              <span id="sum-saving-note" class="xs muted-light">Setor tabungan: Rp 0</span>
+              <div id="sum-saving-note" class="hero-saving-note xs muted-light">Setor tabungan: Rp 0</div>
               <svg class="sparkline" viewBox="0 0 120 34" fill="none" aria-hidden="true">
                 <path d="M4 28 C 22 26, 28 14, 46 18 C 64 22, 74 6, 94 12 C 104 15, 110 8, 116 4" stroke="url(#sparkGrad)" stroke-width="3" stroke-linecap="round" />
                 <circle cx="116" cy="4" r="3.5" fill="#2dd4bf" />
@@ -162,8 +170,11 @@
           <div class="stack">
             <div class="card">
               <div class="card-head">
-                <h2>🍩 Porsi Pengeluaran</h2>
-                <button type="button" class="btn btn-glass btn-xs" data-open-modal="tx">+ Catat</button>
+                <h2>🍩 Porsi &amp; Anggaran</h2>
+                <div class="card-tools">
+                  <button type="button" id="open-budget-btn" class="btn btn-glass btn-xs">⚙️ Anggaran</button>
+                  <button type="button" class="btn btn-glass btn-xs" data-open-modal="tx">+ Catat</button>
+                </div>
               </div>
               <div id="expense-chart-wrap" class="chart-wrap">
                 <div id="expense-donut" class="donut-chart">
@@ -174,6 +185,15 @@
                 </div>
                 <div id="expense-legend" class="legend-list"></div>
               </div>
+              <div id="budget-progress-wrap" class="budget-progress-wrap" hidden></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>🔁 Transaksi Rutin Bulanan</h2>
+                <button type="button" id="open-recurring-btn" class="btn btn-mint-soft btn-xs">+ Rutin</button>
+              </div>
+              <div id="recurring-list" class="stack-sm"></div>
             </div>
 
             <div class="card">
@@ -220,7 +240,59 @@
         </div>
       </section>
 
-      <!-- TAB 3: JURNAL KENANGAN -->
+      <!-- TAB 3: RUMAH (BELANJA & CATATAN DARURAT) -->
+      <section id="tab-home" class="tab-panel">
+        <div class="section-block">
+          <div class="section-header">
+            <div>
+              <h2>🛒 Daftar Belanja &amp; Kebutuhan Rumah</h2>
+              <p class="muted xs">Catat titipan belanja bersama, centang saat dibeli, lalu langsung jadikan pengeluaran</p>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <form id="shop-quick-form" class="shop-form">
+              <input id="shop-name" type="text" required placeholder="Tambah barang (misal: Beras 5kg, Galon, Token PLN)..." />
+              <div class="shop-form-row">
+                <input id="shop-qty" type="text" placeholder="Jumlah/catatan (opsional)" />
+                <input id="shop-price" type="number" min="0" step="any" placeholder="Est. Rp (opsional)" />
+                <button type="submit" class="btn btn-mint btn-sm">+ Tambah</button>
+              </div>
+            </form>
+
+            <div id="shop-checked-bar" class="shop-checked-bar" hidden>
+              <span id="shop-checked-summary" class="xs">0 barang tercentang</span>
+              <div class="card-tools">
+                <button type="button" id="shop-to-expense-btn" class="btn btn-coral btn-xs">💸 Catat ke Pengeluaran</button>
+                <button type="button" id="shop-clear-checked-btn" class="btn btn-ghost btn-xs">🧹 Bersihkan</button>
+              </div>
+            </div>
+
+            <div id="shopping-list" class="shop-list"></div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-header">
+            <div>
+              <h2>📌 Papan Catatan &amp; Info Darurat Keluarga</h2>
+              <p class="muted xs">Simpan ID meteran listrik/PDAM, kontak dokter anak, atau pesan hangat keluarga</p>
+            </div>
+            <button type="button" id="open-note-btn" class="btn btn-coral btn-sm">+ Tambah Catatan</button>
+          </div>
+
+          <div class="note-filter-pills" id="note-filter-pills">
+            <button type="button" class="pill-filter active" data-note-filter="all">Semua</button>
+            <button type="button" class="pill-filter" data-note-filter="darurat">🚨 Darurat</button>
+            <button type="button" class="pill-filter" data-note-filter="rumah">⚡ Info Rumah</button>
+            <button type="button" class="pill-filter" data-note-filter="catatan">💬 Catatan</button>
+          </div>
+
+          <div id="notes-list" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: JURNAL KENANGAN -->
       <section id="tab-memories" class="tab-panel">
         <div class="section-block">
           <div class="section-header">
@@ -235,7 +307,7 @@
       </section>
     </main>
 
-    <!-- MOBILE BOTTOM NAV -->
+    <!-- MOBILE BOTTOM NAV (4 TABS) -->
     <nav class="mobile-nav" aria-label="Menu bawah HP">
       <button type="button" class="mobile-tab-btn active" data-tab="finance">
         <span class="m-icon">💰</span>
@@ -244,6 +316,10 @@
       <button type="button" class="mobile-tab-btn" data-tab="wishlist">
         <span class="m-icon">🎯</span>
         <span>Tabungan</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-tab="home">
+        <span class="m-icon">🏠</span>
+        <span>Rumah</span>
       </button>
       <button type="button" class="mobile-tab-btn" data-tab="memories">
         <span class="m-icon">📸</span>
@@ -371,6 +447,98 @@
     </div>
   </div>
 
+  <!-- MODAL ATUR BATAS ANGGARAN BULANAN -->
+  <div id="budget-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+      <div class="modal-header">
+        <h2 id="budget-modal-title">⚙️ Batas Anggaran Bulanan</h2>
+        <button type="button" id="close-budget-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
+      </div>
+      <p class="muted xs" style="margin:0 0 14px;">Isi batas maksimal per bulan (Rp) untuk tiap kategori. Kosongkan atau isi 0 jika tidak dibatasi.</p>
+      <form id="budget-form" class="stack-sm">
+        <div id="budget-inputs-list" class="stack-sm"></div>
+        <button type="submit" id="budget-submit-btn" class="btn btn-mint full-width" style="margin-top:6px;">Simpan Anggaran ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TRANSAKSI RUTIN -->
+  <div id="recurring-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="recurring-modal-title">
+      <div class="modal-header">
+        <h2 id="recurring-modal-title">🔁 Tambah Transaksi Rutin</h2>
+        <button type="button" id="close-recurring-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
+      </div>
+      <form id="recurring-form" class="stack">
+        <input type="hidden" id="rec-edit-id" value="" />
+        <div class="type-pills" id="rec-type-pills">
+          <button type="button" class="type-pill active" data-rec-type="expense">🛍️ Pengeluaran</button>
+          <button type="button" class="type-pill" data-rec-type="income">📈 Pemasukan</button>
+          <button type="button" class="type-pill" data-rec-type="saving">🐷 Tabungan</button>
+        </div>
+        <input type="hidden" id="rec-type" value="expense" />
+
+        <label class="field">
+          <span>Nama / Catatan Rutin</span>
+          <input id="rec-desc" type="text" required placeholder="Misal: Listrik & WiFi Rumah, Gaji Bulanan" />
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Nominal (Rp)</span>
+            <input id="rec-amount" type="number" min="1" step="any" required placeholder="350000" />
+          </label>
+          <label class="field">
+            <span>Tanggal Rutin (1–31)</span>
+            <input id="rec-day" type="number" min="1" max="31" value="1" required />
+          </label>
+        </div>
+        <label id="rec-category-wrap" class="field">
+          <span>Kategori</span>
+          <select id="rec-category"></select>
+        </label>
+        <label id="rec-goal-wrap" class="field" hidden>
+          <span>Target Tabungan</span>
+          <select id="rec-goal"></select>
+        </label>
+        <button type="submit" id="rec-submit-btn" class="btn btn-mint full-width">Simpan Transaksi Rutin 🔁</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PAPAN CATATAN & INFO DARURAT -->
+  <div id="note-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+      <div class="modal-header">
+        <h2 id="note-modal-title">📌 Tambah Catatan Keluarga</h2>
+        <button type="button" id="close-note-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
+      </div>
+      <form id="note-form" class="stack">
+        <input type="hidden" id="note-edit-id" value="" />
+        <label class="field">
+          <span>Jenis Informasi</span>
+          <select id="note-category">
+            <option value="darurat">🚨 Darurat (Kontak Penting / Medis)</option>
+            <option value="rumah">⚡ Info Rumah (PLN, PDAM, WiFi, Alamat)</option>
+            <option value="catatan">💬 Catatan &amp; Pesan Keluarga</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Judul</span>
+          <input id="note-title" type="text" required placeholder="Misal: ID Meteran Listrik PLN" />
+        </label>
+        <label class="field">
+          <span>Isi Informasi / Nomor</span>
+          <textarea id="note-content" rows="4" required placeholder="Tulis nomor, alamat, atau catatan penting di sini..."></textarea>
+        </label>
+        <label class="check-field">
+          <input id="note-pinned" type="checkbox" />
+          <span>📌 Sematkan di bagian paling atas</span>
+        </label>
+        <button type="submit" id="note-submit-btn" class="btn btn-coral full-width">Simpan Catatan 📌</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL PROFIL ANGGOTA KELUARGA -->
   <div id="profile-backdrop" class="modal-backdrop" hidden>
     <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
@@ -408,7 +576,13 @@
     <p id="lightbox-caption" class="small muted-light"></p>
   </div>
 
+  <!-- TOAST FEEDBACK -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <!-- PRINT REPORT AREA (ONLY VISIBLE WHEN PRINTING PDF) -->
+  <div id="print-report" class="print-report" aria-hidden="true"></div>
+
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js?v=7"></script>
+  <script type="module" src="assets/app.js?v=8"></script>
 </body>
 </html>
