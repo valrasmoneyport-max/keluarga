@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=11" />
+  <link rel="stylesheet" href="assets/style.css?v=12" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -95,9 +95,14 @@
 
     <main class="container main-content">
       <section class="hero-greeting">
-        <div>
-          <h1 id="greeting-title">Halo Keluarga! ✨</h1>
-          <p id="greeting-date" class="muted small"></p>
+        <div class="hero-greeting-main">
+          <button type="button" id="greeting-avatar-btn" class="greeting-avatar-btn" title="Ubah profil &amp; avatar keluarga" aria-label="Ubah profil dan avatar keluarga">
+            <span id="greeting-avatar-slot">😊</span>
+          </button>
+          <div>
+            <h1 id="greeting-title">Halo Keluarga! ✨</h1>
+            <p id="greeting-date" class="muted small"></p>
+          </div>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-mint-soft btn-xs mobile-install-btn" id="mobile-install-btn" hidden>📲 Pasang App</button>
@@ -291,6 +296,118 @@
           </div>
 
           <div id="notes-list" class="cards-grid"></div>
+        </div>
+
+        <!-- POJOK SANTAI & SERU KELUARGA (v12: Soundscape + Spin Wheel) -->
+        <div class="section-block lounge-section-v12">
+          <div class="section-header">
+            <div>
+              <h2>🎵 Pojok Santai &amp; Seru Keluarga</h2>
+              <p class="muted xs">Audio suasana lembut bawaan browser &amp; roda keberuntungan untuk momen santai bareng</p>
+            </div>
+          </div>
+
+          <div class="lounge-grid-v12">
+            <!-- KARTU 1: SUASANA & AUDIO LATAR -->
+            <div class="card lounge-card soundscape-card">
+              <div class="lounge-card-head">
+                <div>
+                  <h3>🎧 Suasana &amp; Audio Latar</h3>
+                  <p class="muted xs" id="sound-status-text">Siap diputar • Ringan tanpa unduh file</p>
+                </div>
+                <div class="sound-wave-bars" id="sound-wave-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div class="sound-presets-grid" id="sound-presets-grid">
+                <button type="button" class="sound-preset-btn active" data-sound="rain">
+                  <span class="sound-ico">🌧️</span>
+                  <span class="sound-meta"><strong>Hujan Rintik</strong><small>Teduh &amp; dingin</small></span>
+                </button>
+                <button type="button" class="sound-preset-btn" data-sound="waves">
+                  <span class="sound-ico">🌊</span>
+                  <span class="sound-meta"><strong>Ombak Bosphorus</strong><small>Cerah &amp; segar</small></span>
+                </button>
+                <button type="button" class="sound-preset-btn" data-sound="wind">
+                  <span class="sound-ico">🍂</span>
+                  <span class="sound-meta"><strong>Angin Gugur</strong><small>Hangat &amp; syahdu</small></span>
+                </button>
+                <button type="button" class="sound-preset-btn" data-sound="fire">
+                  <span class="sound-ico">🔥</span>
+                  <span class="sound-meta"><strong>Api Unggun</strong><small>Malam santai</small></span>
+                </button>
+              </div>
+
+              <div class="sound-controls-row">
+                <button type="button" id="sound-play-btn" class="btn btn-coral btn-sm">▶ Putar Suasana</button>
+                <button type="button" id="sound-sync-theme-btn" class="btn btn-glass btn-xs" title="Otomatis cocokkan audio dengan tema Turki yang sedang aktif">✨ Selaraskan Tema</button>
+              </div>
+
+              <div class="sound-sliders-box">
+                <label class="sound-vol-row">
+                  <span class="xs muted">🔊 Volume</span>
+                  <input type="range" id="sound-volume" min="5" max="100" value="45" aria-label="Volume audio latar" />
+                  <span id="sound-volume-val" class="xs mono">45%</span>
+                </label>
+
+                <div class="sound-timer-row">
+                  <span class="xs muted">⏲️ Mati Otomatis</span>
+                  <div class="sound-timer-pills" id="sound-timer-pills">
+                    <button type="button" class="pill-filter active" data-sound-timer="0">Off</button>
+                    <button type="button" class="pill-filter" data-sound-timer="15">15m</button>
+                    <button type="button" class="pill-filter" data-sound-timer="30">30m</button>
+                    <button type="button" class="pill-filter" data-sound-timer="60">60m</button>
+                  </div>
+                </div>
+                <div id="sound-timer-countdown" class="xs sound-countdown-badge" hidden></div>
+              </div>
+            </div>
+
+            <!-- KARTU 2: RODA KEBERUNTUNGAN KELUARGA -->
+            <div class="card lounge-card wheel-card">
+              <div class="lounge-card-head">
+                <div>
+                  <h3>🎡 Roda Keberuntungan Keluarga</h3>
+                  <p class="muted xs">Bantu tentukan makan malam, aktivitas akhir pekan, atau giliran pilih film</p>
+                </div>
+              </div>
+
+              <div class="wheel-presets-bar" id="wheel-presets-bar">
+                <button type="button" class="pill-filter active" data-wheel-preset="dinner">🍽️ Makan Malam</button>
+                <button type="button" class="pill-filter" data-wheel-preset="weekend">🚗 Akhir Pekan</button>
+                <button type="button" class="pill-filter" data-wheel-preset="movie">🎬 Pilih Film</button>
+                <button type="button" class="pill-filter" data-wheel-preset="challenge">🎲 Tantangan</button>
+              </div>
+
+              <div class="wheel-stage">
+                <div class="wheel-pointer" aria-hidden="true">▼</div>
+                <canvas id="spin-wheel-canvas" width="320" height="320" aria-label="Roda keberuntungan keluarga"></canvas>
+                <button type="button" id="spin-wheel-btn" class="wheel-hub-btn">PUTAR</button>
+              </div>
+
+              <div id="wheel-result-box" class="wheel-result-box" hidden>
+                <div class="xs muted">🎉 Hasil Pilihan Roda:</div>
+                <div id="wheel-result-text" class="wheel-result-text"></div>
+                <div class="wheel-result-actions">
+                  <button type="button" id="wheel-spin-again-btn" class="btn btn-coral btn-xs">🔄 Putar Lagi</button>
+                  <button type="button" id="wheel-copy-result-btn" class="btn btn-glass btn-xs">📋 Salin</button>
+                </div>
+              </div>
+
+              <div class="wheel-editor">
+                <form id="wheel-add-form" class="wheel-add-form">
+                  <input id="wheel-new-item" type="text" maxlength="40" placeholder="Tambah pilihan baru..." />
+                  <button type="submit" class="btn btn-mint btn-xs">+ Tambah</button>
+                </form>
+                <div id="wheel-items-chips" class="wheel-items-chips"></div>
+                <div class="wheel-editor-foot">
+                  <span class="xs muted">Ketuk teks pilihan untuk edit • min. 2 pilihan</span>
+                  <button type="button" id="wheel-reset-btn" class="btn btn-ghost btn-xs">↺ Reset Preset</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -541,20 +658,67 @@
     </div>
   </div>
 
-  <!-- MODAL PROFIL ANGGOTA KELUARGA -->
+  <!-- MODAL PROFIL & AVATAR KOREAN STYLE (v12) -->
   <div id="profile-backdrop" class="modal-backdrop" hidden>
-    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-card modal-card-profile" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
       <div class="modal-header">
-        <h2 id="profile-modal-title">👤 Profil Anggota Keluarga</h2>
+        <div>
+          <h2 id="profile-modal-title">👤 Profil &amp; Avatar Keluarga</h2>
+          <p class="muted xs" style="margin:3px 0 0;">Otomatis tersimpan di akunmu &amp; tampil di semua perangkat</p>
+        </div>
         <button type="button" id="close-profile-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
       </div>
       <form id="profile-form" class="stack">
+        <div class="profile-preview-banner">
+          <div id="profile-avatar-preview" class="profile-avatar-preview">😊</div>
+          <div>
+            <div id="profile-preview-name" class="profile-preview-name">Keluarga</div>
+            <div class="muted xs">Tampil di header, sapaan beranda &amp; setiap catatan</div>
+          </div>
+        </div>
+
         <label class="field">
-          <span>Nama Panggilan (tampil di sapaan &amp; label catatan)</span>
-          <input id="profile-name" type="text" required maxlength="30" placeholder="Misal: Ayah, Bunda, Kakak..." />
+          <span>Nama Panggilan</span>
+          <input id="profile-name" type="text" required maxlength="30" placeholder="Misal: Ayah, Mamah, Valen, Ibnuzaki, Ayyubi..." />
         </label>
+
         <div class="field">
-          <span>Pilih Ikon Avatar</span>
+          <span>✨ Avatar Korean Style SabtikaFamily</span>
+          <div id="korean-avatar-picker" class="korean-avatar-grid">
+            <button type="button" class="korean-avatar-opt" data-avatar="preset:ayah" data-suggested-name="Ayah">
+              <img src="assets/avatars/ayah.jpg" alt="Avatar Ayah" loading="lazy" />
+              <span>Ayah</span>
+            </button>
+            <button type="button" class="korean-avatar-opt" data-avatar="preset:mamah" data-suggested-name="Mamah">
+              <img src="assets/avatars/mamah.jpg" alt="Avatar Mamah" loading="lazy" />
+              <span>Mamah</span>
+            </button>
+            <button type="button" class="korean-avatar-opt" data-avatar="preset:valen" data-suggested-name="Valen">
+              <img src="assets/avatars/valen.jpg" alt="Avatar Valen" loading="lazy" />
+              <span>Valen</span>
+            </button>
+            <button type="button" class="korean-avatar-opt" data-avatar="preset:ibnuzaki" data-suggested-name="Ibnuzaki">
+              <img src="assets/avatars/ibnuzaki.jpg" alt="Avatar Ibnuzaki" loading="lazy" />
+              <span>Ibnuzaki</span>
+            </button>
+            <button type="button" class="korean-avatar-opt" data-avatar="preset:ayyubi" data-suggested-name="Ayyubi">
+              <img src="assets/avatars/ayyubi.jpg" alt="Avatar Ayyubi" loading="lazy" />
+              <span>Ayyubi</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>📸 Atau Unggah Foto Profil Sendiri</span>
+          <div class="avatar-upload-row">
+            <label for="profile-avatar-file" class="btn btn-glass btn-xs avatar-upload-label">📁 Pilih Foto dari Galeri</label>
+            <input type="file" id="profile-avatar-file" accept="image/*" hidden />
+            <span id="profile-upload-hint" class="muted xs">Otomatis potong bulat &amp; kompres ringan</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>Ikon Emoji Klasik</span>
           <div id="avatar-picker" class="avatar-picker">
             <button type="button" class="avatar-opt" data-avatar="👨🏻">👨🏻</button>
             <button type="button" class="avatar-opt" data-avatar="👩🏻">👩🏻</button>
@@ -565,6 +729,7 @@
           </div>
           <input type="hidden" id="profile-avatar" value="😊" />
         </div>
+
         <p id="profile-status" class="muted xs" hidden></p>
         <button type="submit" id="profile-submit-btn" class="btn btn-mint full-width">Simpan Profil ✨</button>
       </form>
@@ -635,6 +800,6 @@
   <div id="print-report" class="print-report" aria-hidden="true"></div>
 
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js?v=11"></script>
+  <script type="module" src="assets/app.js?v=12"></script>
 </body>
 </html>

@@ -1,16 +1,21 @@
-const CACHE_NAME = "sabtikafamily-v11-shell";
+const CACHE_NAME = "sabtikafamily-v12-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./assets/style.css?v=11",
-  "./assets/app.js?v=11",
+  "./assets/style.css?v=12",
+  "./assets/app.js?v=12",
   "./assets/config.js",
   "./assets/favicon.ico",
   "./assets/favicon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
-  "./assets/login-bg.jpg"
+  "./assets/login-bg.jpg",
+  "./assets/avatars/ayah.jpg",
+  "./assets/avatars/mamah.jpg",
+  "./assets/avatars/valen.jpg",
+  "./assets/avatars/ibnuzaki.jpg",
+  "./assets/avatars/ayyubi.jpg"
 ];
 
 self.addEventListener("install", (event) => {
