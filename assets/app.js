@@ -378,7 +378,13 @@ let selectedMonth = currentMonthKey();
 let selectedMember = "all";
 let selectedNoteFilter = "all";
 let txSearchQuery = "";
-let hideBalanceOnly = localStorage.getItem(HIDE_BALANCE_KEY) === "1";
+let hideBalanceOnly = (() => {
+  try {
+    return localStorage.getItem(HIDE_BALANCE_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
 let deferredInstallPrompt = null;
 let pendingClearShoppingIds = [];
 let toastTimer = null;
@@ -2757,8 +2763,7 @@ function closeSettingsModal() {
   document.body.style.overflow = "";
 }
 
-// Apply saved theme immediately on boot
-applyThemeById(currentThemeId, false);
+// Theme boot dipindahkan ke bootApp() di bagian akhir agar seluruh modul & variabel sudah siap
 
 function enterApp(user, demo = false, playCurtain = false) {
   isDemo = demo;
@@ -2804,6 +2809,7 @@ function enterApp(user, demo = false, playCurtain = false) {
 
 function exitApp() {
   if (typeof stopSoundscape === "function") stopSoundscape();
+  if (typeof resetLoginCurtain === "function") resetLoginCurtain();
   isDemo = false;
   currentUser = null;
   closeModal();
@@ -2942,8 +2948,6 @@ document.querySelectorAll("#sticker-density-control .seg-btn").forEach((btn) => 
     renderAmbientStickers();
   });
 });
-
-renderAmbientStickers();
 
 settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) closeSettingsModal(); });
 
@@ -3226,13 +3230,7 @@ document.getElementById("memory-form").addEventListener("submit", async (e) => {
   }
 });
 
-if (hasSupabase && supabase) {
-  supabase.auth.getSession().then(({ data }) => {
-    if (data.session?.user) {
-      enterApp(data.session.user, false);
-    }
-  }).catch(() => {});
-}
+// Pengecekan sesi Supabase dipindahkan ke bootApp() di bagian akhir file
 
 
 // =========================================================
@@ -3646,7 +3644,7 @@ function updateSoundUI() {
 }
 
 function onThemeChangedForSoundscape(themeId) {
-  if (!soundCfg.syncTheme) return;
+  if (!soundCfg || !soundCfg.syncTheme) return;
   const mapped = THEME_TO_SOUND[themeId] || "fire";
   if (mapped !== soundCfg.sound) {
     soundCfg.sound = mapped;
@@ -3720,7 +3718,6 @@ document.querySelectorAll("#sound-timer-pills .pill-filter").forEach((btn) => {
   });
 });
 
-updateSoundUI();
 
 // 3. Roda Keberuntungan Keluarga (Spin Wheel Canvas Engine)
 const WHEEL_STORAGE_KEY = "sabtikafamily_wheel_v12";
@@ -4023,8 +4020,7 @@ if (wheelResetBtn) {
   });
 }
 
-renderWheelChips();
-drawSpinWheel();
+
 
 
 // =========================================================
@@ -4049,7 +4045,7 @@ function getCurtainTimeGreeting() {
 function resolveCurtainPreviewIdentity(user, demo) {
   if (demo) {
     try {
-      const raw = localStorage.getItem(DEMO_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         const name = parsed?.profile?.display_name || "Ayah";
@@ -4128,13 +4124,22 @@ function playLoginCurtainReveal(user, demo, onSwitchReady) {
     overlay.onclick = null;
   };
 
+  const safeSwitch = () => {
+    if (hasSwitched) return;
+    hasSwitched = true;
+    try {
+      onSwitchReady();
+    } catch (err) {
+      console.error("Gagal menyiapkan tampilan aplikasi:", err);
+      authView.hidden = true;
+      appView.hidden = false;
+    }
+  };
+
   const triggerOpening = () => {
     if (hasOpened) return;
     hasOpened = true;
-    if (!hasSwitched) {
-      hasSwitched = true;
-      onSwitchReady();
-    }
+    safeSwitch();
     appView.classList.remove("curtain-revealing");
     void appView.offsetWidth;
     appView.classList.add("curtain-revealing");
@@ -4158,10 +4163,7 @@ function playLoginCurtainReveal(user, demo, onSwitchReady) {
   // 260ms: swap authView -> appView behind the closed curtain & bloom personal medallion
   curtainTimers.push(
     setTimeout(() => {
-      if (!hasSwitched) {
-        hasSwitched = true;
-        onSwitchReady();
-      }
+      safeSwitch();
       overlay.classList.add("is-greeting");
     }, 260)
   );
@@ -4169,3 +4171,54 @@ function playLoginCurtainReveal(user, demo, onSwitchReady) {
   // 920ms: part the Turkish curtains wide to reveal the family dashboard
   curtainTimers.push(setTimeout(triggerOpening, 920));
 }
+
+function resetLoginCurtain() {
+  clearCurtainTimers();
+  curtainActive = false;
+  const overlay = document.getElementById("login-curtain-overlay");
+  if (overlay) {
+    overlay.hidden = true;
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.classList.remove("is-visible", "is-greeting", "is-opening");
+    overlay.onclick = null;
+  }
+  appView.classList.remove("curtain-revealing");
+  document.body.style.overflow = "";
+}
+
+// =========================================================
+// BOOTSTRAP AMAN (JALAN SETELAH SEMUA MODUL SIAP)
+// =========================================================
+function bootApp() {
+  try {
+    applyThemeById(currentThemeId, false);
+  } catch (err) {
+    console.error("Boot theme error:", err);
+  }
+  try {
+    renderAmbientStickers();
+  } catch (err) {
+    console.error("Boot stickers error:", err);
+  }
+  try {
+    updateSoundUI();
+  } catch (err) {
+    console.error("Boot sound UI error:", err);
+  }
+  try {
+    renderWheelChips();
+    drawSpinWheel();
+  } catch (err) {
+    console.error("Boot spin wheel error:", err);
+  }
+
+  if (hasSupabase && supabase) {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        enterApp(data.session.user, false, false);
+      }
+    }).catch(() => {});
+  }
+}
+
+bootApp();
