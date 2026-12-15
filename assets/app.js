@@ -10,7 +10,8 @@ const anonKey = String(cfg.SUPABASE_ANON_KEY || "").trim();
 const hasSupabase = Boolean(cleanUrl && anonKey);
 const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
 
-const STORAGE_KEY = "sabtikafamily_dark_ceria_v6_demo";
+const STORAGE_KEY = "sabtikafamily_dark_ceria_v8_demo";
+const HIDE_BALANCE_KEY = "sabtikafamily_hide_balance_v8";
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
 
 const EXPENSE_CATEGORIES = [
@@ -40,6 +41,12 @@ const CATEGORY_META = {
   "Hasil Usaha": { icon: "🏪", color: "#2dd4bf", bg: "rgba(45,212,191,0.16)", pill: "pill-mint" },
   "Setoran Target Tabungan": { icon: "🐷", color: "#fbbf24", bg: "rgba(251,191,36,0.16)", pill: "pill-amber" },
   "Lainnya": { icon: "📌", color: "#94a3b8", bg: "rgba(148,163,184,0.16)", pill: "pill-sky" }
+};
+
+const NOTE_META = {
+  darurat: { label: "🚨 Darurat", pill: "pill-coral" },
+  rumah: { label: "⚡ Info Rumah", pill: "pill-sky" },
+  catatan: { label: "💬 Catatan", pill: "pill-violet" }
 };
 
 function todayIso() {
@@ -73,6 +80,25 @@ const DEFAULT_DEMO = {
   ],
   memories: [
     { id: "m1", title: "Piknik Sore di Taman 🧺", story: "Tawa, angin sore, dan es krim bareng keluarga kecil kita. Sederhana tapi bikin bahagia!", memory_date: todayIso(), photo_url: "", photo_path: "", media_type: "image", created_by: "demo-bunda" }
+  ],
+  budgets: {
+    "Makan & Belanja": 2000000,
+    "Tagihan & Rumah": 800000,
+    "Jajan & Hiburan": 400000
+  },
+  recurring: [
+    { id: "r1", type: "income", category: "Gaji", amount: 6500000, description: "Gaji Bulanan Ayah", day_of_month: 25, savings_goal_id: null, created_by: "demo-ayah" },
+    { id: "r2", type: "expense", category: "Tagihan & Rumah", amount: 350000, description: "Listrik & WiFi Rumah", day_of_month: 5, savings_goal_id: null, created_by: "demo-ayah" }
+  ],
+  shopping: [
+    { id: "s1", name: "Beras Pandan Wangi", qty_note: "5 kg", estimated_price: 85000, is_checked: false, created_by: "demo-bunda" },
+    { id: "s2", name: "Galon Air Minum", qty_note: "2 galon", estimated_price: 42000, is_checked: true, created_by: "demo-ayah" },
+    { id: "s3", name: "Minyak Goreng & Telur", qty_note: "1 liter + 1 kg", estimated_price: 55000, is_checked: false, created_by: "demo-bunda" }
+  ],
+  notes: [
+    { id: "n1", category: "darurat", title: "Kontak Dokter Anak & RS Terdekat", content: "dr. Rina Sp.A: 0812-3456-7890\nIGD RS Harapan: (021) 555-0199", is_pinned: true, created_by: "demo-bunda" },
+    { id: "n2", category: "rumah", title: "ID Meteran Listrik PLN & WiFi", content: "ID Pelanggan PLN: 538710293841\nID WiFi Rumah: 1223948102", is_pinned: true, created_by: "demo-ayah" },
+    { id: "n3", category: "catatan", title: "Pesan Hangat Minggu Ini", content: "Jangan lupa minum air putih yang cukup ya semuanya. Akhir pekan kita bikin nasi goreng bareng!", is_pinned: false, created_by: "demo-bunda" }
   ]
 };
 
@@ -81,10 +107,24 @@ let currentUser = null;
 let myProfile = { display_name: "Keluarga", avatar: "😊" };
 let profilesMap = {};
 let selectedMonth = currentMonthKey();
+let selectedMember = "all";
+let selectedNoteFilter = "all";
 let txSearchQuery = "";
+let hideBalanceOnly = localStorage.getItem(HIDE_BALANCE_KEY) === "1";
 let deferredInstallPrompt = null;
+let pendingClearShoppingIds = [];
+let toastTimer = null;
 
-let state = { transactions: [], goals: [], wishlist: [], memories: [] };
+let state = {
+  transactions: [],
+  goals: [],
+  wishlist: [],
+  memories: [],
+  budgets: {},
+  recurring: [],
+  shopping: [],
+  notes: []
+};
 
 const authView = document.getElementById("auth-view");
 const appView = document.getElementById("app-view");
@@ -93,9 +133,13 @@ const userAvatar = document.getElementById("user-avatar");
 const userPill = document.getElementById("user-pill");
 const noticeEl = document.getElementById("app-notice");
 const modalBackdrop = document.getElementById("modal-backdrop");
+const budgetBackdrop = document.getElementById("budget-backdrop");
+const recurringBackdrop = document.getElementById("recurring-backdrop");
+const noteBackdrop = document.getElementById("note-backdrop");
 const profileBackdrop = document.getElementById("profile-backdrop");
 const memErrorEl = document.getElementById("mem-error");
 const lightboxEl = document.getElementById("lightbox");
+const toastEl = document.getElementById("toast");
 const desktopInstallBtn = document.getElementById("install-pwa-btn");
 const mobileInstallBtn = document.getElementById("mobile-install-btn");
 
@@ -115,7 +159,7 @@ function formatDateId(dateStr) {
 }
 
 function formatMonthLabel(ym) {
-  if (ym === "all") return "Semua Bulan";
+  if (ym === "all") return "Semua Waktu";
   const [y, m] = ym.split("-");
   const d = new Date(Number(y), Number(m) - 1, 1);
   if (Number.isNaN(d.getTime())) return ym;
@@ -134,6 +178,14 @@ function isVideoMemory(mem) {
   if (mem.media_type === "video") return true;
   const path = String(mem.photo_path || "");
   return /\.(mp4|webm|mov|m4v|ogg|3gp)$/i.test(path);
+}
+
+function getMemberName(userId) {
+  if (!userId) return "Keluarga";
+  const p = profilesMap[userId];
+  if (p && p.display_name) return p.display_name;
+  if (currentUser && userId === currentUser.id) return myProfile.display_name || "Saya";
+  return "Anggota";
 }
 
 function getAuthorBadge(userId) {
@@ -156,6 +208,16 @@ function showNotice(msg) {
   }
   noticeEl.hidden = false;
   noticeEl.textContent = msg;
+}
+
+function showToast(msg) {
+  if (!msg) return;
+  toastEl.textContent = msg;
+  toastEl.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.hidden = true;
+  }, 2600);
 }
 
 function showMemError(msg) {
@@ -224,7 +286,11 @@ function loadDemoState() {
       transactions: cloned.transactions,
       goals: cloned.goals,
       wishlist: cloned.wishlist,
-      memories: cloned.memories
+      memories: cloned.memories,
+      budgets: cloned.budgets,
+      recurring: cloned.recurring,
+      shopping: cloned.shopping,
+      notes: cloned.notes
     };
     saveDemoState();
     return;
@@ -236,7 +302,11 @@ function loadDemoState() {
     transactions: parsed.transactions || [],
     goals: parsed.goals || [],
     wishlist: parsed.wishlist || [],
-    memories: parsed.memories || []
+    memories: parsed.memories || [],
+    budgets: parsed.budgets || {},
+    recurring: parsed.recurring || [],
+    shopping: parsed.shopping || [],
+    notes: parsed.notes || []
   };
 }
 
@@ -250,8 +320,8 @@ function switchTab(tabName) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function populateCategories(txType) {
-  const select = document.getElementById("tx-category");
+function populateCategoriesSelect(selectId, txType) {
+  const select = document.getElementById(selectId);
   const list = txType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   select.innerHTML = list.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
 }
@@ -264,10 +334,22 @@ function setTxType(txType) {
   const isSaving = txType === "saving";
   document.getElementById("tx-category-wrap").hidden = isSaving;
   document.getElementById("tx-goal-wrap").hidden = !isSaving;
-  if (!isSaving) populateCategories(txType);
+  if (!isSaving) populateCategoriesSelect("tx-category", txType);
+}
+
+function setRecType(recType) {
+  document.getElementById("rec-type").value = recType;
+  document.querySelectorAll("#rec-type-pills .type-pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.recType === recType);
+  });
+  const isSaving = recType === "saving";
+  document.getElementById("rec-category-wrap").hidden = isSaving;
+  document.getElementById("rec-goal-wrap").hidden = !isSaving;
+  if (!isSaving) populateCategoriesSelect("rec-category", recType);
 }
 
 function resetModalForms() {
+  pendingClearShoppingIds = [];
   document.getElementById("modal-title").textContent = "Tambah Data Baru ✨";
   document.getElementById("modal-switcher").hidden = false;
 
@@ -301,6 +383,26 @@ function openModal(pane = "tx") {
   document.body.style.overflow = "hidden";
 }
 
+function openPrefilledTxModal({ title, type, amount, category, description, goalId, shoppingIds = [] }) {
+  resetModalForms();
+  pendingClearShoppingIds = shoppingIds;
+  document.getElementById("modal-title").textContent = title || "Tambah Transaksi ✨";
+  document.getElementById("modal-switcher").hidden = true;
+  switchModalPane("tx");
+
+  setTxType(type || "expense");
+  if (amount > 0) document.getElementById("tx-amount").value = amount;
+  document.getElementById("tx-date").value = todayIso();
+  if (type === "saving") {
+    document.getElementById("tx-goal").value = goalId || "";
+  } else if (category) {
+    document.getElementById("tx-category").value = category;
+  }
+  document.getElementById("tx-desc").value = description || "";
+  modalBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
 function openEditTransaction(id) {
   const tx = state.transactions.find((t) => t.id === id);
   if (!tx) return;
@@ -323,6 +425,19 @@ function openEditTransaction(id) {
 
   modalBackdrop.hidden = false;
   document.body.style.overflow = "hidden";
+}
+
+function openDuplicateTransaction(id) {
+  const tx = state.transactions.find((t) => t.id === id);
+  if (!tx) return;
+  openPrefilledTxModal({
+    title: "🔁 Catat Ulang Transaksi",
+    type: tx.type,
+    amount: tx.amount,
+    category: tx.category,
+    description: tx.description || "",
+    goalId: tx.savings_goal_id || ""
+  });
 }
 
 function openEditGoal(id) {
@@ -383,7 +498,100 @@ function openEditMemory(id) {
 }
 
 function closeModal() {
+  pendingClearShoppingIds = [];
   modalBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function openBudgetModal() {
+  const wrap = document.getElementById("budget-inputs-list");
+  wrap.innerHTML = EXPENSE_CATEGORIES.map((cat) => {
+    const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
+    const val = Number(state.budgets[cat] || 0);
+    return `
+      <div class="budget-input-row">
+        <label for="bgt-${escapeHtml(cat)}">${meta.icon} ${escapeHtml(cat)}</label>
+        <input id="bgt-${escapeHtml(cat)}" data-budget-cat="${escapeHtml(cat)}" type="number" min="0" step="any" value="${val > 0 ? val : ""}" placeholder="Tanpa batas" />
+      </div>
+    `;
+  }).join("");
+  budgetBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeBudgetModal() {
+  budgetBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function openRecurringModal(editId = null) {
+  const form = document.getElementById("recurring-form");
+  form.reset();
+  document.getElementById("rec-edit-id").value = "";
+  document.getElementById("rec-day").value = "1";
+  document.getElementById("recurring-modal-title").textContent = "🔁 Tambah Transaksi Rutin";
+  document.getElementById("rec-submit-btn").textContent = "Simpan Transaksi Rutin 🔁";
+
+  const goalSelect = document.getElementById("rec-goal");
+  goalSelect.innerHTML = state.goals.length
+    ? state.goals.map((g) => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join("")
+    : `<option value="">Belum ada target tabungan</option>`;
+
+  setRecType("expense");
+
+  if (editId) {
+    const r = state.recurring.find((x) => x.id === editId);
+    if (r) {
+      document.getElementById("recurring-modal-title").textContent = "✏️ Edit Transaksi Rutin";
+      document.getElementById("rec-submit-btn").textContent = "Simpan Perubahan 🔁";
+      document.getElementById("rec-edit-id").value = r.id;
+      setRecType(r.type || "expense");
+      document.getElementById("rec-desc").value = r.description || "";
+      document.getElementById("rec-amount").value = r.amount || "";
+      document.getElementById("rec-day").value = r.day_of_month || 1;
+      if (r.type === "saving") {
+        document.getElementById("rec-goal").value = r.savings_goal_id || "";
+      } else {
+        document.getElementById("rec-category").value = r.category;
+      }
+    }
+  }
+
+  recurringBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeRecurringModal() {
+  recurringBackdrop.hidden = true;
+  document.body.style.overflow = "";
+}
+
+function openNoteModal(editId = null) {
+  const form = document.getElementById("note-form");
+  form.reset();
+  document.getElementById("note-edit-id").value = "";
+  document.getElementById("note-modal-title").textContent = "📌 Tambah Catatan Keluarga";
+  document.getElementById("note-submit-btn").textContent = "Simpan Catatan 📌";
+
+  if (editId) {
+    const n = state.notes.find((x) => x.id === editId);
+    if (n) {
+      document.getElementById("note-modal-title").textContent = "✏️ Edit Catatan Keluarga";
+      document.getElementById("note-submit-btn").textContent = "Simpan Perubahan 📌";
+      document.getElementById("note-edit-id").value = n.id;
+      document.getElementById("note-category").value = n.category || "catatan";
+      document.getElementById("note-title").value = n.title || "";
+      document.getElementById("note-content").value = n.content || "";
+      document.getElementById("note-pinned").checked = Boolean(n.is_pinned);
+    }
+  }
+
+  noteBackdrop.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeNoteModal() {
+  noteBackdrop.hidden = true;
   document.body.style.overflow = "";
 }
 
@@ -480,8 +688,35 @@ async function loadProfilesQuietly() {
       }
     }
   } catch {
-    // Tabel family_profiles opsional
+    // opsional
   }
+}
+
+async function loadV8TablesQuietly() {
+  if (!supabase || isDemo) return;
+  const [bgtRes, recRes, shopRes, noteRes] = await Promise.all([
+    supabase.from("category_budgets").select("*"),
+    supabase.from("recurring_transactions").select("*").order("day_of_month", { ascending: true }),
+    supabase.from("shopping_items").select("*").order("is_checked", { ascending: true }).order("created_at", { ascending: false }),
+    supabase.from("family_notes").select("*").order("is_pinned", { ascending: false }).order("created_at", { ascending: false })
+  ]);
+
+  const missingV8 = Boolean(bgtRes.error || recRes.error || shopRes.error || noteRes.error);
+  if (missingV8) {
+    showNotice("Info v8: Untuk mengaktifkan penyimpanan Anggaran Bulanan, Transaksi Rutin, Daftar Belanja, dan Papan Catatan di Supabase, jalankan skrip supabase/upgrade_v8.sql sekali di SQL Editor.");
+  }
+
+  const budgetsMap = {};
+  if (!bgtRes.error && Array.isArray(bgtRes.data)) {
+    bgtRes.data.forEach((b) => {
+      if (Number(b.monthly_limit) > 0) budgetsMap[b.category] = Number(b.monthly_limit);
+    });
+  }
+
+  state.budgets = budgetsMap;
+  state.recurring = !recRes.error && Array.isArray(recRes.data) ? recRes.data : [];
+  state.shopping = !shopRes.error && Array.isArray(shopRes.data) ? shopRes.data : [];
+  state.notes = !noteRes.error && Array.isArray(noteRes.data) ? noteRes.data : [];
 }
 
 async function loadFromSupabase() {
@@ -509,67 +744,120 @@ async function loadFromSupabase() {
     })
   );
 
-  state = {
-    transactions: txRes.data || [],
-    goals: goalRes.data || [],
-    wishlist: wishRes.data || [],
-    memories
-  };
+  state.transactions = txRes.data || [];
+  state.goals = goalRes.data || [];
+  state.wishlist = wishRes.data || [];
+  state.memories = memories;
+
+  await loadV8TablesQuietly();
   renderAll();
 }
 
-function renderMonthFilterOptions() {
-  const select = document.getElementById("month-filter");
+function renderFilterOptions() {
+  const monthSelect = document.getElementById("month-filter");
   const months = new Set([currentMonthKey()]);
   state.transactions.forEach((t) => {
     if (t.tx_date && t.tx_date.length >= 7) {
       months.add(t.tx_date.slice(0, 7));
     }
   });
-  const sorted = Array.from(months).sort((a, b) => b.localeCompare(a));
-  if (selectedMonth !== "all" && !sorted.includes(selectedMonth)) {
+  const sortedMonths = Array.from(months).sort((a, b) => b.localeCompare(a));
+  if (selectedMonth !== "all" && !sortedMonths.includes(selectedMonth)) {
     selectedMonth = currentMonthKey();
   }
 
-  select.innerHTML = [
-    ...sorted.map((ym) => `<option value="${ym}">${escapeHtml(formatMonthLabel(ym))}</option>`),
+  monthSelect.innerHTML = [
+    ...sortedMonths.map((ym) => `<option value="${ym}">📅 ${escapeHtml(formatMonthLabel(ym))}</option>`),
     `<option value="all">📅 Semua Waktu</option>`
   ].join("");
-  select.value = selectedMonth;
+  monthSelect.value = selectedMonth;
+
+  // Member filter
+  const memberSelect = document.getElementById("member-filter");
+  const memberIds = new Set(Object.keys(profilesMap));
+  if (currentUser?.id) memberIds.add(currentUser.id);
+  state.transactions.forEach((t) => {
+    if (t.created_by) memberIds.add(t.created_by);
+  });
+
+  const membersList = Array.from(memberIds).map((uid) => {
+    const p = profilesMap[uid];
+    const avatar = p?.avatar || (currentUser?.id === uid ? myProfile.avatar : "👤");
+    const name = getMemberName(uid);
+    return { id: uid, label: `${avatar} ${name}` };
+  });
+
+  if (selectedMember !== "all" && !memberIds.has(selectedMember)) {
+    selectedMember = "all";
+  }
+
+  memberSelect.innerHTML = [
+    `<option value="all">👥 Semua Anggota</option>`,
+    ...membersList.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`)
+  ].join("");
+  memberSelect.value = selectedMember;
 }
 
-function renderAll() {
-  renderMonthFilterOptions();
-  renderFinance();
-  renderGoalsAndWishlist();
-  renderMemories();
-}
-
-function renderFinance() {
+function getFilteredFinanceTransactions() {
   const periodTx = selectedMonth === "all"
     ? state.transactions
     : state.transactions.filter((t) => (t.tx_date || "").startsWith(selectedMonth));
 
+  const memberTx = selectedMember === "all"
+    ? periodTx
+    : periodTx.filter((t) => t.created_by === selectedMember);
+
   const q = txSearchQuery.trim().toLowerCase();
   const visibleTx = q
-    ? periodTx.filter((t) =>
+    ? memberTx.filter((t) =>
         String(t.description || "").toLowerCase().includes(q) ||
-        String(t.category || "").toLowerCase().includes(q)
+        String(t.category || "").toLowerCase().includes(q) ||
+        getMemberName(t.created_by).toLowerCase().includes(q)
       )
-    : periodTx;
+    : memberTx;
 
-  const income = periodTx.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-  const expense = periodTx.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
-  const saving = periodTx.filter((t) => t.type === "saving").reduce((s, t) => s + Number(t.amount || 0), 0);
+  return { memberTx, visibleTx };
+}
+
+function renderAll() {
+  renderFilterOptions();
+  renderFinance();
+  renderGoalsAndWishlist();
+  renderHomeTab();
+  renderMemories();
+}
+
+function renderFinance() {
+  const { memberTx, visibleTx } = getFilteredFinanceTransactions();
+
+  const income = memberTx.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expense = memberTx.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const saving = memberTx.filter((t) => t.type === "saving").reduce((s, t) => s + Number(t.amount || 0), 0);
   const balance = income - expense - saving;
 
   const periodText = formatMonthLabel(selectedMonth);
+  const memberSuffix = selectedMember === "all" ? "" : ` • ${getMemberName(selectedMember)}`;
+
+  // ONLY Sisa Kas Bersih is masked when eye button is toggled!
+  const balanceEl = document.getElementById("sum-balance");
+  const eyeBtn = document.getElementById("toggle-balance-btn");
+  if (hideBalanceOnly) {
+    balanceEl.textContent = "Rp •••••••";
+    balanceEl.classList.add("masked");
+    eyeBtn.textContent = "🙈";
+    eyeBtn.title = "Tampilkan Sisa Kas Bersih";
+  } else {
+    balanceEl.textContent = formatRp(balance);
+    balanceEl.classList.remove("masked");
+    eyeBtn.textContent = "👁️";
+    eyeBtn.title = "Sembunyikan Sisa Kas Bersih";
+  }
+
   document.getElementById("sum-income").textContent = formatRp(income);
   document.getElementById("sum-expense").textContent = formatRp(expense);
-  document.getElementById("sum-balance").textContent = formatRp(balance);
   document.getElementById("sum-saving-note").textContent = `Setor tabungan (${periodText}): ${formatRp(saving)}`;
-  document.getElementById("period-income-note").textContent = `Periode ${periodText}`;
-  document.getElementById("period-expense-note").textContent = `Periode ${periodText}`;
+  document.getElementById("period-income-note").textContent = `${periodText}${memberSuffix}`;
+  document.getElementById("period-expense-note").textContent = `${periodText}${memberSuffix}`;
 
   const badge = document.getElementById("balance-badge");
   if (balance < 0) {
@@ -585,15 +873,16 @@ function renderFinance() {
     ? state.goals.map((g) => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join("")
     : `<option value="">Belum ada target tabungan</option>`;
 
-  renderExpenseDonut(periodTx, expense);
+  renderExpenseDonutAndBudgets(memberTx, expense);
+  renderRecurringList();
   renderFinanceGoalsPreview();
 
   const listEl = document.getElementById("tx-list");
   if (!visibleTx.length) {
     listEl.innerHTML = `<div class="empty-state">${
-      q
+      txSearchQuery.trim()
         ? "Tidak ada transaksi yang cocok dengan pencarianmu."
-        : `Belum ada transaksi di periode <strong>${escapeHtml(periodText)}</strong>. Klik <strong>+ Transaksi</strong> untuk mencatat! ✨`
+        : `Belum ada transaksi untuk filter <strong>${escapeHtml(periodText + memberSuffix)}</strong>. Klik <strong>+ Transaksi</strong> untuk mencatat! ✨`
     }</div>`;
     return;
   }
@@ -622,14 +911,20 @@ function renderFinance() {
           </div>
           <div class="tx-right">
             <strong class="${amtClass}">${sign}${formatRp(tx.amount)}</strong>
-            <button type="button" class="btn btn-ghost btn-xs" data-edit-tx="${tx.id}" title="Edit">✏️</button>
-            <button type="button" class="btn btn-ghost btn-xs" data-del-tx="${tx.id}" title="Hapus">✕</button>
+            <div class="tx-actions">
+              <button type="button" class="btn btn-ghost btn-xs" data-dup-tx="${tx.id}" title="Catat ulang transaksi ini">🔁</button>
+              <button type="button" class="btn btn-ghost btn-xs" data-edit-tx="${tx.id}" title="Edit">✏️</button>
+              <button type="button" class="btn btn-ghost btn-xs" data-del-tx="${tx.id}" title="Hapus">✕</button>
+            </div>
           </div>
         </div>
       `;
     })
     .join("");
 
+  listEl.querySelectorAll("[data-dup-tx]").forEach((btn) => {
+    btn.addEventListener("click", () => openDuplicateTransaction(btn.dataset.dupTx));
+  });
   listEl.querySelectorAll("[data-edit-tx]").forEach((btn) => {
     btn.addEventListener("click", () => openEditTransaction(btn.dataset.editTx));
   });
@@ -638,7 +933,7 @@ function renderFinance() {
   });
 }
 
-function renderExpenseDonut(periodTx, totalExpense) {
+function renderExpenseDonutAndBudgets(periodTx, totalExpense) {
   const donut = document.getElementById("expense-donut");
   const legend = document.getElementById("expense-legend");
   document.getElementById("donut-total").textContent = formatRp(totalExpense);
@@ -654,35 +949,108 @@ function renderExpenseDonut(periodTx, totalExpense) {
   if (!entries.length || totalExpense <= 0) {
     donut.style.background = "#222b42";
     legend.innerHTML = `<p class="muted xs">Belum ada data pengeluaran di periode ini.</p>`;
+  } else {
+    let acc = 0;
+    const stops = entries.map(([cat, val]) => {
+      const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
+      const pct = (val / totalExpense) * 100;
+      const start = acc;
+      acc += pct;
+      return `${meta.color} ${start.toFixed(1)}% ${acc.toFixed(1)}%`;
+    });
+
+    donut.style.background = `conic-gradient(${stops.join(", ")})`;
+
+    legend.innerHTML = entries
+      .map(([cat, val]) => {
+        const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
+        const pct = Math.round((val / totalExpense) * 100);
+        return `
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="legend-swatch" style="background:${meta.color};"></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${meta.icon} ${escapeHtml(cat)}</span>
+            </div>
+            <span class="muted xs"><strong>${pct}%</strong> • ${formatRp(val)}</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // Monthly budget progress bars
+  const budgetWrap = document.getElementById("budget-progress-wrap");
+  const activeBudgets = EXPENSE_CATEGORIES.filter((c) => Number(state.budgets[c] || 0) > 0);
+  if (!activeBudgets.length) {
+    budgetWrap.hidden = true;
+    budgetWrap.innerHTML = "";
     return;
   }
 
-  let acc = 0;
-  const stops = entries.map(([cat, val]) => {
-    const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
-    const pct = (val / totalExpense) * 100;
-    const start = acc;
-    acc += pct;
-    return `${meta.color} ${start.toFixed(1)}% ${acc.toFixed(1)}%`;
-  });
+  budgetWrap.hidden = false;
+  budgetWrap.innerHTML =
+    `<div class="xs muted" style="font-weight:700;">📊 Pantauan Batas Anggaran (${escapeHtml(formatMonthLabel(selectedMonth))})</div>` +
+    activeBudgets
+      .map((cat) => {
+        const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
+        const spent = Number(grouped[cat] || 0);
+        const limit = Number(state.budgets[cat]);
+        const pctRaw = Math.round((spent / limit) * 100);
+        const barPct = Math.min(100, pctRaw);
+        const statusCls = pctRaw >= 100 ? "budget-over" : pctRaw >= 75 ? "budget-warn" : "budget-ok";
+        const statusTag =
+          pctRaw >= 100
+            ? `<span class="text-coral" style="font-weight:700;">${pctRaw}% • Lewat!</span>`
+            : pctRaw >= 75
+              ? `<span class="text-amber" style="font-weight:700;">${pctRaw}%</span>`
+              : `<span class="text-mint" style="font-weight:700;">${pctRaw}%</span>`;
 
-  donut.style.background = `conic-gradient(${stops.join(", ")})`;
-
-  legend.innerHTML = entries
-    .map(([cat, val]) => {
-      const meta = CATEGORY_META[cat] || CATEGORY_META["Lainnya"];
-      const pct = Math.round((val / totalExpense) * 100);
-      return `
-        <div class="legend-item">
-          <div class="legend-left">
-            <span class="legend-swatch" style="background:${meta.color};"></span>
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${meta.icon} ${escapeHtml(cat)}</span>
+        return `
+          <div>
+            <div class="budget-row-head">
+              <span>${meta.icon} <strong>${escapeHtml(cat)}</strong></span>
+              <span class="muted">${formatRp(spent)} / ${formatRp(limit)} (${statusTag})</span>
+            </div>
+            <div class="budget-track">
+              <div class="budget-fill ${statusCls}" style="width:${barPct}%"></div>
+            </div>
           </div>
-          <span class="muted xs"><strong>${pct}%</strong> • ${formatRp(val)}</span>
+        `;
+      })
+      .join("");
+}
+
+function renderRecurringList() {
+  const el = document.getElementById("recurring-list");
+  if (!state.recurring.length) {
+    el.innerHTML = `<p class="muted xs" style="margin:0;">Belum ada jadwal rutin (seperti gaji, listrik, atau WiFi). Klik <strong>+ Rutin</strong> agar tiap bulan tinggal 1 klik catat.</p>`;
+    return;
+  }
+
+  el.innerHTML = state.recurring
+    .map((r) => {
+      const meta = CATEGORY_META[r.category] || CATEGORY_META["Lainnya"];
+      const sign = r.type === "income" ? "+" : "-";
+      const amtClass = r.type === "income" ? "text-mint" : r.type === "saving" ? "text-amber" : "text-coral";
+      return `
+        <div class="rec-row">
+          <div class="rec-info">
+            <div class="rec-title">${meta.icon} ${escapeHtml(r.description || r.category)}</div>
+            <div class="muted xs">Tgl ${Number(r.day_of_month || 1)} tiap bulan • <strong class="${amtClass}">${sign}${formatRp(r.amount)}</strong></div>
+          </div>
+          <div class="card-tools">
+            <button type="button" class="btn btn-mint-soft btn-xs" data-run-rec="${r.id}" title="Catat transaksi rutin ini sekarang">⚡ Catat</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-edit-rec="${r.id}" title="Edit">✏️</button>
+            <button type="button" class="btn btn-ghost btn-xs" data-del-rec="${r.id}" title="Hapus">✕</button>
+          </div>
         </div>
       `;
     })
     .join("");
+
+  el.querySelectorAll("[data-run-rec]").forEach((b) => b.addEventListener("click", () => runRecurringTransaction(b.dataset.runRec)));
+  el.querySelectorAll("[data-edit-rec]").forEach((b) => b.addEventListener("click", () => openRecurringModal(b.dataset.editRec)));
+  el.querySelectorAll("[data-del-rec]").forEach((b) => b.addEventListener("click", () => deleteRecurring(b.dataset.delRec)));
 }
 
 function renderFinanceGoalsPreview() {
@@ -803,6 +1171,104 @@ function renderGoalsAndWishlist() {
   }
 }
 
+function renderHomeTab() {
+  // 1. Shopping list
+  const shopEl = document.getElementById("shopping-list");
+  const checkedBar = document.getElementById("shop-checked-bar");
+  const checkedSummary = document.getElementById("shop-checked-summary");
+
+  const sortedShop = [...state.shopping].sort((a, b) => Number(a.is_checked) - Number(b.is_checked));
+  const checkedItems = sortedShop.filter((i) => i.is_checked);
+  const checkedTotal = checkedItems.reduce((s, i) => s + Number(i.estimated_price || 0), 0);
+
+  if (checkedItems.length > 0) {
+    checkedBar.hidden = false;
+    checkedSummary.textContent = `${checkedItems.length} barang tercentang${checkedTotal > 0 ? ` • Est. ${formatRp(checkedTotal)}` : ""}`;
+  } else {
+    checkedBar.hidden = true;
+  }
+
+  if (!sortedShop.length) {
+    shopEl.innerHTML = `<div class="empty-state">Daftar belanja masih kosong. Tulis titipan belanja di atas ya! 🛒</div>`;
+  } else {
+    shopEl.innerHTML = sortedShop
+      .map((item) => `
+        <div class="shop-item ${item.is_checked ? "checked" : ""}">
+          <label class="shop-item-left">
+            <input type="checkbox" class="shop-checkbox" data-toggle-shop="${item.id}" ${item.is_checked ? "checked" : ""} />
+            <div style="min-width:0;">
+              <div class="shop-name">${escapeHtml(item.name)}</div>
+              <div class="tx-meta">
+                ${item.qty_note ? `<span class="muted xs">${escapeHtml(item.qty_note)}</span>` : ""}
+                ${Number(item.estimated_price) > 0 ? `<span class="text-amber xs" style="font-weight:600;">${formatRp(item.estimated_price)}</span>` : ""}
+                ${getAuthorBadge(item.created_by)}
+              </div>
+            </div>
+          </label>
+          <button type="button" class="btn btn-ghost btn-xs" data-del-shop="${item.id}" title="Hapus">✕</button>
+        </div>
+      `)
+      .join("");
+
+    shopEl.querySelectorAll("[data-toggle-shop]").forEach((cb) => {
+      cb.addEventListener("change", () => toggleShoppingItem(cb.dataset.toggleShop, cb.checked));
+    });
+    shopEl.querySelectorAll("[data-del-shop]").forEach((btn) => {
+      btn.addEventListener("click", () => deleteShoppingItem(btn.dataset.delShop));
+    });
+  }
+
+  // 2. Family notes & emergency board
+  const notesEl = document.getElementById("notes-list");
+  const filteredNotes = state.notes
+    .filter((n) => selectedNoteFilter === "all" || n.category === selectedNoteFilter)
+    .sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned));
+
+  if (!filteredNotes.length) {
+    notesEl.innerHTML = `<div class="card empty-state">Belum ada catatan untuk kategori ini. Klik <strong>+ Tambah Catatan</strong> untuk menyimpan info penting keluarga! 📌</div>`;
+  } else {
+    notesEl.innerHTML = filteredNotes
+      .map((n) => {
+        const meta = NOTE_META[n.category] || NOTE_META.catatan;
+        return `
+          <div class="card ${n.is_pinned ? "note-card-pinned" : ""}">
+            <div class="card-top-row">
+              <div class="tx-meta" style="margin-top:0;">
+                <span class="pill ${meta.pill}">${meta.label}</span>
+                ${n.is_pinned ? `<span class="pill pill-amber">📌 Disematkan</span>` : ""}
+              </div>
+              <div class="card-tools">
+                <button type="button" class="btn btn-ghost btn-xs" data-pin-note="${n.id}" title="${n.is_pinned ? "Lepas sematan" : "Sematkan di atas"}">📌</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-edit-note="${n.id}" title="Edit">✏️</button>
+                <button type="button" class="btn btn-ghost btn-xs" data-del-note="${n.id}" title="Hapus">✕</button>
+              </div>
+            </div>
+            <h3 style="margin:10px 0 0;font-size:15px;">${escapeHtml(n.title)}</h3>
+            <div class="note-content">${escapeHtml(n.content)}</div>
+            <div class="card-top-row" style="margin-top:10px;">
+              <div>${getAuthorBadge(n.created_by)}</div>
+              <button type="button" class="btn btn-mint-soft btn-xs" data-copy-note="${n.id}">📋 Salin</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    notesEl.querySelectorAll("[data-copy-note]").forEach((b) => {
+      b.addEventListener("click", () => copyNoteContent(b.dataset.copyNote));
+    });
+    notesEl.querySelectorAll("[data-pin-note]").forEach((b) => {
+      b.addEventListener("click", () => togglePinNote(b.dataset.pinNote));
+    });
+    notesEl.querySelectorAll("[data-edit-note]").forEach((b) => {
+      b.addEventListener("click", () => openNoteModal(b.dataset.editNote));
+    });
+    notesEl.querySelectorAll("[data-del-note]").forEach((b) => {
+      b.addEventListener("click", () => deleteNote(b.dataset.delNote));
+    });
+  }
+}
+
 function renderMemories() {
   const el = document.getElementById("memories-list");
   if (!state.memories.length) {
@@ -852,12 +1318,113 @@ function renderMemories() {
   });
 }
 
+// === EXPORT CSV & PDF ===
+function exportCsvReport() {
+  const { visibleTx } = getFilteredFinanceTransactions();
+  if (!visibleTx.length) {
+    showToast("Belum ada data transaksi pada periode ini untuk diekspor.");
+    return;
+  }
+
+  const typeLabel = { income: "Pemasukan", expense: "Pengeluaran", saving: "Setor Tabungan" };
+  const escCsv = (val) => `"${String(val ?? "").replaceAll('"', '""')}"`;
+
+  const rows = [
+    ["Tanggal", "Jenis", "Kategori", "Catatan", "Pencatat", "Nominal (Rp)"],
+    ...visibleTx.map((t) => [
+      t.tx_date || "",
+      typeLabel[t.type] || t.type,
+      t.category || "",
+      t.description || "",
+      getMemberName(t.created_by),
+      Number(t.amount || 0)
+    ])
+  ];
+
+  const csvContent = "\uFEFF" + rows.map((r) => r.map(escCsv).join(",")).join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const suffix = selectedMonth === "all" ? "semua-waktu" : selectedMonth;
+  a.download = `Laporan-SabtikaFamily-${suffix}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("Laporan CSV berhasil diunduh! 📥");
+}
+
+function exportPdfReport() {
+  const { memberTx, visibleTx } = getFilteredFinanceTransactions();
+  const income = memberTx.filter((t) => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expense = memberTx.filter((t) => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const saving = memberTx.filter((t) => t.type === "saving").reduce((s, t) => s + Number(t.amount || 0), 0);
+  const balance = income - expense - saving;
+  const periodLabel = formatMonthLabel(selectedMonth);
+  const memberLabel = selectedMember === "all" ? "Semua Anggota" : getMemberName(selectedMember);
+  const typeLabel = { income: "Pemasukan", expense: "Pengeluaran", saving: "Tabungan" };
+
+  const reportEl = document.getElementById("print-report");
+  reportEl.innerHTML = `
+    <div class="pr-header">
+      <div>
+        <h1>Laporan Keuangan SabtikaFamily</h1>
+        <div style="font-size:12px;color:#475569;margin-top:3px;">Periode: ${escapeHtml(periodLabel)} • Anggota: ${escapeHtml(memberLabel)}</div>
+      </div>
+      <div style="font-size:11px;color:#64748b;">Dicetak: ${escapeHtml(formatDateId(todayIso()))}</div>
+    </div>
+    <div class="pr-summary">
+      <div class="pr-box"><span>Sisa Kas Bersih</span><strong>${formatRp(balance)}</strong></div>
+      <div class="pr-box"><span>Pemasukan</span><strong>${formatRp(income)}</strong></div>
+      <div class="pr-box"><span>Pengeluaran</span><strong>${formatRp(expense)}</strong></div>
+      <div class="pr-box"><span>Setor Tabungan</span><strong>${formatRp(saving)}</strong></div>
+    </div>
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Jenis</th>
+          <th>Kategori</th>
+          <th>Catatan</th>
+          <th>Pencatat</th>
+          <th class="pr-right">Nominal</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${
+          visibleTx.length
+            ? visibleTx
+                .map(
+                  (t) => `
+              <tr>
+                <td>${escapeHtml(formatDateId(t.tx_date))}</td>
+                <td>${escapeHtml(typeLabel[t.type] || t.type)}</td>
+                <td>${escapeHtml(t.category)}</td>
+                <td>${escapeHtml(t.description || "-")}</td>
+                <td>${escapeHtml(getMemberName(t.created_by))}</td>
+                <td class="pr-right">${t.type === "income" ? "+" : "-"}${formatRp(t.amount)}</td>
+              </tr>
+            `
+                )
+                .join("")
+            : `<tr><td colspan="6" style="text-align:center;">Tidak ada transaksi pada periode ini.</td></tr>`
+        }
+      </tbody>
+    </table>
+  `;
+
+  window.print();
+}
+
+// === CRUD HANDLERS ===
 async function saveTransaction(payload, editId) {
   if (editId) {
     if (isDemo) {
       state.transactions = state.transactions.map((t) => (t.id === editId ? { ...t, ...payload } : t));
       saveDemoState();
       renderAll();
+      showToast("Transaksi diperbarui ✨");
       return;
     }
     const { data, error } = await supabase
@@ -869,6 +1436,7 @@ async function saveTransaction(payload, editId) {
     if (error) return showNotice(`Gagal mengubah transaksi: ${error.message}`);
     state.transactions = state.transactions.map((t) => (t.id === editId ? data : t));
     renderAll();
+    showToast("Transaksi diperbarui ✨");
     return;
   }
 
@@ -878,8 +1446,13 @@ async function saveTransaction(payload, editId) {
       const g = state.goals.find((x) => x.id === payload.savings_goal_id);
       if (g) g.current_amount = Number(g.current_amount || 0) + Number(payload.amount || 0);
     }
+    if (pendingClearShoppingIds.length > 0) {
+      const idSet = new Set(pendingClearShoppingIds);
+      state.shopping = state.shopping.filter((i) => !idSet.has(i.id));
+    }
     saveDemoState();
     renderAll();
+    showToast(pendingClearShoppingIds.length ? "Pengeluaran dicatat & belanja tercentang dibersihkan! 🛒" : "Transaksi tersimpan ✨");
     return;
   }
 
@@ -899,6 +1472,15 @@ async function saveTransaction(payload, editId) {
       g.current_amount = next;
     }
   }
+  if (pendingClearShoppingIds.length > 0) {
+    const idsToDel = [...pendingClearShoppingIds];
+    await supabase.from("shopping_items").delete().in("id", idsToDel);
+    const idSet = new Set(idsToDel);
+    state.shopping = state.shopping.filter((i) => !idSet.has(i.id));
+    showToast("Pengeluaran dicatat & belanja tercentang dibersihkan! 🛒");
+  } else {
+    showToast("Transaksi tersimpan ✨");
+  }
   renderAll();
 }
 
@@ -914,6 +1496,287 @@ async function deleteTransaction(id) {
   if (error) return showNotice(error.message);
   state.transactions = state.transactions.filter((t) => t.id !== id);
   renderAll();
+}
+
+async function saveBudgets(nextBudgets) {
+  state.budgets = nextBudgets;
+  if (isDemo) {
+    saveDemoState();
+    renderFinance();
+    showToast("Batas anggaran bulanan disimpan! 📊");
+    return;
+  }
+
+  const rows = EXPENSE_CATEGORIES.map((cat) => ({
+    category: cat,
+    monthly_limit: Number(nextBudgets[cat] || 0),
+    updated_by: currentUser.id,
+    updated_at: new Date().toISOString()
+  }));
+
+  const { error } = await supabase.from("category_budgets").upsert(rows, { onConflict: "category" });
+  if (error) {
+    showNotice(`Gagal menyimpan anggaran: ${error.message}. Pastikan supabase/upgrade_v8.sql sudah dijalankan.`);
+    return;
+  }
+  renderFinance();
+  showToast("Batas anggaran bulanan disimpan! 📊");
+}
+
+async function saveRecurring(payload, editId) {
+  if (editId) {
+    if (isDemo) {
+      state.recurring = state.recurring.map((r) => (r.id === editId ? { ...r, ...payload } : r));
+      saveDemoState();
+      renderRecurringList();
+      showToast("Transaksi rutin diperbarui 🔁");
+      return;
+    }
+    const { data, error } = await supabase
+      .from("recurring_transactions")
+      .update(payload)
+      .eq("id", editId)
+      .select()
+      .single();
+    if (error) return showNotice(`Gagal memperbarui transaksi rutin: ${error.message}`);
+    state.recurring = state.recurring.map((r) => (r.id === editId ? data : r));
+    renderRecurringList();
+    showToast("Transaksi rutin diperbarui 🔁");
+    return;
+  }
+
+  if (isDemo) {
+    state.recurring.push({ ...payload, id: "r-" + Date.now(), created_by: "demo-ayah" });
+    saveDemoState();
+    renderRecurringList();
+    showToast("Transaksi rutin ditambahkan 🔁");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("recurring_transactions")
+    .insert([{ ...payload, created_by: currentUser.id }])
+    .select()
+    .single();
+  if (error) return showNotice(`Gagal menyimpan transaksi rutin: ${error.message}. Pastikan supabase/upgrade_v8.sql sudah dijalankan.`);
+  if (data) {
+    state.recurring.push(data);
+    state.recurring.sort((a, b) => Number(a.day_of_month || 1) - Number(b.day_of_month || 1));
+    renderRecurringList();
+    showToast("Transaksi rutin ditambahkan 🔁");
+  }
+}
+
+async function runRecurringTransaction(recId) {
+  const r = state.recurring.find((x) => x.id === recId);
+  if (!r) return;
+
+  const baseMonth = selectedMonth === "all" ? currentMonthKey() : selectedMonth;
+  const [y, m] = baseMonth.split("-").map(Number);
+  const maxDay = new Date(y, m, 0).getDate();
+  const safeDay = String(Math.min(Math.max(1, Number(r.day_of_month || 1)), maxDay)).padStart(2, "0");
+  const txDate = `${baseMonth}-${safeDay}`;
+
+  await saveTransaction(
+    {
+      type: r.type,
+      amount: Number(r.amount),
+      tx_date: txDate,
+      category: r.type === "saving" ? "Setoran Target Tabungan" : r.category,
+      savings_goal_id: r.type === "saving" ? r.savings_goal_id || null : null,
+      description: r.description
+    },
+    null
+  );
+  showToast(`"${r.description}" tercatat untuk ${formatDateId(txDate)}! ⚡`);
+}
+
+async function deleteRecurring(id) {
+  if (!window.confirm("Hapus jadwal transaksi rutin ini?")) return;
+  if (isDemo) {
+    state.recurring = state.recurring.filter((r) => r.id !== id);
+    saveDemoState();
+    renderRecurringList();
+    return;
+  }
+  const { error } = await supabase.from("recurring_transactions").delete().eq("id", id);
+  if (error) return showNotice(error.message);
+  state.recurring = state.recurring.filter((r) => r.id !== id);
+  renderRecurringList();
+}
+
+async function addShoppingItem(payload) {
+  if (isDemo) {
+    state.shopping.unshift({ ...payload, id: "s-" + Date.now(), is_checked: false, created_by: "demo-ayah" });
+    saveDemoState();
+    renderHomeTab();
+    showToast("Ditambahkan ke daftar belanja 🛒");
+    return;
+  }
+  const { data, error } = await supabase
+    .from("shopping_items")
+    .insert([{ ...payload, is_checked: false, created_by: currentUser.id }])
+    .select()
+    .single();
+  if (error) return showNotice(`Gagal menambah daftar belanja: ${error.message}. Pastikan supabase/upgrade_v8.sql sudah dijalankan.`);
+  if (data) {
+    state.shopping.unshift(data);
+    renderHomeTab();
+    showToast("Ditambahkan ke daftar belanja 🛒");
+  }
+}
+
+async function toggleShoppingItem(id, checked) {
+  const item = state.shopping.find((x) => x.id === id);
+  if (!item) return;
+  item.is_checked = checked;
+  renderHomeTab();
+
+  if (isDemo) {
+    saveDemoState();
+    return;
+  }
+  const { error } = await supabase.from("shopping_items").update({ is_checked: checked }).eq("id", id);
+  if (error) showNotice(error.message);
+}
+
+async function deleteShoppingItem(id) {
+  if (isDemo) {
+    state.shopping = state.shopping.filter((x) => x.id !== id);
+    saveDemoState();
+    renderHomeTab();
+    return;
+  }
+  const { error } = await supabase.from("shopping_items").delete().eq("id", id);
+  if (error) return showNotice(error.message);
+  state.shopping = state.shopping.filter((x) => x.id !== id);
+  renderHomeTab();
+}
+
+async function clearCheckedShopping() {
+  const checkedIds = state.shopping.filter((i) => i.is_checked).map((i) => i.id);
+  if (!checkedIds.length) return;
+  if (!window.confirm(`Hapus ${checkedIds.length} barang yang sudah tercentang?`)) return;
+
+  if (isDemo) {
+    const idSet = new Set(checkedIds);
+    state.shopping = state.shopping.filter((i) => !idSet.has(i.id));
+    saveDemoState();
+    renderHomeTab();
+    showToast("Daftar belanja tercentang dibersihkan 🧹");
+    return;
+  }
+
+  const { error } = await supabase.from("shopping_items").delete().in("id", checkedIds);
+  if (error) return showNotice(error.message);
+  const idSet = new Set(checkedIds);
+  state.shopping = state.shopping.filter((i) => !idSet.has(i.id));
+  renderHomeTab();
+  showToast("Daftar belanja tercentang dibersihkan 🧹");
+}
+
+function convertCheckedShoppingToExpense() {
+  const checked = state.shopping.filter((i) => i.is_checked);
+  if (!checked.length) return;
+  const total = checked.reduce((s, i) => s + Number(i.estimated_price || 0), 0);
+  const names = checked.map((i) => i.name).join(", ");
+  const desc = names.length > 90 ? `Belanja: ${names.slice(0, 87)}...` : `Belanja: ${names}`;
+
+  openPrefilledTxModal({
+    title: "💸 Catat Belanja ke Pengeluaran",
+    type: "expense",
+    amount: total,
+    category: "Makan & Belanja",
+    description: desc,
+    shoppingIds: checked.map((i) => i.id)
+  });
+}
+
+async function saveNote(payload, editId) {
+  if (editId) {
+    if (isDemo) {
+      state.notes = state.notes.map((n) => (n.id === editId ? { ...n, ...payload } : n));
+      saveDemoState();
+      renderHomeTab();
+      showToast("Catatan diperbarui 📌");
+      return;
+    }
+    const { data, error } = await supabase
+      .from("family_notes")
+      .update(payload)
+      .eq("id", editId)
+      .select()
+      .single();
+    if (error) return showNotice(`Gagal mengubah catatan: ${error.message}`);
+    state.notes = state.notes.map((n) => (n.id === editId ? data : n));
+    renderHomeTab();
+    showToast("Catatan diperbarui 📌");
+    return;
+  }
+
+  if (isDemo) {
+    state.notes.unshift({ ...payload, id: "n-" + Date.now(), created_by: "demo-ayah" });
+    saveDemoState();
+    renderHomeTab();
+    showToast("Catatan ditambahkan 📌");
+    return;
+  }
+  const { data, error } = await supabase
+    .from("family_notes")
+    .insert([{ ...payload, created_by: currentUser.id }])
+    .select()
+    .single();
+  if (error) return showNotice(`Gagal menyimpan catatan: ${error.message}. Pastikan supabase/upgrade_v8.sql sudah dijalankan.`);
+  if (data) {
+    state.notes.unshift(data);
+    renderHomeTab();
+    showToast("Catatan ditambahkan 📌");
+  }
+}
+
+async function togglePinNote(id) {
+  const n = state.notes.find((x) => x.id === id);
+  if (!n) return;
+  const nextPin = !n.is_pinned;
+  n.is_pinned = nextPin;
+  renderHomeTab();
+
+  if (isDemo) {
+    saveDemoState();
+    return;
+  }
+  await supabase.from("family_notes").update({ is_pinned: nextPin }).eq("id", id);
+}
+
+async function deleteNote(id) {
+  if (!window.confirm("Hapus catatan ini?")) return;
+  if (isDemo) {
+    state.notes = state.notes.filter((x) => x.id !== id);
+    saveDemoState();
+    renderHomeTab();
+    return;
+  }
+  const { error } = await supabase.from("family_notes").delete().eq("id", id);
+  if (error) return showNotice(error.message);
+  state.notes = state.notes.filter((x) => x.id !== id);
+  renderHomeTab();
+}
+
+async function copyNoteContent(id) {
+  const n = state.notes.find((x) => x.id === id);
+  if (!n) return;
+  try {
+    await navigator.clipboard.writeText(n.content);
+    showToast(`"${n.title}" tersalin! 📋`);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = n.content;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast(`"${n.title}" tersalin! 📋`);
+  }
 }
 
 async function saveGoal(payload, editId) {
@@ -987,6 +1850,7 @@ async function topUpGoal(goalId, amt) {
     });
     saveDemoState();
     renderAll();
+    showToast("Setoran tabungan berhasil dicatat! 🎯");
     return;
   }
 
@@ -1009,6 +1873,7 @@ async function topUpGoal(goalId, amt) {
     .single();
   if (tx) state.transactions.unshift(tx);
   renderAll();
+  showToast("Setoran tabungan berhasil dicatat! 🎯");
 }
 
 async function saveWishlist(payload, editId) {
@@ -1266,7 +2131,8 @@ async function saveProfile(displayName, avatar) {
     profilesMap["demo-ayah"] = { ...myProfile };
     saveDemoState();
     renderAll();
-    return { ok: true, note: "Profil pratinjau tersimpan." };
+    showToast("Profil disimpan ✨");
+    return;
   }
 
   profilesMap[currentUser.id] = { ...myProfile };
@@ -1277,10 +2143,10 @@ async function saveProfile(displayName, avatar) {
       .from("family_profiles")
       .upsert({ id: currentUser.id, display_name: displayName, avatar });
   } catch {
-    // Jika tabel family_profiles belum dijalankan, user_metadata tetap sudah tersimpan
+    // opsional
   }
   renderAll();
-  return { ok: true, note: "Profil berhasil diperbarui!" };
+  showToast("Profil berhasil diperbarui ✨");
 }
 
 function enterApp(user, demo = false) {
@@ -1310,13 +2176,16 @@ function exitApp() {
   isDemo = false;
   currentUser = null;
   closeModal();
+  closeBudgetModal();
+  closeRecurringModal();
+  closeNoteModal();
   closeProfileModal();
   closeLightbox();
   appView.hidden = true;
   authView.hidden = false;
 }
 
-// PWA SERVICE WORKER & INSTALL BUTTON
+// === PWA SERVICE WORKER & INSTALL BUTTON ===
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -1350,10 +2219,11 @@ async function triggerPwaInstall() {
 desktopInstallBtn.addEventListener("click", triggerPwaInstall);
 mobileInstallBtn.addEventListener("click", triggerPwaInstall);
 
-// INIT DEFAULTS & EVENTS
+// === INIT DEFAULTS & EVENT LISTENERS ===
 document.getElementById("tx-date").value = todayIso();
 document.getElementById("mem-date").value = todayIso();
-populateCategories("expense");
+populateCategoriesSelect("tx-category", "expense");
+populateCategoriesSelect("rec-category", "expense");
 
 document.querySelectorAll(".tab-btn, .mobile-tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1363,8 +2233,19 @@ document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
   btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
 });
 
+document.getElementById("toggle-balance-btn").addEventListener("click", () => {
+  hideBalanceOnly = !hideBalanceOnly;
+  localStorage.setItem(HIDE_BALANCE_KEY, hideBalanceOnly ? "1" : "0");
+  renderFinance();
+});
+
 document.getElementById("month-filter").addEventListener("change", (e) => {
   selectedMonth = e.target.value;
+  renderFinance();
+});
+
+document.getElementById("member-filter").addEventListener("change", (e) => {
+  selectedMember = e.target.value;
   renderFinance();
 });
 
@@ -1373,9 +2254,21 @@ document.getElementById("tx-search").addEventListener("input", (e) => {
   renderFinance();
 });
 
+document.getElementById("export-csv-btn").addEventListener("click", exportCsvReport);
+document.getElementById("export-pdf-btn").addEventListener("click", exportPdfReport);
+
 document.getElementById("open-add-modal-btn").addEventListener("click", () => openModal("tx"));
 document.getElementById("mobile-add-btn").addEventListener("click", () => openModal("tx"));
 document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+
+document.getElementById("open-budget-btn").addEventListener("click", openBudgetModal);
+document.getElementById("close-budget-btn").addEventListener("click", closeBudgetModal);
+
+document.getElementById("open-recurring-btn").addEventListener("click", () => openRecurringModal(null));
+document.getElementById("close-recurring-btn").addEventListener("click", closeRecurringModal);
+
+document.getElementById("open-note-btn").addEventListener("click", () => openNoteModal(null));
+document.getElementById("close-note-btn").addEventListener("click", closeNoteModal);
 
 document.getElementById("user-pill").addEventListener("click", openProfileModal);
 document.getElementById("mobile-profile-btn").addEventListener("click", openProfileModal);
@@ -1387,17 +2280,19 @@ lightboxEl.addEventListener("click", (e) => {
   if (e.target === lightboxEl) closeLightbox();
 });
 
-modalBackdrop.addEventListener("click", (e) => {
-  if (e.target === modalBackdrop) closeModal();
-});
-profileBackdrop.addEventListener("click", (e) => {
-  if (e.target === profileBackdrop) closeProfileModal();
-});
+modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+budgetBackdrop.addEventListener("click", (e) => { if (e.target === budgetBackdrop) closeBudgetModal(); });
+recurringBackdrop.addEventListener("click", (e) => { if (e.target === recurringBackdrop) closeRecurringModal(); });
+noteBackdrop.addEventListener("click", (e) => { if (e.target === noteBackdrop) closeNoteModal(); });
+profileBackdrop.addEventListener("click", (e) => { if (e.target === profileBackdrop) closeProfileModal(); });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!lightboxEl.hidden) closeLightbox();
     else if (!profileBackdrop.hidden) closeProfileModal();
+    else if (!budgetBackdrop.hidden) closeBudgetModal();
+    else if (!recurringBackdrop.hidden) closeRecurringModal();
+    else if (!noteBackdrop.hidden) closeNoteModal();
     else if (!modalBackdrop.hidden) closeModal();
   }
 });
@@ -1414,8 +2309,90 @@ document.querySelectorAll("#tx-type-pills .type-pill").forEach((btn) => {
   btn.addEventListener("click", () => setTxType(btn.dataset.txType));
 });
 
+document.querySelectorAll("#rec-type-pills .type-pill").forEach((btn) => {
+  btn.addEventListener("click", () => setRecType(btn.dataset.recType));
+});
+
 document.querySelectorAll("#avatar-picker .avatar-opt").forEach((btn) => {
   btn.addEventListener("click", () => setSelectedAvatar(btn.dataset.avatar));
+});
+
+document.querySelectorAll("#note-filter-pills .pill-filter").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    selectedNoteFilter = btn.dataset.noteFilter;
+    document.querySelectorAll("#note-filter-pills .pill-filter").forEach((b) => {
+      b.classList.toggle("active", b.dataset.noteFilter === selectedNoteFilter);
+    });
+    renderHomeTab();
+  });
+});
+
+document.getElementById("shop-quick-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("shop-name").value.trim();
+  if (!name) return;
+  await addShoppingItem({
+    name,
+    qty_note: document.getElementById("shop-qty").value.trim(),
+    estimated_price: Number(document.getElementById("shop-price").value) || 0
+  });
+  e.target.reset();
+});
+
+document.getElementById("shop-to-expense-btn").addEventListener("click", convertCheckedShoppingToExpense);
+document.getElementById("shop-clear-checked-btn").addEventListener("click", clearCheckedShopping);
+
+document.getElementById("budget-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const next = {};
+  document.querySelectorAll("[data-budget-cat]").forEach((inp) => {
+    const v = Number(inp.value);
+    if (v > 0) next[inp.dataset.budgetCat] = v;
+  });
+  await saveBudgets(next);
+  closeBudgetModal();
+});
+
+document.getElementById("recurring-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const editId = document.getElementById("rec-edit-id").value;
+  const type = document.getElementById("rec-type").value;
+  const amount = Number(document.getElementById("rec-amount").value);
+  const desc = document.getElementById("rec-desc").value.trim();
+  const day = Math.min(31, Math.max(1, Number(document.getElementById("rec-day").value) || 1));
+  if (!desc || !amount || amount <= 0) return;
+
+  await saveRecurring(
+    {
+      type,
+      amount,
+      day_of_month: day,
+      category: type === "saving" ? "Setoran Target Tabungan" : document.getElementById("rec-category").value,
+      savings_goal_id: type === "saving" ? document.getElementById("rec-goal").value || null : null,
+      description: desc
+    },
+    editId || null
+  );
+  closeRecurringModal();
+});
+
+document.getElementById("note-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const editId = document.getElementById("note-edit-id").value;
+  const title = document.getElementById("note-title").value.trim();
+  const content = document.getElementById("note-content").value.trim();
+  if (!title || !content) return;
+
+  await saveNote(
+    {
+      category: document.getElementById("note-category").value,
+      title,
+      content,
+      is_pinned: document.getElementById("note-pinned").checked
+    },
+    editId || null
+  );
+  closeNoteModal();
 });
 
 document.getElementById("profile-form").addEventListener("submit", async (e) => {
