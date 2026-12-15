@@ -12,84 +12,145 @@ const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
 
 const STORAGE_KEY = "sabtikafamily_dark_ceria_v8_demo";
 const HIDE_BALANCE_KEY = "sabtikafamily_hide_balance_v8";
-const THEME_STORAGE_KEY = "sabtikafamily_theme_v9";
+const THEME_STORAGE_KEY = "sabtikafamily_theme_v10";
+const DEFAULT_THEME_ID = "hagia-sophia";
 
-const DEFAULT_THEME = {
-  presetId: "dark-ceria",
-  bg: "#0d111d",
-  surface: "#151b2c",
-  accent: "#2dd4bf",
-  accent2: "#f97316",
-  heroStyle: "auto",
-  fontScale: 1,
-  radius: 18,
-  glow: true,
-  loginBlur: 9
-};
-
-const THEME_PRESETS = [
+const TURKISH_THEMES = [
   {
-    id: "dark-ceria",
-    name: "🌙 Dark Ceria",
-    bg: "#0d111d",
-    surface: "#151b2c",
-    accent: "#2dd4bf",
-    accent2: "#f97316",
-    heroStyle: "emerald"
+    id: "istanbul-gugur",
+    icon: "🍂",
+    name: "Istanbul Musim Gugur",
+    badge: "Gelap • 3D Hangat",
+    desc: "Sore hangat di tepi Bosphorus — cokelat espresso, amber keemasan & terakota solid.",
+    mode: "dark",
+    bg: "#16110e",
+    surface: "#231a15",
+    accent: "#f59e0b",
+    accentDeep: "#d97706",
+    accent2: "#ea580c",
+    btnPrimary1: "#f97316",
+    btnPrimary2: "#c2410c",
+    heroGrad: "linear-gradient(135deg, #451a03 0%, #9a3412 55%, #b45309 100%)",
+    iconGrad: "linear-gradient(135deg, #7c2d12, #f59e0b)",
+    radius: 18,
+    btnDepth: "4px",
+    btnPrimaryLedge: "#7c2d12",
+    btnAccentLedge: "#92400e",
+    cardBevel: "inset 0 1.5px 0 rgba(254, 215, 170, 0.16), inset 0 -2.5px 0 rgba(0, 0, 0, 0.45)",
+    cardShadow: "0 14px 30px -10px rgba(0, 0, 0, 0.62), 0 3.5px 0 rgba(12, 7, 4, 0.72)",
+    cardHoverShadow: "0 20px 36px -10px rgba(0, 0, 0, 0.72), 0 4.5px 0 rgba(245, 158, 11, 0.22)",
+    badge3d: "inset 0 2px 2px rgba(255, 247, 237, 0.36), inset 0 -2.5px 3px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(234, 88, 12, 0.3)",
+    heroBevel: "inset 0 1.5px 0 rgba(254, 215, 170, 0.32), inset 0 -3.5px 0 rgba(0, 0, 0, 0.38)",
+    hero3dShadow: "0 18px 36px -10px rgba(154, 52, 18, 0.45), 0 4px 0 rgba(69, 26, 3, 0.75)"
   },
   {
-    id: "senja-cappadocia",
-    name: "🌅 Cappadocia",
-    bg: "#16101b",
-    surface: "#23192b",
-    accent: "#fbbf24",
-    accent2: "#fb7185",
-    heroStyle: "sunset"
-  },
-  {
-    id: "hutan-zamrud",
-    name: "🌿 Zamrud",
-    bg: "#081614",
-    surface: "#102420",
-    accent: "#34d399",
-    accent2: "#0ea5e9",
-    heroStyle: "emerald"
-  },
-  {
-    id: "samudra-malam",
-    name: "🌌 Samudra",
-    bg: "#091224",
-    surface: "#12203b",
-    accent: "#38bdf8",
-    accent2: "#818cf8",
-    heroStyle: "ocean"
-  },
-  {
-    id: "berry-hangat",
-    name: "🌸 Berry",
-    bg: "#180f1e",
-    surface: "#25172e",
-    accent: "#f472b6",
-    accent2: "#c084fc",
-    heroStyle: "royal"
-  },
-  {
-    id: "terang-bersih",
-    name: "☀️ Terang",
-    bg: "#f1f5f9",
+    id: "istanbul-panas",
+    icon: "☀️",
+    name: "Istanbul Musim Panas",
+    badge: "Terang • 3D Cerah",
+    desc: "Langit biru cerah Mediterania & kilau Selat Bosphorus yang segar dan ringan.",
+    mode: "light",
+    bg: "#eef6ff",
     surface: "#ffffff",
-    accent: "#0d9488",
+    accent: "#0284c7",
+    accentDeep: "#0369a1",
     accent2: "#f97316",
-    heroStyle: "emerald"
+    btnPrimary1: "#fb923c",
+    btnPrimary2: "#ea580c",
+    heroGrad: "linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #0d9488 100%)",
+    iconGrad: "linear-gradient(135deg, #0284c7, #38bdf8)",
+    radius: 18,
+    btnDepth: "4px",
+    btnPrimaryLedge: "#c2410c",
+    btnAccentLedge: "#075985",
+    cardBevel: "inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -2px 0 rgba(2, 132, 199, 0.08)",
+    cardShadow: "0 10px 26px -8px rgba(2, 132, 199, 0.16), 0 3px 0 rgba(186, 230, 253, 0.85)",
+    cardHoverShadow: "0 16px 32px -8px rgba(2, 132, 199, 0.22), 0 4px 0 rgba(125, 211, 252, 0.9)",
+    badge3d: "inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(3, 105, 161, 0.25), 0 6px 14px rgba(2, 132, 199, 0.24)",
+    heroBevel: "inset 0 1.5px 0 rgba(255, 255, 255, 0.42), inset 0 -3px 0 rgba(7, 89, 133, 0.34)",
+    hero3dShadow: "0 16px 34px -10px rgba(2, 132, 199, 0.34), 0 4px 0 rgba(3, 105, 161, 0.42)"
+  },
+  {
+    id: "istanbul-dingin",
+    icon: "❄️",
+    name: "Istanbul Musim Dingin",
+    badge: "Gelap • 3D Kristal",
+    desc: "Malam salju tenang di Menara Galata — biru malam arktik, es kristal & bevel tipis tajam.",
+    mode: "dark",
+    bg: "#0b1320",
+    surface: "#132034",
+    accent: "#38bdf8",
+    accentDeep: "#0284c7",
+    accent2: "#6366f1",
+    btnPrimary1: "#38bdf8",
+    btnPrimary2: "#4f46e5",
+    heroGrad: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0369a1 100%)",
+    iconGrad: "linear-gradient(135deg, #0369a1, #38bdf8)",
+    radius: 15,
+    btnDepth: "2.5px",
+    btnPrimaryLedge: "#312e81",
+    btnAccentLedge: "#075985",
+    cardBevel: "inset 0 1px 0 rgba(186, 230, 253, 0.22), inset 0 -1.5px 0 rgba(2, 6, 23, 0.6)",
+    cardShadow: "0 12px 30px -10px rgba(2, 6, 23, 0.72), 0 2px 0 rgba(56, 189, 248, 0.14)",
+    cardHoverShadow: "0 18px 36px -10px rgba(2, 6, 23, 0.8), 0 3px 0 rgba(56, 189, 248, 0.24)",
+    badge3d: "inset 0 1.5px 2px rgba(224, 242, 254, 0.44), inset 0 -2px 3px rgba(15, 23, 42, 0.5), 0 5px 14px rgba(56, 189, 248, 0.24)",
+    heroBevel: "inset 0 1px 0 rgba(186, 230, 253, 0.36), inset 0 -2px 0 rgba(2, 6, 23, 0.45)",
+    hero3dShadow: "0 16px 34px -10px rgba(3, 105, 161, 0.36), 0 2.5px 0 rgba(56, 189, 248, 0.2)"
+  },
+  {
+    id: "istanbul-semi",
+    icon: "🌷",
+    name: "Istanbul Musim Semi",
+    badge: "Terang • 3D Empuk",
+    desc: "Festival Tulip Taman Gülhane — krem pastel adem, hijau daun & merah muda tulip yang empuk.",
+    mode: "light",
+    bg: "#fdf6f3",
+    surface: "#ffffff",
+    accent: "#059669",
+    accentDeep: "#047857",
+    accent2: "#e11d48",
+    btnPrimary1: "#fb7185",
+    btnPrimary2: "#e11d48",
+    heroGrad: "linear-gradient(135deg, #065f46 0%, #059669 52%, #14b8a6 100%)",
+    iconGrad: "linear-gradient(135deg, #e11d48, #fb7185)",
+    radius: 22,
+    btnDepth: "5px",
+    btnPrimaryLedge: "#9f1239",
+    btnAccentLedge: "#065f46",
+    cardBevel: "inset 0 2px 0 rgba(255, 255, 255, 1), inset 0 -3px 0 rgba(225, 29, 72, 0.08)",
+    cardShadow: "0 12px 28px -8px rgba(190, 24, 93, 0.12), 0 4px 0 rgba(251, 207, 232, 0.72)",
+    cardHoverShadow: "0 18px 34px -8px rgba(190, 24, 93, 0.18), 0 5px 0 rgba(249, 168, 212, 0.82)",
+    badge3d: "inset 0 2px 4px rgba(255, 255, 255, 0.58), inset 0 -2.5px 4px rgba(136, 19, 55, 0.22), 0 7px 16px rgba(225, 29, 72, 0.22)",
+    heroBevel: "inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -4px 0 rgba(6, 78, 59, 0.36)",
+    hero3dShadow: "0 18px 36px -10px rgba(5, 150, 105, 0.32), 0 5px 0 rgba(6, 95, 70, 0.42)"
+  },
+  {
+    id: "hagia-sophia",
+    icon: "🕌",
+    name: "Hagia Sophia",
+    badge: "Gelap • 3D Elegan",
+    desc: "Keagungan kubah & mozaik emas klasik — marmer gelap, emas antik & pahatan 3D berwibawa.",
+    mode: "dark",
+    bg: "#131014",
+    surface: "#201a1e",
+    accent: "#eab308",
+    accentDeep: "#ca8a04",
+    accent2: "#c2410c",
+    btnPrimary1: "#d97706",
+    btnPrimary2: "#9a3412",
+    heroGrad: "linear-gradient(135deg, #450a0a 0%, #7c2d12 52%, #a16207 100%)",
+    iconGrad: "linear-gradient(135deg, #7c2d12, #eab308)",
+    radius: 16,
+    btnDepth: "3.5px",
+    btnPrimaryLedge: "#450a0a",
+    btnAccentLedge: "#854d0e",
+    cardBevel: "inset 0 1px 0 rgba(253, 224, 71, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.54)",
+    cardShadow: "0 16px 36px -10px rgba(0, 0, 0, 0.72), 0 3px 0 rgba(234, 179, 8, 0.16)",
+    cardHoverShadow: "0 22px 42px -10px rgba(0, 0, 0, 0.82), 0 4px 0 rgba(234, 179, 8, 0.28)",
+    badge3d: "inset 0 2px 2px rgba(254, 240, 138, 0.4), inset 0 -2.5px 4px rgba(0, 0, 0, 0.52), 0 6px 18px rgba(234, 179, 8, 0.24)",
+    heroBevel: "inset 0 1.5px 0 rgba(254, 240, 138, 0.34), inset 0 -3px 0 rgba(0, 0, 0, 0.45)",
+    hero3dShadow: "0 18px 40px -10px rgba(124, 45, 18, 0.48), 0 3.5px 0 rgba(234, 179, 8, 0.22)"
   }
-];
-
-const HERO_STYLES = [
-  { id: "auto", name: "Ikuti Tema", grad: null, preview: "linear-gradient(135deg, #14b8a6, #f97316)" },
-  { id: "emerald", name: "Zamrud", grad: "linear-gradient(135deg, #0f3d3e 0%, #115e59 55%, #164e63 100%)", preview: "linear-gradient(135deg, #0f3d3e, #115e59)" },
-  { id: "sunset", name: "Cappadocia", grad: "linear-gradient(135deg, #4c1d4b 0%, #9a3412 55%, #c2410c 100%)", preview: "linear-gradient(135deg, #581c87, #c2410c)" },
-  { id: "ocean", name: "Samudra", grad: "linear-gradient(135deg, #0c2a54 0%, #0369a1 55%, #1d4ed8 100%)", preview: "linear-gradient(135deg, #0c2a54, #0284c7)" },
-  { id: "royal", name: "Ungu Elegan", grad: "linear-gradient(135deg, #2e1065 0%, #6d28d9 55%, #9d174d 100%)", preview: "linear-gradient(135deg, #3b0764, #9d174d)" }
 ];
 
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
@@ -2231,10 +2292,10 @@ async function saveProfile(displayName, avatar) {
 }
 
 
-// === v9 CUSTOM THEME ENGINE ===
+// === v10 TURKISH 3D THEME ENGINE (5 CURATED THEMES) ===
 function parseHex(hex) {
   const clean = String(hex || "").replace("#", "").trim();
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 13, g: 17, b: 29 };
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 19, g: 16, b: 20 };
   return {
     r: parseInt(clean.slice(0, 2), 16),
     g: parseInt(clean.slice(2, 4), 16),
@@ -2244,12 +2305,7 @@ function parseHex(hex) {
 
 function rgbToHex(r, g, b) {
   const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
-  return (
-    "#" +
-    [clamp(r), clamp(g), clamp(b)]
-      .map((v) => v.toString(16).padStart(2, "0"))
-      .join("")
-  );
+  return "#" + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
 function mixHex(hex1, hex2, ratio) {
@@ -2272,171 +2328,147 @@ function getLuminance(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 }
 
-function loadSavedTheme() {
-  try {
-    const raw = localStorage.getItem(THEME_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_THEME, ...parsed };
-    }
-  } catch {
-    // fallback default
-  }
-  return { ...DEFAULT_THEME };
+function resolveThemeById(themeId) {
+  return TURKISH_THEMES.find((t) => t.id === themeId) || TURKISH_THEMES.find((t) => t.id === DEFAULT_THEME_ID) || TURKISH_THEMES[0];
 }
 
-let currentTheme = loadSavedTheme();
+function loadSavedThemeId() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved && TURKISH_THEMES.some((t) => t.id === saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_THEME_ID;
+}
 
-function applyTheme(theme, persistLocal = true) {
-  currentTheme = { ...DEFAULT_THEME, ...theme };
+let currentThemeId = loadSavedThemeId();
+
+function applyThemeById(themeId, persistLocal = true) {
+  const t = resolveThemeById(themeId);
+  currentThemeId = t.id;
   const root = document.documentElement;
-  const bg = currentTheme.bg;
-  const surface = currentTheme.surface;
-  const accent = currentTheme.accent;
-  const accent2 = currentTheme.accent2;
+  const isLight = t.mode === "light";
+  const isAccentLight = getLuminance(t.accent) > 0.52;
 
-  const isLight = getLuminance(bg) > 0.58;
-  const isAccentLight = getLuminance(accent) > 0.52;
+  const surface2 = isLight ? mixHex(t.surface, "#cbd5e1", 0.3) : mixHex(t.surface, "#ffffff", 0.08);
+  const surfaceHover = isLight ? mixHex(t.surface, "#cbd5e1", 0.45) : mixHex(t.surface, "#ffffff", 0.13);
+  const inputBg = isLight ? mixHex(t.bg, "#ffffff", 0.65) : mixHex(t.bg, "#000000", 0.18);
 
-  const surface2 = isLight ? mixHex(surface, "#cbd5e1", 0.35) : mixHex(surface, "#ffffff", 0.08);
-  const surfaceHover = isLight ? mixHex(surface, "#cbd5e1", 0.5) : mixHex(surface, "#ffffff", 0.13);
-  const inputBg = isLight ? mixHex(bg, "#ffffff", 0.55) : mixHex(bg, "#000000", 0.12);
-  const accentDeep = mixHex(accent, "#000000", 0.22);
-  const btnPrimary1 = mixHex(accent2, "#fb7185", 0.38);
-  const btnPrimary2 = accent2;
-
-  const heroObj = HERO_STYLES.find((h) => h.id === currentTheme.heroStyle) || HERO_STYLES[0];
-  const autoHeroGrad = `linear-gradient(135deg, ${mixHex(accent, "#0f172a", 0.62)} 0%, ${mixHex(accent, "#0f172a", 0.42)} 55%, ${mixHex(accent2, "#0f172a", 0.55)} 100%)`;
-  const heroGrad = heroObj.grad || autoHeroGrad;
-
-  root.dataset.themeMode = isLight ? "light" : "dark";
-  root.style.setProperty("--scheme", isLight ? "light" : "dark");
-  root.style.setProperty("--bg", bg);
-  root.style.setProperty("--surface", surface);
+  root.dataset.themeMode = t.mode;
+  root.dataset.themeId = t.id;
+  root.style.setProperty("--scheme", t.mode);
+  root.style.setProperty("--bg", t.bg);
+  root.style.setProperty("--surface", t.surface);
   root.style.setProperty("--surface-2", surface2);
   root.style.setProperty("--surface-hover", surfaceHover);
   root.style.setProperty("--input-bg", inputBg);
-  root.style.setProperty("--topbar-bg", hexRgba(bg, isLight ? 0.9 : 0.88));
-  root.style.setProperty("--mobile-nav-bg", hexRgba(surface, 0.96));
-  root.style.setProperty("--row-bg", isLight ? "rgba(15, 23, 42, 0.035)" : "rgba(255, 255, 255, 0.028)");
-  root.style.setProperty("--row-hover", isLight ? "rgba(15, 23, 42, 0.065)" : "rgba(255, 255, 255, 0.055)");
-  root.style.setProperty("--glass-bg", isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.06)");
-  root.style.setProperty("--glass-hover", isLight ? "rgba(15, 23, 42, 0.11)" : "rgba(255, 255, 255, 0.12)");
-  root.style.setProperty("--note-box-bg", isLight ? "rgba(15, 23, 42, 0.04)" : "rgba(13, 17, 29, 0.52)");
-  root.style.setProperty("--donut-empty", isLight ? "#e2e8f0" : mixHex(surface, "#ffffff", 0.1));
-  root.style.setProperty("--border", isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 255, 255, 0.08)");
-  root.style.setProperty("--border-strong", isLight ? "rgba(15, 23, 42, 0.18)" : "rgba(255, 255, 255, 0.14)");
+  root.style.setProperty("--topbar-bg", hexRgba(t.bg, isLight ? 0.9 : 0.88));
+  root.style.setProperty("--mobile-nav-bg", hexRgba(t.surface, 0.96));
+  root.style.setProperty("--row-bg", isLight ? "rgba(15, 23, 42, 0.032)" : "rgba(255, 255, 255, 0.03)");
+  root.style.setProperty("--row-hover", isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.06)");
+  root.style.setProperty("--glass-bg", isLight ? "rgba(15, 23, 42, 0.055)" : "rgba(255, 255, 255, 0.065)");
+  root.style.setProperty("--glass-hover", isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 255, 255, 0.12)");
+  root.style.setProperty("--note-box-bg", isLight ? "rgba(15, 23, 42, 0.04)" : "rgba(0, 0, 0, 0.34)");
+  root.style.setProperty("--donut-empty", isLight ? "#e2e8f0" : mixHex(t.surface, "#ffffff", 0.1));
+  root.style.setProperty("--border", isLight ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 255, 255, 0.09)");
+  root.style.setProperty("--border-strong", isLight ? "rgba(15, 23, 42, 0.17)" : "rgba(255, 255, 255, 0.16)");
   root.style.setProperty("--ink", isLight ? "#0f172a" : "#f8fafc");
-  root.style.setProperty("--ink-soft", isLight ? "#334155" : "#cbd5e1");
-  root.style.setProperty("--muted", isLight ? "#64748b" : "#94a3b8");
+  root.style.setProperty("--ink-soft", isLight ? "#334155" : "#d6d3d1");
+  root.style.setProperty("--muted", isLight ? "#64748b" : "#9ca3af");
 
-  root.style.setProperty("--accent", accent);
-  root.style.setProperty("--accent-deep", accentDeep);
-  root.style.setProperty("--accent-ink", isAccentLight ? "#052e2b" : "#ffffff");
-  root.style.setProperty("--accent-soft-bg", hexRgba(accent, isLight ? 0.14 : 0.16));
-  root.style.setProperty("--accent-soft-border", hexRgba(accent, 0.34));
-  root.style.setProperty("--accent-soft-text", isLight ? mixHex(accent, "#000000", 0.25) : mixHex(accent, "#ffffff", 0.35));
+  root.style.setProperty("--accent", t.accent);
+  root.style.setProperty("--accent-deep", t.accentDeep);
+  root.style.setProperty("--accent-ink", isAccentLight ? "#1c1917" : "#ffffff");
+  root.style.setProperty("--accent-soft-bg", hexRgba(t.accent, isLight ? 0.13 : 0.16));
+  root.style.setProperty("--accent-soft-border", hexRgba(t.accent, 0.36));
+  root.style.setProperty("--accent-soft-text", isLight ? mixHex(t.accent, "#000000", 0.22) : mixHex(t.accent, "#ffffff", 0.36));
 
-  root.style.setProperty("--btn-primary-1", btnPrimary1);
-  root.style.setProperty("--btn-primary-2", btnPrimary2);
-  root.style.setProperty("--btn-primary-shadow", hexRgba(btnPrimary2, 0.28));
+  root.style.setProperty("--btn-primary-1", t.btnPrimary1);
+  root.style.setProperty("--btn-primary-2", t.btnPrimary2);
+  root.style.setProperty("--btn-primary-shadow", hexRgba(t.btnPrimary2, 0.32));
+  root.style.setProperty("--btn-depth", t.btnDepth);
+  root.style.setProperty("--btn-primary-ledge", t.btnPrimaryLedge);
+  root.style.setProperty("--btn-accent-ledge", t.btnAccentLedge);
 
-  root.style.setProperty("--hero-grad", heroGrad);
-  root.style.setProperty("--hero-border", hexRgba(accent, 0.35));
-  root.style.setProperty("--hero-shadow", hexRgba(accentDeep, isLight ? 0.14 : 0.22));
+  root.style.setProperty("--hero-grad", t.heroGrad);
+  root.style.setProperty("--hero-border", hexRgba(t.accent, 0.38));
+  root.style.setProperty("--hero-shadow", hexRgba(t.accentDeep, isLight ? 0.18 : 0.28));
+  root.style.setProperty("--hero-bevel", t.heroBevel);
+  root.style.setProperty("--hero-3d-shadow", t.hero3dShadow);
 
-  root.style.setProperty("--glow-1", accentDeep);
-  root.style.setProperty("--glow-2", accent2);
-  root.style.setProperty("--glow-opacity", currentTheme.glow ? (isLight ? "0.1" : "0.16") : "0");
-  root.style.setProperty("--radius", `${Number(currentTheme.radius) || 18}px`);
-  root.style.setProperty("--text-scale", String(Number(currentTheme.fontScale) || 1));
-  root.style.setProperty("--login-blur", `${Math.max(0, Math.min(18, Number(currentTheme.loginBlur ?? 9)))}px`);
+  root.style.setProperty("--card-bevel", t.cardBevel);
+  root.style.setProperty("--card-shadow", t.cardShadow);
+  root.style.setProperty("--card-hover-shadow", t.cardHoverShadow);
+  root.style.setProperty("--badge-3d", t.badge3d);
+  root.style.setProperty("--track-inset", isLight ? "inset 0 2px 4px rgba(15, 23, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.8)" : "inset 0 2px 5px rgba(0, 0, 0, 0.48), inset 0 -1px 0 rgba(255, 255, 255, 0.08)");
+  root.style.setProperty("--donut-shadow", isLight ? "0 10px 22px -6px rgba(15, 23, 42, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.5)" : "0 12px 26px -6px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.2)");
+  root.style.setProperty("--donut-hole-shadow", isLight ? "inset 0 3px 6px rgba(15, 23, 42, 0.12), 0 1px 0 rgba(255, 255, 255, 0.9)" : "inset 0 3px 8px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.1)");
+
+  root.style.setProperty("--glow-1", t.accentDeep);
+  root.style.setProperty("--glow-2", t.accent2);
+  root.style.setProperty("--glow-opacity", isLight ? "0.1" : "0.16");
+  root.style.setProperty("--radius", `${t.radius}px`);
+  root.style.setProperty("--text-scale", "1");
+  root.style.setProperty("--login-blur", "9px");
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", bg);
+  if (metaTheme) metaTheme.setAttribute("content", t.bg);
 
   if (persistLocal) {
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(currentTheme));
+      localStorage.setItem(THEME_STORAGE_KEY, t.id);
     } catch {
       // ignore storage quota
     }
   }
 }
 
+async function selectAndSyncTheme(themeId) {
+  applyThemeById(themeId, true);
+  renderSettingsModalUI();
+  const t = resolveThemeById(themeId);
+  showToast(`Tema ${t.icon} ${t.name} diterapkan!`);
+
+  if (supabase && !isDemo && currentUser) {
+    try {
+      await supabase.auth.updateUser({ data: { theme_id_v10: t.id } });
+    } catch {
+      // tetap tersimpan lokal meski sedang offline
+    }
+  }
+}
+
 function renderSettingsModalUI() {
-  // 1. Preset cards
-  const presetsEl = document.getElementById("theme-presets-grid");
-  presetsEl.innerHTML = THEME_PRESETS.map((p) => {
-    const active = currentTheme.presetId === p.id;
+  const listEl = document.getElementById("theme-presets-grid");
+  listEl.innerHTML = TURKISH_THEMES.map((t) => {
+    const active = currentThemeId === t.id;
     return `
-      <button type="button" class="theme-preset-card ${active ? "active" : ""}" data-preset-id="${p.id}">
-        <div class="theme-preset-top">
-          <span class="theme-preset-name">${escapeHtml(p.name)}</span>
-          ${active ? `<span class="xs text-mint">✓</span>` : ""}
-        </div>
-        <div class="theme-swatches">
-          <span class="theme-swatch-dot" style="background:${p.bg};"></span>
-          <span class="theme-swatch-dot" style="background:${p.surface};"></span>
-          <span class="theme-swatch-dot" style="background:${p.accent};"></span>
-          <span class="theme-swatch-dot" style="background:${p.accent2};"></span>
+      <button type="button" class="theme-card-v10 ${active ? "active" : ""}" data-theme-id="${t.id}" role="radio" aria-checked="${active ? "true" : "false"}">
+        <div class="theme-icon-3d" style="background:${t.iconGrad};">${t.icon}</div>
+        <div class="theme-card-info">
+          <div class="theme-card-head">
+            <span class="theme-card-name">${escapeHtml(t.name)}</span>
+            ${active ? `<span class="pill pill-mint">Aktif ✓</span>` : `<span class="theme-mode-tag">${escapeHtml(t.badge)}</span>`}
+          </div>
+          <div class="theme-card-desc">${escapeHtml(t.desc)}</div>
+          <div class="theme-card-meta">
+            <div class="theme-swatches">
+              <span class="theme-swatch-dot" style="background:${t.bg};" title="Latar"></span>
+              <span class="theme-swatch-dot" style="background:${t.surface};" title="Kartu"></span>
+              <span class="theme-swatch-dot" style="background:${t.accent};" title="Aksen"></span>
+              <span class="theme-swatch-dot" style="background:${t.accent2};" title="Sorotan"></span>
+            </div>
+            ${active ? `<span class="theme-mode-tag">${escapeHtml(t.badge)}</span>` : ""}
+          </div>
         </div>
       </button>
     `;
   }).join("");
 
-  presetsEl.querySelectorAll("[data-preset-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const p = THEME_PRESETS.find((x) => x.id === btn.dataset.presetId);
-      if (!p) return;
-      applyTheme({
-        ...currentTheme,
-        presetId: p.id,
-        bg: p.bg,
-        surface: p.surface,
-        accent: p.accent,
-        accent2: p.accent2,
-        heroStyle: p.heroStyle
-      });
-      renderSettingsModalUI();
-    });
+  listEl.querySelectorAll("[data-theme-id]").forEach((btn) => {
+    btn.addEventListener("click", () => selectAndSyncTheme(btn.dataset.themeId));
   });
-
-  // 2. Color pickers
-  document.getElementById("custom-bg-color").value = currentTheme.bg;
-  document.getElementById("custom-surface-color").value = currentTheme.surface;
-  document.getElementById("custom-accent-color").value = currentTheme.accent;
-  document.getElementById("custom-accent2-color").value = currentTheme.accent2;
-  document.getElementById("hex-bg").textContent = currentTheme.bg.toUpperCase();
-  document.getElementById("hex-surface").textContent = currentTheme.surface.toUpperCase();
-  document.getElementById("hex-accent").textContent = currentTheme.accent.toUpperCase();
-  document.getElementById("hex-accent2").textContent = currentTheme.accent2.toUpperCase();
-
-  // 3. Hero balance card styles
-  const heroEl = document.getElementById("hero-style-grid");
-  heroEl.innerHTML = HERO_STYLES.map((h) => `
-    <button type="button" class="hero-style-btn ${currentTheme.heroStyle === h.id ? "active" : ""}" data-hero-style="${h.id}" style="background:${h.preview};">
-      ${escapeHtml(h.name)}
-    </button>
-  `).join("");
-
-  heroEl.querySelectorAll("[data-hero-style]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyTheme({ ...currentTheme, heroStyle: btn.dataset.heroStyle });
-      renderSettingsModalUI();
-    });
-  });
-
-  // 4. Font scale, radius, glow, login blur
-  document.querySelectorAll("#font-size-control .seg-btn").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.fontScale) === Number(currentTheme.fontScale));
-  });
-  document.querySelectorAll("#radius-control .seg-btn").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.radius) === Number(currentTheme.radius));
-  });
-  document.getElementById("setting-glow-toggle").checked = Boolean(currentTheme.glow);
-  document.getElementById("setting-login-blur").value = String(currentTheme.loginBlur ?? 9);
-  document.getElementById("login-blur-value").textContent = `${currentTheme.loginBlur ?? 9}px`;
 }
 
 function openSettingsModal() {
@@ -2450,21 +2482,8 @@ function closeSettingsModal() {
   document.body.style.overflow = "";
 }
 
-async function persistThemeToCloud() {
-  applyTheme(currentTheme, true);
-  if (supabase && !isDemo && currentUser) {
-    try {
-      await supabase.auth.updateUser({ data: { theme_settings: currentTheme } });
-    } catch {
-      // tetap tersimpan lokal meski offline
-    }
-  }
-  closeSettingsModal();
-  showToast("Tema aplikasi berhasil disimpan! 🎨");
-}
-
 // Apply saved theme immediately on boot
-applyTheme(currentTheme, false);
+applyThemeById(currentThemeId, false);
 
 function enterApp(user, demo = false) {
   isDemo = demo;
@@ -2483,8 +2502,8 @@ function enterApp(user, demo = false) {
       display_name: user.user_metadata?.display_name || fallbackName,
       avatar: user.user_metadata?.avatar || "😊"
     };
-    if (user.user_metadata?.theme_settings && typeof user.user_metadata.theme_settings === "object") {
-      applyTheme({ ...DEFAULT_THEME, ...user.user_metadata.theme_settings }, true);
+    if (user.user_metadata?.theme_id_v10 && TURKISH_THEMES.some((t) => t.id === user.user_metadata.theme_id_v10)) {
+      applyThemeById(user.user_metadata.theme_id_v10, true);
     }
     profilesMap[user.id] = { ...myProfile };
     updateProfileUI();
@@ -2598,54 +2617,8 @@ document.getElementById("close-profile-btn").addEventListener("click", closeProf
 
 document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
 document.getElementById("close-settings-btn").addEventListener("click", closeSettingsModal);
+document.getElementById("done-settings-btn").addEventListener("click", closeSettingsModal);
 settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) closeSettingsModal(); });
-
-const bindCustomColor = (inputId, propName, hexId) => {
-  const el = document.getElementById(inputId);
-  el.addEventListener("input", () => {
-    const val = el.value;
-    document.getElementById(hexId).textContent = val.toUpperCase();
-    applyTheme({ ...currentTheme, presetId: "custom", [propName]: val });
-    document.querySelectorAll("#theme-presets-grid .theme-preset-card").forEach((c) => c.classList.remove("active"));
-  });
-};
-bindCustomColor("custom-bg-color", "bg", "hex-bg");
-bindCustomColor("custom-surface-color", "surface", "hex-surface");
-bindCustomColor("custom-accent-color", "accent", "hex-accent");
-bindCustomColor("custom-accent2-color", "accent2", "hex-accent2");
-
-document.querySelectorAll("#font-size-control .seg-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    applyTheme({ ...currentTheme, fontScale: Number(btn.dataset.fontScale) || 1 });
-    renderSettingsModalUI();
-  });
-});
-
-document.querySelectorAll("#radius-control .seg-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    applyTheme({ ...currentTheme, radius: Number(btn.dataset.radius) || 18 });
-    renderSettingsModalUI();
-  });
-});
-
-document.getElementById("setting-glow-toggle").addEventListener("change", (e) => {
-  applyTheme({ ...currentTheme, glow: e.target.checked });
-});
-
-document.getElementById("setting-login-blur").addEventListener("input", (e) => {
-  const val = Number(e.target.value);
-  document.getElementById("login-blur-value").textContent = `${val}px`;
-  applyTheme({ ...currentTheme, loginBlur: val });
-});
-
-document.getElementById("reset-theme-btn").addEventListener("click", () => {
-  applyTheme({ ...DEFAULT_THEME }, true);
-  renderSettingsModalUI();
-  showToast("Tema dikembalikan ke Dark Mode Ceria ✨");
-});
-
-document.getElementById("save-theme-btn").addEventListener("click", persistThemeToCloud);
-
 
 document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
 lightboxEl.addEventListener("click", (e) => {
