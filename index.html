@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=9" />
+  <link rel="stylesheet" href="assets/style.css?v=10" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -570,100 +570,21 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN & TEMA KUSTOM -->
+  <!-- MODAL PENGATURAN TEMA (5 TEMA TURKI 3D) -->
   <div id="settings-backdrop" class="modal-backdrop" hidden>
     <div class="modal-card settings-modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
       <div class="modal-header">
-        <h2 id="settings-modal-title">⚙️ Pengaturan &amp; Tema Aplikasi</h2>
+        <div>
+          <h2 id="settings-modal-title">⚙️ Pilih Tema Aplikasi</h2>
+          <p class="muted xs" style="margin:3px 0 0;">5 suasana khas Istanbul &amp; Hagia Sophia dengan aksen 3D</p>
+        </div>
         <button type="button" id="close-settings-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
       </div>
 
-      <div class="stack">
-        <!-- 1. PRESET TEMA -->
-        <div class="settings-section">
-          <div class="settings-label">🎨 Pilih Preset Tema</div>
-          <div id="theme-presets-grid" class="theme-presets-grid"></div>
-        </div>
+      <div id="theme-presets-grid" class="theme-list-v10" role="radiogroup" aria-label="Pilihan 5 tema aplikasi"></div>
 
-        <!-- 2. KUSTOMISASI WARNA SENDIRI -->
-        <div class="settings-section">
-          <div class="settings-label">🖌️ Kustomisasi Warna Sendiri</div>
-          <div class="color-custom-grid">
-            <label class="color-picker-item">
-              <div>
-                <span>Latar Utama</span>
-                <small id="hex-bg" class="muted xs">#0d111d</small>
-              </div>
-              <input id="custom-bg-color" type="color" value="#0d111d" />
-            </label>
-            <label class="color-picker-item">
-              <div>
-                <span>Warna Kartu</span>
-                <small id="hex-surface" class="muted xs">#151b2c</small>
-              </div>
-              <input id="custom-surface-color" type="color" value="#151b2c" />
-            </label>
-            <label class="color-picker-item">
-              <div>
-                <span>Aksen Utama</span>
-                <small id="hex-accent" class="muted xs">#2dd4bf</small>
-              </div>
-              <input id="custom-accent-color" type="color" value="#2dd4bf" />
-            </label>
-            <label class="color-picker-item">
-              <div>
-                <span>Tombol Sorotan</span>
-                <small id="hex-accent2" class="muted xs">#f97316</small>
-              </div>
-              <input id="custom-accent2-color" type="color" value="#f97316" />
-            </label>
-          </div>
-        </div>
-
-        <!-- 3. GAYA KARTU SALDO -->
-        <div class="settings-section">
-          <div class="settings-label">💳 Gaya Kartu Sisa Kas Bersih</div>
-          <div id="hero-style-grid" class="hero-style-grid"></div>
-        </div>
-
-        <!-- 4. TAMPILAN & KENYAMANAN -->
-        <div class="settings-section">
-          <div class="settings-label">📐 Tampilan &amp; Kenyamanan</div>
-          <div class="stack-sm">
-            <div class="setting-row">
-              <span class="small">Ukuran Teks</span>
-              <div class="seg-control" id="font-size-control">
-                <button type="button" class="seg-btn" data-font-scale="0.94">Ringkas</button>
-                <button type="button" class="seg-btn active" data-font-scale="1">Normal</button>
-                <button type="button" class="seg-btn" data-font-scale="1.08">Besar</button>
-              </div>
-            </div>
-            <div class="setting-row">
-              <span class="small">Sudut Kartu</span>
-              <div class="seg-control" id="radius-control">
-                <button type="button" class="seg-btn" data-radius="10">Tajam</button>
-                <button type="button" class="seg-btn active" data-radius="18">Standar</button>
-                <button type="button" class="seg-btn" data-radius="24">Bulat</button>
-              </div>
-            </div>
-            <label class="check-field">
-              <input id="setting-glow-toggle" type="checkbox" checked />
-              <span>✨ Tampilkan efek cahaya latar lembut (Ambient Glow)</span>
-            </label>
-            <div class="range-row">
-              <div class="card-top-row">
-                <span class="small">🌫️ Buram Foto Login Cappadocia</span>
-                <strong id="login-blur-value" class="xs text-mint">9px</strong>
-              </div>
-              <input id="setting-login-blur" type="range" min="0" max="18" step="1" value="9" />
-            </div>
-          </div>
-        </div>
-
-        <div class="settings-footer">
-          <button type="button" id="reset-theme-btn" class="btn btn-ghost btn-sm">↺ Reset Default</button>
-          <button type="button" id="save-theme-btn" class="btn btn-coral btn-sm" style="flex:1;">💾 Simpan &amp; Terapkan ✨</button>
-        </div>
+      <div class="settings-footer-v10">
+        <button type="button" id="done-settings-btn" class="btn btn-coral full-width">Selesai ✨</button>
       </div>
     </div>
   </div>
@@ -682,6 +603,6 @@
   <div id="print-report" class="print-report" aria-hidden="true"></div>
 
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js?v=9"></script>
+  <script type="module" src="assets/app.js?v=10"></script>
 </body>
 </html>
