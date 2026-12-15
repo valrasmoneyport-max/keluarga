@@ -270,7 +270,16 @@ body {
   place-items: center;
   font-size: 18px;
   flex-shrink: 0;
-  box-shadow: 0 8px 20px rgba(20, 184, 166, 0.25);
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.brand-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .divider {
@@ -295,9 +304,20 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   padding-top: 10px;
   padding-bottom: 10px;
+}
+
+.topbar .brand {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 860px) {
+  .topbar .brand {
+    flex: 0 1 auto;
+  }
 }
 
 .desktop-tabs {
@@ -514,6 +534,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 14px;
+  padding-right: 16px;
 }
 
 .card-top-row {
@@ -522,6 +543,7 @@ body {
   justify-content: space-between;
   gap: 8px;
   min-width: 0;
+  padding-right: 16px;
 }
 
 .summary-grid {
@@ -707,8 +729,8 @@ body {
 }
 
 .donut-chart {
-  width: 108px;
-  height: 108px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   background: var(--donut-empty);
   display: grid;
@@ -717,8 +739,8 @@ body {
 }
 
 .donut-hole {
-  width: 70px;
-  height: 70px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   background: var(--surface);
   display: flex;
@@ -2254,46 +2276,7 @@ textarea:focus {
 :root[data-ornament-secondary="panas"] { --card-corner-ornament-alt: var(--ornament-3d-panas); }
 :root[data-ornament-secondary="hagia"] { --card-corner-ornament-alt: var(--ornament-3d-hagia); }
 
-/* Active Turkish Theme Pill in Topbar */
-.theme-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  max-width: 185px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.22);
-  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
-.theme-status-pill span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.theme-status-pill:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
-}
-
-@media (max-width: 480px) {
-  .theme-status-pill {
-    padding: 4px 8px;
-    font-size: 11px;
-    max-width: 112px;
-    gap: 4px;
-  }
-}
-
-/* 3D Ornament perched on the top-right corner of every box/card */
+/* 3D Ornament perched neatly on the top-right corner of every box/card */
 .card:not(.empty-state) {
   position: relative;
 }
@@ -2301,54 +2284,63 @@ textarea:focus {
 .card:not(.empty-state)::after {
   content: "";
   position: absolute;
-  top: -15px;
-  right: -10px;
-  width: 40px;
-  height: 40px;
+  top: -12px;
+  right: -5px;
+  width: 32px;
+  height: 32px;
   background-image: var(--card-corner-ornament);
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
   pointer-events: none;
-  z-index: 4;
+  z-index: 2;
   transform: rotate(10deg) translateZ(0);
   transform-origin: 28% 72%;
-  filter: drop-shadow(0 7px 11px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.38));
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
 
 .card:not(.empty-state):nth-child(even)::after {
   background-image: var(--card-corner-ornament-alt);
-  transform: rotate(16deg) scale(0.95) translateZ(0);
+  transform: rotate(15deg) scale(0.95) translateZ(0);
 }
 
 .hero-balance-card::after {
-  width: 46px;
-  height: 46px;
-  top: -17px;
-  right: -12px;
+  width: 38px;
+  height: 38px;
+  top: -14px;
+  right: -6px;
   transform: rotate(8deg) translateZ(0);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .card:not(.empty-state):hover::after {
-    transform: rotate(18deg) scale(1.08) translateY(-1px) translateZ(0);
+    transform: rotate(18deg) scale(1.06) translateY(-1px) translateZ(0);
   }
 }
 
 @media (max-width: 520px) {
   .card:not(.empty-state)::after {
-    width: 34px;
-    height: 34px;
-    top: -13px;
-    right: -8px;
+    width: 26px;
+    height: 26px;
+    top: -10px;
+    right: -3px;
   }
 
   .hero-balance-card::after {
-    width: 40px;
-    height: 40px;
-    top: -15px;
-    right: -9px;
+    width: 32px;
+    height: 32px;
+    top: -12px;
+    right: -4px;
+  }
+
+  .legend-item {
+    align-items: flex-start;
+  }
+
+  .legend-left span:last-child {
+    white-space: normal !important;
+    line-height: 1.25;
   }
 }
 
@@ -2357,13 +2349,13 @@ textarea:focus {
   display: none !important;
 }
 
-/* Falling 3D Leaves & Seasonal Particles Layer */
+/* Falling 3D Leaves & Seasonal Particles Layer (placed BEHIND UI cards so text/numbers are never covered) */
 .ambient-3d-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 38;
+  z-index: 0;
   perspective: 900px;
 }
 

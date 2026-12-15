@@ -165,26 +165,20 @@ const FALLING_3D_SVGS = {
 };
 
 const FALLING_SLOTS = [
-  { x: "4%", size: 30, dur: "11.5s", delay: "-1.4s", sway: "34px", flutter: "4.1s", rot: -18, staticY: "14%" },
-  { x: "14%", size: 25, dur: "14.2s", delay: "-6.8s", sway: "-28px", flutter: "4.8s", rot: 22, staticY: "36%" },
-  { x: "24%", size: 33, dur: "10.8s", delay: "-3.9s", sway: "40px", flutter: "3.7s", rot: -12, staticY: "62%" },
-  { x: "35%", size: 24, dur: "15.0s", delay: "-9.2s", sway: "-32px", flutter: "5.1s", rot: 16, staticY: "24%" },
-  { x: "46%", size: 28, dur: "12.4s", delay: "-2.1s", sway: "26px", flutter: "4.4s", rot: -25, staticY: "78%" },
-  { x: "57%", size: 32, dur: "11.2s", delay: "-7.5s", sway: "-38px", flutter: "3.9s", rot: 14, staticY: "18%" },
-  { x: "68%", size: 26, dur: "13.8s", delay: "-4.6s", sway: "30px", flutter: "4.7s", rot: -15, staticY: "48%" },
-  { x: "78%", size: 34, dur: "10.5s", delay: "-8.4s", sway: "-36px", flutter: "3.6s", rot: 20, staticY: "70%" },
-  { x: "88%", size: 27, dur: "13.1s", delay: "-1.9s", sway: "28px", flutter: "4.3s", rot: -20, staticY: "28%" },
-  { x: "94%", size: 31, dur: "11.8s", delay: "-5.7s", sway: "-30px", flutter: "4.0s", rot: 12, staticY: "56%" },
-  { x: "9%", size: 26, dur: "14.6s", delay: "-10.5s", sway: "32px", flutter: "4.9s", rot: 18, staticY: "84%" },
-  { x: "29%", size: 29, dur: "12.0s", delay: "-11.8s", sway: "-34px", flutter: "4.2s", rot: -16, staticY: "42%" },
-  { x: "51%", size: 25, dur: "14.4s", delay: "-12.6s", sway: "29px", flutter: "5.0s", rot: 24, staticY: "12%" },
-  { x: "63%", size: 31, dur: "11.0s", delay: "-9.9s", sway: "-35px", flutter: "3.8s", rot: -14, staticY: "66%" },
-  { x: "83%", size: 28, dur: "12.8s", delay: "-13.1s", sway: "31px", flutter: "4.5s", rot: 19, staticY: "32%" },
-  { x: "19%", size: 27, dur: "13.5s", delay: "-8.8s", sway: "-26px", flutter: "4.6s", rot: -22, staticY: "52%" },
-  { x: "41%", size: 32, dur: "11.4s", delay: "-5.1s", sway: "37px", flutter: "3.9s", rot: 15, staticY: "88%" },
-  { x: "73%", size: 24, dur: "15.2s", delay: "-14.0s", sway: "-27px", flutter: "5.2s", rot: -11, staticY: "22%" },
-  { x: "91%", size: 30, dur: "12.1s", delay: "-3.2s", sway: "-33px", flutter: "4.1s", rot: 17, staticY: "74%" },
-  { x: "54%", size: 29, dur: "12.9s", delay: "-6.3s", sway: "33px", flutter: "4.4s", rot: -19, staticY: "44%" }
+  { x: "3%", size: 24, dur: "13.5s", delay: "-1.4s", sway: "24px", flutter: "4.4s", rot: -18, staticY: "14%" },
+  { x: "93%", size: 25, dur: "12.8s", delay: "-5.7s", sway: "-22px", flutter: "4.2s", rot: 12, staticY: "56%" },
+  { x: "8%", size: 22, dur: "15.2s", delay: "-6.8s", sway: "20px", flutter: "4.9s", rot: 22, staticY: "36%" },
+  { x: "88%", size: 23, dur: "14.1s", delay: "-1.9s", sway: "-20px", flutter: "4.5s", rot: -20, staticY: "28%" },
+  { x: "18%", size: 24, dur: "12.4s", delay: "-3.9s", sway: "26px", flutter: "4.0s", rot: -12, staticY: "62%" },
+  { x: "79%", size: 25, dur: "11.9s", delay: "-8.4s", sway: "-24px", flutter: "3.9s", rot: 20, staticY: "70%" },
+  { x: "32%", size: 21, dur: "15.6s", delay: "-9.2s", sway: "-22px", flutter: "5.1s", rot: 16, staticY: "24%" },
+  { x: "67%", size: 22, dur: "14.4s", delay: "-4.6s", sway: "22px", flutter: "4.7s", rot: -15, staticY: "48%" },
+  { x: "48%", size: 22, dur: "13.8s", delay: "-2.1s", sway: "20px", flutter: "4.6s", rot: -25, staticY: "78%" },
+  { x: "5%", size: 21, dur: "15.0s", delay: "-10.5s", sway: "24px", flutter: "5.0s", rot: 18, staticY: "84%" },
+  { x: "91%", size: 23, dur: "13.1s", delay: "-3.2s", sway: "-23px", flutter: "4.3s", rot: 17, staticY: "74%" },
+  { x: "25%", size: 22, dur: "13.9s", delay: "-11.8s", sway: "-24px", flutter: "4.4s", rot: -16, staticY: "42%" },
+  { x: "74%", size: 21, dur: "15.4s", delay: "-14.0s", sway: "-21px", flutter: "5.2s", rot: -11, staticY: "22%" },
+  { x: "58%", size: 23, dur: "12.6s", delay: "-7.5s", sway: "-25px", flutter: "4.1s", rot: 14, staticY: "18%" }
 ];
 
 function loadStickerCfg() {
@@ -239,8 +233,8 @@ function renderAmbientStickers() {
 
   if (!layer) return;
 
-  const countMap = { low: 7, medium: 13, high: 20 };
-  const limit = countMap[stickerCfg.density] || 13;
+  const countMap = { low: 5, medium: 9, high: 14 };
+  const limit = countMap[stickerCfg.density] || 9;
   const slots = FALLING_SLOTS.slice(0, limit);
   const isLight = root.dataset.themeMode === "light";
 
@@ -249,7 +243,7 @@ function renderAmbientStickers() {
       const kind = activeKinds[idx % activeKinds.length];
       const variants = FALLING_3D_SVGS[kind] || FALLING_3D_SVGS.hagia;
       const svgMarkup = variants[idx % variants.length];
-      const op = isLight ? 0.94 : 0.88;
+      const op = isLight ? 0.66 : 0.56;
       return `
         <div
           class="falling-3d-piece"
@@ -591,7 +585,38 @@ function escapeHtml(str) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function sanitizeSafeUrl(rawUrl, allowBlob = false) {
+  const s = String(rawUrl || "").trim();
+  if (!s) return "";
+  if (s.startsWith("assets/avatars/") && /^assets\/avatars\/[a-z0-9_-]+\.(jpg|jpeg|png|webp)$/i.test(s)) {
+    return s;
+  }
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+    return s;
+  }
+  if (allowBlob && /^blob:https?:\/\/[^\s"'<>]+$/i.test(s)) {
+    return s;
+  }
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === "https:") {
+      return parsed.href;
+    }
+  } catch {
+    // invalid URL
+  }
+  return "";
+}
+
+function sanitizeCleanText(str, maxLen = 500) {
+  return String(str || "")
+    .replace(/[ --]/g, "")
+    .trim()
+    .slice(0, maxLen);
 }
 
 function isVideoMemory(mem) {
@@ -620,10 +645,7 @@ function isImageAvatar(avatarVal) {
 function resolveAvatarSrc(avatarVal) {
   if (!avatarVal || typeof avatarVal !== "string") return "";
   if (KOREAN_AVATARS[avatarVal]) return KOREAN_AVATARS[avatarVal].src;
-  if (avatarVal.startsWith("data:image/") || /^https?:\/\//i.test(avatarVal) || avatarVal.startsWith("assets/avatars/")) {
-    return avatarVal;
-  }
-  return "";
+  return sanitizeSafeUrl(avatarVal, false);
 }
 
 function guessKoreanAvatarByText(nameOrEmail) {
@@ -1169,7 +1191,9 @@ function setSelectedAvatar(avatarVal) {
 }
 
 function openLightbox(src, caption) {
-  document.getElementById("lightbox-img").src = src;
+  const safeSrc = sanitizeSafeUrl(src, true);
+  if (!safeSrc) return;
+  document.getElementById("lightbox-img").src = safeSrc;
   document.getElementById("lightbox-caption").textContent = caption || "";
   lightboxEl.hidden = false;
   document.body.style.overflow = "hidden";
@@ -1839,10 +1863,11 @@ function renderMemories() {
   el.innerHTML = state.memories
     .map((m) => {
       let mediaHtml = `<div class="memory-placeholder">🏡✨</div>`;
-      if (m.photo_url) {
+      const safeMediaUrl = sanitizeSafeUrl(m.photo_url, true);
+      if (safeMediaUrl) {
         mediaHtml = isVideoMemory(m)
-          ? `<video class="memory-video" controls playsinline preload="metadata" src="${m.photo_url}"></video>`
-          : `<img class="memory-photo" data-zoom-src="${m.photo_url}" data-zoom-cap="${escapeHtml(m.title)}" src="${m.photo_url}" alt="${escapeHtml(m.title)}" />`;
+          ? `<video class="memory-video" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`
+          : `<img class="memory-photo" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}" src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(m.title)}" />`;
       }
 
       return `
@@ -2836,10 +2861,6 @@ function applyThemeById(themeId, persistLocal = true) {
   root.style.setProperty("--login-blur", "9px");
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  const themePillIcon = document.getElementById("active-theme-pill-icon");
-  const themePillLabel = document.getElementById("active-theme-pill-label");
-  if (themePillIcon) themePillIcon.textContent = t.icon;
-  if (themePillLabel) themePillLabel.textContent = t.name;
   renderAmbientStickers();
   if (typeof onThemeChangedForSoundscape === "function") onThemeChangedForSoundscape(currentThemeId);
   if (metaTheme) metaTheme.setAttribute("content", t.bg);
@@ -2945,6 +2966,7 @@ function enterApp(user, demo = false, playCurtain = false) {
       }
       profilesMap[user.id] = { ...myProfile };
       updateProfileUI();
+      resetIdleSecurityTimer();
       loadFromSupabase();
     }
   };
@@ -2956,11 +2978,35 @@ function enterApp(user, demo = false, playCurtain = false) {
   }
 }
 
+function wipeSensitiveSessionMemory() {
+  state = {
+    transactions: [],
+    goals: [],
+    wishlist: [],
+    memories: [],
+    budgets: {},
+    recurring: [],
+    shopping: [],
+    notes: []
+  };
+  profilesMap = {};
+  myProfile = { display_name: "Keluarga", avatar: "😊" };
+  const balEl = document.getElementById("sum-balance");
+  const incEl = document.getElementById("sum-income");
+  const expEl = document.getElementById("sum-expense");
+  const txListEl = document.getElementById("tx-list");
+  if (balEl) balEl.textContent = "Rp 0";
+  if (incEl) incEl.textContent = "Rp 0";
+  if (expEl) expEl.textContent = "Rp 0";
+  if (txListEl) txListEl.innerHTML = "";
+}
+
 function exitApp() {
   if (typeof stopSoundscape === "function") stopSoundscape();
   if (typeof resetLoginCurtain === "function") resetLoginCurtain();
   isDemo = false;
   currentUser = null;
+  wipeSensitiveSessionMemory();
   closeModal();
   closeBudgetModal();
   closeRecurringModal();
@@ -3063,8 +3109,6 @@ document.getElementById("mobile-topbar-profile").addEventListener("click", openP
 document.getElementById("close-profile-btn").addEventListener("click", closeProfileModal);
 
 document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
-const activeThemePillBtn = document.getElementById("active-theme-pill");
-if (activeThemePillBtn) activeThemePillBtn.addEventListener("click", openSettingsModal);
 document.getElementById("close-settings-btn").addEventListener("click", closeSettingsModal);
 document.getElementById("done-settings-btn").addEventListener("click", closeSettingsModal);
 
@@ -3241,6 +3285,41 @@ document.getElementById("profile-form").addEventListener("submit", async (e) => 
   }
 });
 
+const AUTH_GUARD_KEY = "sabtikafamily_auth_guard_v18";
+const MAX_LOGIN_ATTEMPTS = 5;
+
+function getAuthGuardState() {
+  try {
+    const raw = localStorage.getItem(AUTH_GUARD_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        failures: Number(parsed.failures) || 0,
+        lockUntil: Number(parsed.lockUntil) || 0
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { failures: 0, lockUntil: 0 };
+}
+
+function setAuthGuardState(failures, lockUntil) {
+  try {
+    localStorage.setItem(AUTH_GUARD_KEY, JSON.stringify({ failures, lockUntil }));
+  } catch {
+    // ignore
+  }
+}
+
+function clearAuthGuardState() {
+  try {
+    localStorage.removeItem(AUTH_GUARD_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = document.getElementById("auth-error");
@@ -3253,28 +3332,79 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     return;
   }
 
+  const guard = getAuthGuardState();
+  const now = Date.now();
+  if (guard.lockUntil > now) {
+    const waitSec = Math.ceil((guard.lockUntil - now) / 1000);
+    errEl.textContent = `Terlalu banyak percobaan gagal. Demi keamanan akun keluarga, tunggu ${waitSec} detik sebelum mencoba lagi.`;
+    errEl.hidden = false;
+    return;
+  }
+
+  const email = document.getElementById("login-email").value.trim().toLowerCase();
+  const passwordInput = document.getElementById("login-password");
+  const password = passwordInput.value;
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
+    errEl.textContent = "Format email atau kata sandi tidak valid.";
+    errEl.hidden = false;
+    return;
+  }
+
   submitBtn.disabled = true;
-  submitBtn.textContent = "Sedang masuk...";
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value;
+  submitBtn.textContent = "Memverifikasi...";
 
   try {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      errEl.textContent = error.message;
+      const nextFailures = guard.failures + 1;
+      let nextLock = 0;
+      if (nextFailures >= MAX_LOGIN_ATTEMPTS) {
+        const multiplier = Math.min(4, nextFailures - MAX_LOGIN_ATTEMPTS + 1);
+        nextLock = Date.now() + multiplier * 30 * 1000;
+      }
+      setAuthGuardState(nextFailures, nextLock);
+      passwordInput.value = "";
+      errEl.textContent = nextLock > 0
+        ? `Login gagal ${nextFailures} kali. Form dikunci sementara 30 detik untuk mencegah peretasan.`
+        : "Email atau kata sandi salah. Silakan periksa kembali.";
       errEl.hidden = false;
       return;
     }
+
+    clearAuthGuardState();
+    passwordInput.value = "";
     enterApp(data.user, false, true);
-  } catch (err) {
-    errEl.textContent = err?.message
-      ? `${err.message} — Periksa SUPABASE_URL di assets/config.js atau koneksi internet.`
-      : "Gagal terhubung ke Supabase.";
+  } catch {
+    errEl.textContent = "Gagal terhubung ke server autentikasi. Periksa koneksi internetmu.";
     errEl.hidden = false;
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = "Masuk ke Ruang Keluarga ✨";
   }
+});
+
+// Auto-lock sesi Supabase jika tidak ada aktivitas selama 30 menit
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+let idleTimerId = null;
+
+function resetIdleSecurityTimer() {
+  if (idleTimerId) clearTimeout(idleTimerId);
+  if (!currentUser || isDemo) return;
+  idleTimerId = setTimeout(async () => {
+    if (!currentUser || isDemo) return;
+    try {
+      if (supabase) await supabase.auth.signOut();
+    } catch {
+      // ignore
+    }
+    exitApp();
+    showToast("🔒 Sesi dikunci otomatis setelah 30 menit tidak aktif demi keamanan.");
+  }, IDLE_TIMEOUT_MS);
+}
+
+["pointerdown", "keydown", "touchstart", "scroll"].forEach((evtName) => {
+  window.addEventListener(evtName, resetIdleSecurityTimer, { passive: true });
 });
 
 document.getElementById("demo-btn").addEventListener("click", () => enterApp(null, true, true));
