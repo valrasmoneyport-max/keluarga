@@ -36,19 +36,155 @@ const THEME_TO_STICKER = {
   "hagia-sophia": "hagia"
 };
 
-const STICKER_SLOTS = [
-  { top: "11%", left: "3%", rot: -16, tiltY: 16, scale: 0.95, size: 22, op: 0.24 },
-  { top: "16%", left: "93%", rot: 18, tiltY: -18, scale: 0.9, size: 20, op: 0.22 },
-  { top: "31%", left: "6%", rot: 12, tiltY: 14, scale: 0.85, size: 19, op: 0.18 },
-  { top: "38%", left: "91%", rot: -14, tiltY: -15, scale: 1.0, size: 22, op: 0.2 },
-  { top: "56%", left: "2.5%", rot: -22, tiltY: 18, scale: 0.92, size: 21, op: 0.2 },
-  { top: "63%", left: "94%", rot: 15, tiltY: -16, scale: 0.88, size: 19, op: 0.18 },
-  { top: "79%", left: "5%", rot: 19, tiltY: 12, scale: 0.96, size: 21, op: 0.22 },
-  { top: "82%", left: "89%", rot: -18, tiltY: -14, scale: 0.9, size: 20, op: 0.19 },
-  { top: "23%", left: "48%", rot: 8, tiltY: 10, scale: 0.8, size: 18, op: 0.12 },
-  { top: "71%", left: "52%", rot: -11, tiltY: -12, scale: 0.82, size: 18, op: 0.12 },
-  { top: "46%", left: "1.5%", rot: 24, tiltY: 16, scale: 0.84, size: 18, op: 0.14 },
-  { top: "90%", left: "46%", rot: -9, tiltY: 10, scale: 0.86, size: 18, op: 0.13 }
+// Detailed 3D SVG variants for realistic falling leaves & seasonal ornaments
+const FALLING_3D_SVGS = {
+  gugur: [
+    // Variant 0: Golden-Amber & Crimson 3D Maple Leaf
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fm1" x1="12%" y1="8%" x2="88%" y2="92%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="40%" stop-color="#fb923c"/>
+          <stop offset="78%" stop-color="#dc2626"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 49 L7 60 L10 61 L19 51 Z" fill="#78350f"/>
+      <path d="M32 6 L37 19 L49 14 L44 26 L58 29 L45 38 L50 47 L36 45 L33 54 L27 45 L14 48 L20 37 L7 30 L21 25 L16 14 L28 19 Z" fill="url(#fm1)" stroke="#fef08a" stroke-width="1.1"/>
+      <path d="M18 48 Q31 32 33 11 M25 39 L15 31 M29 33 L46 28" fill="none" stroke="#fef3c7" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+    </svg>`,
+    // Variant 1: Honey-Gold & Burnt-Orange 3D Oak Leaf
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fo1" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="45%" stop-color="#f59e0b"/>
+          <stop offset="85%" stop-color="#c2410c"/>
+          <stop offset="100%" stop-color="#7c2d12"/>
+        </linearGradient>
+      </defs>
+      <path d="M15 51 L8 60 L11 61 L18 53 Z" fill="#713f12"/>
+      <path d="M47 10 C40 9, 34 14, 32 18 C28 15, 22 17, 21 22 C16 23, 13 28, 16 33 C11 36, 11 43, 16 46 L20 50 C24 54, 31 53, 33 48 C38 50, 44 47, 44 41 C49 39, 51 33, 47 29 C53 25, 54 14, 47 10 Z" fill="url(#fo1)" stroke="#fef3c7" stroke-width="1.1"/>
+      <path d="M17 49 Q33 33 46 13 M26 40 L18 32 M32 34 L43 37 M36 26 L25 22" fill="none" stroke="#fffbeb" stroke-width="1.4" stroke-linecap="round" opacity="0.82"/>
+    </svg>`,
+    // Variant 2: Deep Ruby-Terracotta 3D Autumn Leaf
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fr1" x1="10%" y1="10%" x2="90%" y2="90%">
+          <stop offset="0%" stop-color="#fdba74"/>
+          <stop offset="42%" stop-color="#ea580c"/>
+          <stop offset="80%" stop-color="#b91c1c"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </linearGradient>
+      </defs>
+      <path d="M14 50 L7 59 L10 60 L17 52 Z" fill="#451a03"/>
+      <path d="M51 12 C34 11, 18 22, 14 46 L19 51 C42 47, 53 31, 51 12 Z" fill="url(#fr1)" stroke="#fed7aa" stroke-width="1.1"/>
+      <path d="M16 49 Q34 32 49 14 M26 39 L23 26 M34 32 L44 33 M39 24 L34 16" fill="none" stroke="#ffedd5" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    </svg>`
+  ],
+  dingin: [
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fi1" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="50%" stop-color="#bae6fd"/>
+          <stop offset="100%" stop-color="#0284c7"/>
+        </linearGradient>
+      </defs>
+      <g stroke="url(#fi1)" stroke-linecap="round" fill="none">
+        <line x1="32" y1="6" x2="32" y2="58" stroke-width="4"/>
+        <line x1="9.5" y1="19" x2="54.5" y2="45" stroke-width="4"/>
+        <line x1="54.5" y1="19" x2="9.5" y2="45" stroke-width="4"/>
+        <polyline points="24,14 32,21 40,14" stroke-width="2.8"/>
+        <polyline points="24,50 32,43 40,50" stroke-width="2.8"/>
+        <polyline points="13,28 22,26 19,17" stroke-width="2.8"/>
+        <polyline points="51,36 42,38 45,47" stroke-width="2.8"/>
+      </g>
+      <polygon points="32,23 39,27.5 39,36.5 32,41 25,36.5 25,27.5" fill="url(#fi1)" stroke="#ffffff" stroke-width="1.2"/>
+    </svg>`,
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="32,8 38,24 55,19 43,32 55,45 38,40 32,56 26,40 9,45 21,32 9,19 26,24"
+               fill="#e0f2fe" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+    </svg>`
+  ],
+  semi: [
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fp1" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#ffe4e6"/>
+          <stop offset="48%" stop-color="#fb7185"/>
+          <stop offset="100%" stop-color="#be123c"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 10 C45 16, 50 32, 42 46 C35 54, 23 52, 18 42 C13 31, 20 17, 32 10 Z" fill="url(#fp1)" stroke="#fff1f2" stroke-width="1.2"/>
+      <path d="M32 14 C34 25, 33 36, 29 47" fill="none" stroke="#ffe4e6" stroke-width="1.4" opacity="0.8"/>
+    </svg>`,
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M18 22 C18 13, 25 8, 32 6 C39 8, 46 13, 46 22 C46 33, 40 40, 32 40 C24 40, 18 33, 18 22 Z" fill="#f43f5e" stroke="#ffe4e6" stroke-width="1.3"/>
+      <path d="M32 40 L32 56" stroke="#10b981" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M32 48 C22 45, 16 39, 17 33 C23 36, 28 41, 32 48 Z" fill="#34d399"/>
+    </svg>`
+  ],
+  panas: [
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="fs1" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="50%" stop-color="#facc15"/>
+          <stop offset="100%" stop-color="#ea580c"/>
+        </radialGradient>
+      </defs>
+      <polygon points="32,6 37,22 54,18 42,31 54,44 37,40 32,56 27,40 10,44 22,31 10,18 27,22" fill="url(#fs1)" stroke="#fef08a" stroke-width="1.2"/>
+      <circle cx="32" cy="31" r="10" fill="#fef08a"/>
+    </svg>`,
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M12 38 C20 26, 30 40, 38 30 C44 23, 50 28, 54 34 C50 47, 39 53, 28 52 C18 51, 13 45, 12 38 Z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1.3"/>
+      <circle cx="42" cy="18" r="8" fill="#facc15" stroke="#fef9c3" stroke-width="1.2"/>
+    </svg>`
+  ],
+  hagia: [
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="fh1" cx="45%" cy="40%" r="62%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="42%" stop-color="#fde047"/>
+          <stop offset="85%" stop-color="#ea580c"/>
+          <stop offset="100%" stop-color="#7c2d12"/>
+        </radialGradient>
+      </defs>
+      <path d="M21 18 C23 11, 41 11, 43 18 Z" fill="#eab308"/>
+      <path d="M20 19 L44 19 L47 34 L42 48 L22 48 L17 34 Z" fill="url(#fh1)" stroke="#fef08a" stroke-width="1.5"/>
+      <path d="M23 49 L41 49 L36 56 L28 56 Z" fill="#ca8a04"/>
+    </svg>`,
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="32,8 38,25 56,25 41,36 47,54 32,43 17,54 23,36 8,25 26,25" fill="#facc15" stroke="#fef9c3" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="32" cy="31" r="6" fill="#fffbeb"/>
+    </svg>`
+  ]
+};
+
+const FALLING_SLOTS = [
+  { x: "4%", size: 30, dur: "11.5s", delay: "-1.4s", sway: "34px", flutter: "4.1s", rot: -18, staticY: "14%" },
+  { x: "14%", size: 25, dur: "14.2s", delay: "-6.8s", sway: "-28px", flutter: "4.8s", rot: 22, staticY: "36%" },
+  { x: "24%", size: 33, dur: "10.8s", delay: "-3.9s", sway: "40px", flutter: "3.7s", rot: -12, staticY: "62%" },
+  { x: "35%", size: 24, dur: "15.0s", delay: "-9.2s", sway: "-32px", flutter: "5.1s", rot: 16, staticY: "24%" },
+  { x: "46%", size: 28, dur: "12.4s", delay: "-2.1s", sway: "26px", flutter: "4.4s", rot: -25, staticY: "78%" },
+  { x: "57%", size: 32, dur: "11.2s", delay: "-7.5s", sway: "-38px", flutter: "3.9s", rot: 14, staticY: "18%" },
+  { x: "68%", size: 26, dur: "13.8s", delay: "-4.6s", sway: "30px", flutter: "4.7s", rot: -15, staticY: "48%" },
+  { x: "78%", size: 34, dur: "10.5s", delay: "-8.4s", sway: "-36px", flutter: "3.6s", rot: 20, staticY: "70%" },
+  { x: "88%", size: 27, dur: "13.1s", delay: "-1.9s", sway: "28px", flutter: "4.3s", rot: -20, staticY: "28%" },
+  { x: "94%", size: 31, dur: "11.8s", delay: "-5.7s", sway: "-30px", flutter: "4.0s", rot: 12, staticY: "56%" },
+  { x: "9%", size: 26, dur: "14.6s", delay: "-10.5s", sway: "32px", flutter: "4.9s", rot: 18, staticY: "84%" },
+  { x: "29%", size: 29, dur: "12.0s", delay: "-11.8s", sway: "-34px", flutter: "4.2s", rot: -16, staticY: "42%" },
+  { x: "51%", size: 25, dur: "14.4s", delay: "-12.6s", sway: "29px", flutter: "5.0s", rot: 24, staticY: "12%" },
+  { x: "63%", size: 31, dur: "11.0s", delay: "-9.9s", sway: "-35px", flutter: "3.8s", rot: -14, staticY: "66%" },
+  { x: "83%", size: 28, dur: "12.8s", delay: "-13.1s", sway: "31px", flutter: "4.5s", rot: 19, staticY: "32%" },
+  { x: "19%", size: 27, dur: "13.5s", delay: "-8.8s", sway: "-26px", flutter: "4.6s", rot: -22, staticY: "52%" },
+  { x: "41%", size: 32, dur: "11.4s", delay: "-5.1s", sway: "37px", flutter: "3.9s", rot: 15, staticY: "88%" },
+  { x: "73%", size: 24, dur: "15.2s", delay: "-14.0s", sway: "-27px", flutter: "5.2s", rot: -11, staticY: "22%" },
+  { x: "91%", size: 30, dur: "12.1s", delay: "-3.2s", sway: "-33px", flutter: "4.1s", rot: 17, staticY: "74%" },
+  { x: "54%", size: 29, dur: "12.9s", delay: "-6.3s", sway: "33px", flutter: "4.4s", rot: -19, staticY: "44%" }
 ];
 
 function loadStickerCfg() {
@@ -80,10 +216,12 @@ function saveStickerCfg() {
 
 function renderAmbientStickers() {
   const layer = document.getElementById("ambient-3d-layer");
-  if (!layer) return;
+  const root = document.documentElement;
 
   if (stickerCfg.mode === "off") {
-    layer.innerHTML = "";
+    root.dataset.ornamentPrimary = "off";
+    root.dataset.ornamentSecondary = "off";
+    if (layer) layer.innerHTML = "";
     return;
   }
 
@@ -95,23 +233,30 @@ function renderAmbientStickers() {
     activeKinds = stickerCfg.selected.length ? stickerCfg.selected : [THEME_TO_STICKER[currentThemeId] || "hagia"];
   }
 
-  const countMap = { low: 4, medium: 8, high: 12 };
-  const limit = countMap[stickerCfg.density] || 8;
-  const slots = STICKER_SLOTS.slice(0, limit);
-  const isLight = document.documentElement.dataset.themeMode === "light";
+  // Sync 3D corner ornaments on every .card box across the app
+  root.dataset.ornamentPrimary = activeKinds[0];
+  root.dataset.ornamentSecondary = activeKinds[1] || activeKinds[0];
+
+  if (!layer) return;
+
+  const countMap = { low: 7, medium: 13, high: 20 };
+  const limit = countMap[stickerCfg.density] || 13;
+  const slots = FALLING_SLOTS.slice(0, limit);
+  const isLight = root.dataset.themeMode === "light";
 
   layer.innerHTML = slots
     .map((slot, idx) => {
       const kind = activeKinds[idx % activeKinds.length];
-      const meta = STICKER_KINDS[kind] || STICKER_KINDS.hagia;
-      const opacity = isLight ? Math.min(0.28, slot.op * 1.15) : slot.op;
+      const variants = FALLING_3D_SVGS[kind] || FALLING_3D_SVGS.hagia;
+      const svgMarkup = variants[idx % variants.length];
+      const op = isLight ? 0.94 : 0.88;
       return `
         <div
-          class="sticker-3d-piece"
+          class="falling-3d-piece"
           data-kind="${kind}"
-          style="top:${slot.top};left:${slot.left};--rot:${slot.rot}deg;--tilt-y:${slot.tiltY}deg;--scale:${slot.scale};opacity:${opacity.toFixed(2)};font-size:${slot.size}px;"
+          style="--x:${slot.x};--size:${slot.size}px;--dur:${slot.dur};--delay:${slot.delay};--sway:${slot.sway};--flutter-dur:${slot.flutter};--rot:${slot.rot}deg;--static-y:${slot.staticY};--op:${op};"
         >
-          <span class="sticker-3d-glyph">${meta.glyph}</span>
+          <span class="falling-3d-inner">${svgMarkup}</span>
         </div>
       `;
     })
@@ -2691,6 +2836,10 @@ function applyThemeById(themeId, persistLocal = true) {
   root.style.setProperty("--login-blur", "9px");
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const themePillIcon = document.getElementById("active-theme-pill-icon");
+  const themePillLabel = document.getElementById("active-theme-pill-label");
+  if (themePillIcon) themePillIcon.textContent = t.icon;
+  if (themePillLabel) themePillLabel.textContent = t.name;
   renderAmbientStickers();
   if (typeof onThemeChangedForSoundscape === "function") onThemeChangedForSoundscape(currentThemeId);
   if (metaTheme) metaTheme.setAttribute("content", t.bg);
@@ -2914,6 +3063,8 @@ document.getElementById("mobile-topbar-profile").addEventListener("click", openP
 document.getElementById("close-profile-btn").addEventListener("click", closeProfileModal);
 
 document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
+const activeThemePillBtn = document.getElementById("active-theme-pill");
+if (activeThemePillBtn) activeThemePillBtn.addEventListener("click", openSettingsModal);
 document.getElementById("close-settings-btn").addEventListener("click", closeSettingsModal);
 document.getElementById("done-settings-btn").addEventListener("click", closeSettingsModal);
 

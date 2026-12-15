@@ -1119,9 +1119,13 @@ body {
 /* MEMORIES */
 .memory-card {
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
+}
+
+.memory-card .memory-media {
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
 }
 
 .memory-photo {
@@ -1808,9 +1812,13 @@ textarea:focus {
    v10 — 3D ACCENTS (TAILORED PER THEME) & 5-THEME MODAL
    ========================================================= */
 
-/* 1. Elevated 3D Cards */
+/* 1. Elevated Luminous 3D Frosted Cards */
 .card {
-  box-shadow: var(--card-bevel), var(--card-shadow);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.25px solid color-mix(in srgb, var(--accent) 26%, var(--border-strong));
+  box-shadow: var(--card-bevel), var(--card-shadow), 0 0 22px -8px color-mix(in srgb, var(--accent) 28%, transparent);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
 }
 
@@ -1833,15 +1841,15 @@ textarea:focus {
 /* 2. Hero Balance Card with 3D glass sheen & subtle desktop tilt */
 .hero-balance-card {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--hero-bevel), var(--hero-3d-shadow);
-  transform-style: preserve-3d;
 }
 
 .hero-balance-card::before {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: radial-gradient(
     circle at 14% 12%,
     rgba(255, 255, 255, 0.22) 0%,
@@ -2222,61 +2230,201 @@ textarea:focus {
 
 
 /* =========================================================
-   v11 — 3D STICKER ORNAMENT LAYER & CUSTOMIZER
+   v17 — LUMINOUS 3D CARDS, CORNER ORNAMENTS & FALLING 3D PARTICLES
    ========================================================= */
+:root {
+  --ornament-3d-gugur: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22gLeafMain%22%20x1=%2210%25%22%20y1=%226%25%22%20x2=%2290%25%22%20y2=%2294%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#fef08a%22/%3E%3Cstop%20offset=%2230%25%22%20stop-color=%22#fb923c%22/%3E%3Cstop%20offset=%2268%25%22%20stop-color=%22#ea580c%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#7c2d12%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22gLeafGloss%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%2285%25%22%20y2=%2285%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22%20stop-opacity=%220.75%22/%3E%3Cstop%20offset=%2245%25%22%20stop-color=%22#fde047%22%20stop-opacity=%220.18%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#450a0a%22%20stop-opacity=%220.45%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%22M17%2052%20C11%2058,%208%2062,%206%2064%20C9%2065,%2014%2061,%2020%2054%20Z%22%20fill=%22#78350f%22/%3E%3Cpath%20d=%22M34%205%20L39%2020%20L52%2014%20L46%2027%20L62%2031%20L48%2040%20L53%2050%20L38%2048%20L35%2058%20L28%2048%20L14%2051%20L21%2039%20L6%2031%20L22%2026%20L17%2014%20L30%2020%20Z%22%20fill=%22url(#gLeafMain)%22%20stroke=%22#fef08a%22%20stroke-width=%221.3%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M34%205%20L39%2020%20L52%2014%20L46%2027%20L62%2031%20L48%2040%20L53%2050%20L38%2048%20L35%2058%20L28%2048%20L14%2051%20L21%2039%20L6%2031%20L22%2026%20L17%2014%20L30%2020%20Z%22%20fill=%22url(#gLeafGloss)%22/%3E%3Cpath%20d=%22M19%2051%20Q33%2034%2034%2010%20M26%2041%20L15%2032%20M31%2035%20L49%2030%20M29%2026%20L21%2018%20M33%2024%20L46%2018%22%20fill=%22none%22%20stroke=%22#fffbeb%22%20stroke-width=%221.6%22%20stroke-linecap=%22round%22%20opacity=%220.88%22/%3E%3C/svg%3E");
+  --ornament-3d-dingin: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22iceCrystal%22%20x1=%2212%25%22%20y1=%228%25%22%20x2=%2288%25%22%20y2=%2292%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22/%3E%3Cstop%20offset=%2240%25%22%20stop-color=%22#bae6fd%22/%3E%3Cstop%20offset=%2278%25%22%20stop-color=%22#38bdf8%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#0369a1%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22icicleGrad%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%220%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#e0f2fe%22%20stop-opacity=%220.95%22/%3E%3Cstop%20offset=%2255%25%22%20stop-color=%22#7dd3fc%22%20stop-opacity=%220.82%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#0284c7%22%20stop-opacity=%220.25%22/%3E%3C/linearGradient%3E%3C/defs%3E%3C!--%20Hanging%20frost%20icicles%20along%20the%20corner%20edge%20--%3E%3Cpath%20d=%22M12%2034%20L16%2034%20L14%2052%20Z%20M20%2038%20L24%2038%20L22%2058%20Z%20M44%2038%20L48%2038%20L46%2057%20Z%20M52%2034%20L56%2034%20L54%2050%20Z%22%20fill=%22url(#icicleGrad)%22/%3E%3Cg%20stroke=%22url(#iceCrystal)%22%20stroke-linecap=%22round%22%20fill=%22none%22%3E%3Cline%20x1=%2234%22%20y1=%225%22%20x2=%2234%22%20y2=%2257%22%20stroke-width=%224.2%22/%3E%3Cline%20x1=%2211%22%20y1=%2218%22%20x2=%2257%22%20y2=%2244%22%20stroke-width=%224.2%22/%3E%3Cline%20x1=%2257%22%20y1=%2218%22%20x2=%2211%22%20y2=%2244%22%20stroke-width=%224.2%22/%3E%3Cpolyline%20points=%2226,13%2034,20%2042,13%22%20stroke-width=%223%22/%3E%3Cpolyline%20points=%2226,49%2034,42%2042,49%22%20stroke-width=%223%22/%3E%3Cpolyline%20points=%2215,27%2024,25%2021,16%22%20stroke-width=%223%22/%3E%3Cpolyline%20points=%2253,35%2044,37%2047,46%22%20stroke-width=%223%22/%3E%3Cpolyline%20points=%2247,16%2044,25%2053,27%22%20stroke-width=%223%22/%3E%3Cpolyline%20points=%2221,46%2024,37%2015,35%22%20stroke-width=%223%22/%3E%3C/g%3E%3Cpolygon%20points=%2234,20%2043,25.5%2043,36.5%2034,42%2025,36.5%2025,25.5%22%20fill=%22url(#iceCrystal)%22%20stroke=%22#ffffff%22%20stroke-width=%221.5%22/%3E%3Ccircle%20cx=%2231.5%22%20cy=%2228%22%20r=%223.2%22%20fill=%22#ffffff%22%20opacity=%220.95%22/%3E%3C/svg%3E");
+  --ornament-3d-semi: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22tulipCenter%22%20x1=%2215%25%22%20y1=%228%25%22%20x2=%2285%25%22%20y2=%2292%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#ffe4e6%22/%3E%3Cstop%20offset=%2238%25%22%20stop-color=%22#fb7185%22/%3E%3Cstop%20offset=%2280%25%22%20stop-color=%22#e11d48%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#881337%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22tulipSide%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#fecdd3%22/%3E%3Cstop%20offset=%2255%25%22%20stop-color=%22#f43f5e%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#9f1239%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22emeraldLeaf%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#6ee7b7%22/%3E%3Cstop%20offset=%2260%25%22%20stop-color=%22#10b981%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#065f46%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%22M34%2040%20C34%2050,%2030%2057,%2024%2063%22%20fill=%22none%22%20stroke=%22url(#emeraldLeaf)%22%20stroke-width=%223.8%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M31%2053%20C20%2049,%2013%2042,%2014%2034%20C22%2037,%2028%2044,%2031%2053%20Z%22%20fill=%22url(#emeraldLeaf)%22%20stroke=%22#a7f3d0%22%20stroke-width=%220.9%22/%3E%3Cpath%20d=%22M34%2050%20C45%2046,%2053%2038,%2052%2030%20C44%2033,%2037%2040,%2034%2050%20Z%22%20fill=%22url(#emeraldLeaf)%22%20stroke=%22#a7f3d0%22%20stroke-width=%220.9%22/%3E%3C!--%20Outer%20petals%20--%3E%3Cpath%20d=%22M18%2022%20C18%2013,%2025%209,%2031%2012%20L34%2041%20C24%2041,%2018%2033,%2018%2022%20Z%22%20fill=%22url(#tulipSide)%22%20stroke=%22#ffe4e6%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M50%2022%20C50%2013,%2043%209,%2037%2012%20L34%2041%20C44%2041,%2050%2033,%2050%2022%20Z%22%20fill=%22url(#tulipSide)%22%20stroke=%22#ffe4e6%22%20stroke-width=%221%22/%3E%3C!--%20Center%20crown%20petal%20with%20golden%20rim%20--%3E%3Cpath%20d=%22M23%2023%20C23%2014,%2029%207,%2034%205%20C39%207,%2045%2014,%2045%2023%20C45%2034,%2040%2041,%2034%2041%20C28%2041,%2023%2034,%2023%2023%20Z%22%20fill=%22url(#tulipCenter)%22%20stroke=%22#fde68a%22%20stroke-width=%221.3%22/%3E%3Cellipse%20cx=%2230%22%20cy=%2218%22%20rx=%223%22%20ry=%226%22%20fill=%22#ffffff%22%20opacity=%220.38%22%20transform=%22rotate(-12%2030%2018)%22/%3E%3C/svg%3E");
+  --ornament-3d-panas: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3CradialGradient%20id=%22sunSphere%22%20cx=%2235%25%22%20cy=%2230%25%22%20r=%2268%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#fef9c3%22/%3E%3Cstop%20offset=%2242%25%22%20stop-color=%22#facc15%22/%3E%3Cstop%20offset=%2282%25%22%20stop-color=%22#f97316%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#c2410c%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id=%22bosphorusWave%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#a5f3fc%22/%3E%3Cstop%20offset=%2245%25%22%20stop-color=%22#06b6d4%22/%3E%3Cstop%20offset=%2285%25%22%20stop-color=%22#0284c7%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#0f766e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20stroke=%22#fde047%22%20stroke-width=%223.1%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%2236%22%20y1=%225%22%20x2=%2236%22%20y2=%2211%22/%3E%3Cline%20x1=%2213%22%20y1=%2227%22%20x2=%2219%22%20y2=%2227%22/%3E%3Cline%20x1=%2253%22%20y1=%2227%22%20x2=%2259%22%20y2=%2227%22/%3E%3Cline%20x1=%2220%22%20y1=%2211%22%20x2=%2224%22%20y2=%2215%22/%3E%3Cline%20x1=%2248%22%20y1=%2215%22%20x2=%2252%22%20y2=%2211%22/%3E%3C/g%3E%3Ccircle%20cx=%2236%22%20cy=%2227%22%20r=%2214%22%20fill=%22url(#sunSphere)%22%20stroke=%22#fef08a%22%20stroke-width=%221.4%22/%3E%3Cellipse%20cx=%2232%22%20cy=%2222%22%20rx=%225%22%20ry=%223%22%20fill=%22#ffffff%22%20opacity=%220.55%22%20transform=%22rotate(-22%2032%2022)%22/%3E%3C!--%20Curling%20turquoise%20wave%20crest%20in%20front%20--%3E%3Cpath%20d=%22M9%2044%20C17%2033,%2027%2044,%2035%2037%20C42%2031,%2049%2034,%2054%2039%20C48%2038,%2044%2041,%2046%2045%20C51%2045,%2056%2041,%2059%2038%20C57%2051,%2046%2058,%2033%2058%20C20%2058,%2011%2052,%209%2044%20Z%22%20fill=%22url(#bosphorusWave)%22%20stroke=%22#ecfeff%22%20stroke-width=%221.3%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M16%2045%20C23%2041,%2030%2046,%2038%2042%22%20fill=%22none%22%20stroke=%22#ffffff%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22%20opacity=%220.8%22/%3E%3C/svg%3E");
+  --ornament-3d-hagia: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22brassCap%22%20x1=%2215%25%22%20y1=%2210%25%22%20x2=%2285%25%22%20y2=%2290%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#fef08a%22/%3E%3Cstop%20offset=%2245%25%22%20stop-color=%22#eab308%22/%3E%3Cstop%20offset=%2285%25%22%20stop-color=%22#b45309%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#78350f%22/%3E%3C/linearGradient%3E%3CradialGradient%20id=%22lanternCore%22%20cx=%2245%25%22%20cy=%2240%25%22%20r=%2262%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22/%3E%3Cstop%20offset=%2238%25%22%20stop-color=%22#fde047%22/%3E%3Cstop%20offset=%2282%25%22%20stop-color=%22#ea580c%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#7c2d12%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx=%2234%22%20cy=%227%22%20r=%223.4%22%20fill=%22none%22%20stroke=%22#fde047%22%20stroke-width=%222.4%22/%3E%3Cpath%20d=%22M22%2020%20C24%2012,%2044%2012,%2046%2020%20Z%22%20fill=%22url(#brassCap)%22%20stroke=%22#fef08a%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M21%2021%20L47%2021%20L50%2036%20L45%2051%20L23%2051%20L18%2036%20Z%22%20fill=%22url(#lanternCore)%22%20stroke=%22#fde047%22%20stroke-width=%221.7%22/%3E%3Cpath%20d=%22M27%2021%20L26%2036%20L28%2051%20M41%2021%20L42%2036%20L40%2051%20M19%2036%20L49%2036%22%20fill=%22none%22%20stroke=%22#92400e%22%20stroke-width=%221.5%22%20opacity=%220.72%22/%3E%3Cpath%20d=%22M24%2052%20L44%2052%20L38%2059%20L30%2059%20Z%22%20fill=%22url(#brassCap)%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2263%22%20r=%222.4%22%20fill=%22#fde047%22/%3E%3C/svg%3E");
+  --card-corner-ornament: var(--ornament-3d-hagia);
+  --card-corner-ornament-alt: var(--ornament-3d-hagia);
+}
+
+:root[data-ornament-primary="gugur"] { --card-corner-ornament: var(--ornament-3d-gugur); }
+:root[data-ornament-primary="dingin"] { --card-corner-ornament: var(--ornament-3d-dingin); }
+:root[data-ornament-primary="semi"] { --card-corner-ornament: var(--ornament-3d-semi); }
+:root[data-ornament-primary="panas"] { --card-corner-ornament: var(--ornament-3d-panas); }
+:root[data-ornament-primary="hagia"] { --card-corner-ornament: var(--ornament-3d-hagia); }
+
+:root[data-ornament-secondary="gugur"] { --card-corner-ornament-alt: var(--ornament-3d-gugur); }
+:root[data-ornament-secondary="dingin"] { --card-corner-ornament-alt: var(--ornament-3d-dingin); }
+:root[data-ornament-secondary="semi"] { --card-corner-ornament-alt: var(--ornament-3d-semi); }
+:root[data-ornament-secondary="panas"] { --card-corner-ornament-alt: var(--ornament-3d-panas); }
+:root[data-ornament-secondary="hagia"] { --card-corner-ornament-alt: var(--ornament-3d-hagia); }
+
+/* Active Turkish Theme Pill in Topbar */
+.theme-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 185px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.theme-status-pill span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-status-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+
+@media (max-width: 480px) {
+  .theme-status-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+    max-width: 112px;
+    gap: 4px;
+  }
+}
+
+/* 3D Ornament perched on the top-right corner of every box/card */
+.card:not(.empty-state) {
+  position: relative;
+}
+
+.card:not(.empty-state)::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  right: -10px;
+  width: 40px;
+  height: 40px;
+  background-image: var(--card-corner-ornament);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(10deg) translateZ(0);
+  transform-origin: 28% 72%;
+  filter: drop-shadow(0 7px 11px rgba(0, 0, 0, 0.45));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.card:not(.empty-state):nth-child(even)::after {
+  background-image: var(--card-corner-ornament-alt);
+  transform: rotate(16deg) scale(0.95) translateZ(0);
+}
+
+.hero-balance-card::after {
+  width: 46px;
+  height: 46px;
+  top: -17px;
+  right: -12px;
+  transform: rotate(8deg) translateZ(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:not(.empty-state):hover::after {
+    transform: rotate(18deg) scale(1.08) translateY(-1px) translateZ(0);
+  }
+}
+
+@media (max-width: 520px) {
+  .card:not(.empty-state)::after {
+    width: 34px;
+    height: 34px;
+    top: -13px;
+    right: -8px;
+  }
+
+  .hero-balance-card::after {
+    width: 40px;
+    height: 40px;
+    top: -15px;
+    right: -9px;
+  }
+}
+
+/* Hide card corner ornaments when turned off in Settings */
+:root[data-ornament-primary="off"] .card:not(.empty-state)::after {
+  display: none !important;
+}
+
+/* Falling 3D Leaves & Seasonal Particles Layer */
 .ambient-3d-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 0;
+  z-index: 38;
+  perspective: 900px;
 }
 
-.sticker-3d-piece {
+.falling-3d-piece {
   position: absolute;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  user-select: none;
+  top: -56px;
+  left: var(--x, 50%);
+  width: var(--size, 28px);
+  height: var(--size, 28px);
   pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  opacity: var(--op, 0.9);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.38));
+  animation: fall3dDrift var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+
+.falling-3d-inner {
+  width: 100%;
+  height: 100%;
+  display: block;
   will-change: transform;
-  transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--scale, 1));
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));
+  transform-style: preserve-3d;
+  animation: tumble3dFlutter var(--flutter-dur, 4.4s) ease-in-out var(--delay, 0s) infinite alternate;
 }
 
-.sticker-3d-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  border-radius: 50%;
-  padding: 6px;
+.falling-3d-inner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
 }
 
-/* Tailored 3D sticker look per ornament type */
-.sticker-3d-piece[data-kind="gugur"] .sticker-3d-glyph {
-  background: radial-gradient(circle at 30% 25%, rgba(251, 191, 36, 0.45), rgba(234, 88, 12, 0.22) 65%, rgba(124, 45, 18, 0.12));
-  box-shadow: inset 0 2px 3px rgba(254, 240, 138, 0.55), inset 0 -2px 4px rgba(124, 45, 18, 0.45), 0 6px 14px rgba(234, 88, 12, 0.24);
+@keyframes fall3dDrift {
+  0% {
+    transform: translate3d(0, -60px, 0);
+  }
+  25% {
+    transform: translate3d(calc(var(--sway, 34px) * 0.85), 26vh, 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 34px) * -0.55), 55vh, 0);
+  }
+  75% {
+    transform: translate3d(calc(var(--sway, 34px) * 0.95), 83vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 34px) * -0.35), 112vh, 0);
+  }
 }
 
-.sticker-3d-piece[data-kind="dingin"] .sticker-3d-glyph {
-  background: radial-gradient(circle at 30% 25%, rgba(224, 242, 254, 0.52), rgba(56, 189, 248, 0.2) 68%, rgba(14, 116, 144, 0.12));
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.72), inset 0 -2px 3px rgba(3, 105, 161, 0.35), 0 6px 14px rgba(56, 189, 248, 0.24);
-}
-
-.sticker-3d-piece[data-kind="semi"] .sticker-3d-glyph {
-  background: radial-gradient(circle at 30% 25%, rgba(255, 228, 230, 0.65), rgba(251, 113, 133, 0.2) 68%, rgba(16, 185, 129, 0.1));
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.78), inset 0 -2.5px 3px rgba(190, 24, 93, 0.25), 0 6px 14px rgba(225, 29, 72, 0.18);
-}
-
-.sticker-3d-piece[data-kind="panas"] .sticker-3d-glyph {
-  background: radial-gradient(circle at 30% 25%, rgba(254, 249, 195, 0.65), rgba(250, 204, 21, 0.22) 65%, rgba(13, 148, 136, 0.12));
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.75), inset 0 -2px 3px rgba(217, 119, 6, 0.32), 0 6px 14px rgba(245, 158, 11, 0.24);
-}
-
-.sticker-3d-piece[data-kind="hagia"] .sticker-3d-glyph {
-  background: radial-gradient(circle at 30% 25%, rgba(254, 240, 138, 0.45), rgba(234, 179, 8, 0.2) 65%, rgba(124, 45, 18, 0.15));
-  box-shadow: inset 0 2px 3px rgba(254, 240, 138, 0.58), inset 0 -2.5px 4px rgba(69, 10, 10, 0.48), 0 6px 16px rgba(234, 179, 8, 0.24);
+@keyframes tumble3dFlutter {
+  0% {
+    transform: rotateX(12deg) rotateY(-24deg) rotateZ(calc(var(--rot, 0deg) - 24deg)) scale(0.95);
+  }
+  50% {
+    transform: rotateX(46deg) rotateY(32deg) rotateZ(calc(var(--rot, 0deg) + 18deg)) scale(1.04);
+  }
+  100% {
+    transform: rotateX(-28deg) rotateY(-38deg) rotateZ(calc(var(--rot, 0deg) + 52deg)) scale(0.96);
+  }
 }
 
 .sticker-custom-picker {
@@ -2322,6 +2470,15 @@ textarea:focus {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .falling-3d-piece,
+  .falling-3d-inner {
+    animation: none !important;
+  }
+  .falling-3d-piece {
+    top: var(--static-y, 20%);
+  }
+}
 
 /* =========================================================
    v12 — KOREAN STYLE AVATARS, SOUNDSCAPE & SPIN WHEEL
