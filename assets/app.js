@@ -2760,36 +2760,45 @@ function closeSettingsModal() {
 // Apply saved theme immediately on boot
 applyThemeById(currentThemeId, false);
 
-function enterApp(user, demo = false) {
+function enterApp(user, demo = false, playCurtain = false) {
   isDemo = demo;
   currentUser = user;
-  authView.hidden = true;
-  appView.hidden = false;
 
-  if (demo) {
-    loadDemoState();
-    updateProfileUI();
-    renderAll();
-  } else {
-    const rawName = (user.email || "Keluarga").split("@")[0];
-    const fallbackName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-    const cachedProf = loadLocalProfileCache(user.id);
-    const initialName = user.user_metadata?.display_name || cachedProf?.display_name || fallbackName;
-    const initialAvatar = resolveEffectiveAvatar(
-      user.user_metadata?.avatar || cachedProf?.avatar,
-      initialName,
-      user.email
-    );
-    myProfile = {
-      display_name: initialName,
-      avatar: initialAvatar
-    };
-    if (user.user_metadata?.theme_id_v10 && TURKISH_THEMES.some((t) => t.id === user.user_metadata.theme_id_v10)) {
-      applyThemeById(user.user_metadata.theme_id_v10, true);
+  const prepareAppState = () => {
+    authView.hidden = true;
+    appView.hidden = false;
+
+    if (demo) {
+      loadDemoState();
+      updateProfileUI();
+      renderAll();
+    } else {
+      const rawName = (user.email || "Keluarga").split("@")[0];
+      const fallbackName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+      const cachedProf = loadLocalProfileCache(user.id);
+      const initialName = user.user_metadata?.display_name || cachedProf?.display_name || fallbackName;
+      const initialAvatar = resolveEffectiveAvatar(
+        user.user_metadata?.avatar || cachedProf?.avatar,
+        initialName,
+        user.email
+      );
+      myProfile = {
+        display_name: initialName,
+        avatar: initialAvatar
+      };
+      if (user.user_metadata?.theme_id_v10 && TURKISH_THEMES.some((t) => t.id === user.user_metadata.theme_id_v10)) {
+        applyThemeById(user.user_metadata.theme_id_v10, true);
+      }
+      profilesMap[user.id] = { ...myProfile };
+      updateProfileUI();
+      loadFromSupabase();
     }
-    profilesMap[user.id] = { ...myProfile };
-    updateProfileUI();
-    loadFromSupabase();
+  };
+
+  if (playCurtain && typeof playLoginCurtainReveal === "function") {
+    playLoginCurtainReveal(user, demo, prepareAppState);
+  } else {
+    prepareAppState();
   }
 }
 
@@ -3101,7 +3110,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
       errEl.hidden = false;
       return;
     }
-    enterApp(data.user, false);
+    enterApp(data.user, false, true);
   } catch (err) {
     errEl.textContent = err?.message
       ? `${err.message} — Periksa SUPABASE_URL di assets/config.js atau koneksi internet.`
@@ -3113,7 +3122,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   }
 });
 
-document.getElementById("demo-btn").addEventListener("click", () => enterApp(null, true));
+document.getElementById("demo-btn").addEventListener("click", () => enterApp(null, true, true));
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
   if (supabase && !isDemo) {
@@ -4016,3 +4025,147 @@ if (wheelResetBtn) {
 
 renderWheelChips();
 drawSpinWheel();
+
+
+// =========================================================
+// v13 — TIRAI KAIN ELEGAN BERTEMA TURKI (LOGIN REVEAL)
+// =========================================================
+let curtainTimers = [];
+let curtainActive = false;
+
+function clearCurtainTimers() {
+  curtainTimers.forEach((id) => clearTimeout(id));
+  curtainTimers = [];
+}
+
+function getCurtainTimeGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 4 && hour < 11) return { text: "Selamat Pagi", emoji: "☀️" };
+  if (hour >= 11 && hour < 15) return { text: "Selamat Siang", emoji: "🌤️" };
+  if (hour >= 15 && hour < 19) return { text: "Selamat Sore", emoji: "🌇" };
+  return { text: "Selamat Malam", emoji: "🌙" };
+}
+
+function resolveCurtainPreviewIdentity(user, demo) {
+  if (demo) {
+    try {
+      const raw = localStorage.getItem(DEMO_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const name = parsed?.profile?.display_name || "Ayah";
+        const avatar = resolveEffectiveAvatar(parsed?.profile?.avatar || "preset:ayah", name);
+        return { displayName: name, avatar, themeId: currentThemeId };
+      }
+    } catch {
+      // ignore
+    }
+    return { displayName: "Ayah", avatar: "preset:ayah", themeId: currentThemeId };
+  }
+
+  const rawName = (user?.email || "Keluarga").split("@")[0];
+  const fallbackName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+  const cachedProf = loadLocalProfileCache(user?.id);
+  const displayName = user?.user_metadata?.display_name || cachedProf?.display_name || fallbackName;
+  const avatar = resolveEffectiveAvatar(
+    user?.user_metadata?.avatar || cachedProf?.avatar,
+    displayName,
+    user?.email
+  );
+  const themeId =
+    user?.user_metadata?.theme_id_v10 && TURKISH_THEMES.some((t) => t.id === user.user_metadata.theme_id_v10)
+      ? user.user_metadata.theme_id_v10
+      : currentThemeId;
+
+  return { displayName, avatar, themeId };
+}
+
+function playLoginCurtainReveal(user, demo, onSwitchReady) {
+  const overlay = document.getElementById("login-curtain-overlay");
+  if (!overlay) {
+    onSwitchReady();
+    return;
+  }
+
+  clearCurtainTimers();
+  curtainActive = true;
+
+  const { displayName, avatar, themeId } = resolveCurtainPreviewIdentity(user, demo);
+  const greet = getCurtainTimeGreeting();
+
+  overlay.dataset.curtainTheme = themeId || DEFAULT_THEME_ID;
+  const avatarSlot = document.getElementById("curtain-avatar-slot");
+  const greetText = document.getElementById("curtain-greeting-text");
+  const subText = document.getElementById("curtain-sub-text");
+
+  if (avatarSlot) {
+    avatarSlot.innerHTML = renderAvatarHtml(avatar, displayName, "avatar-img avatar-img-curtain");
+  }
+  if (greetText) {
+    greetText.textContent = `${greet.text}, ${displayName}! ${greet.emoji}`;
+  }
+  if (subText) {
+    subText.textContent = demo
+      ? "Membuka mode pratinjau SabtikaFamily..."
+      : "Selamat datang di ruang hangat keluarga ✨";
+  }
+
+  // Reset state cleanly before showing
+  overlay.classList.remove("is-visible", "is-greeting", "is-opening");
+  overlay.hidden = false;
+  overlay.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+
+  let hasSwitched = false;
+  let hasOpened = false;
+
+  const finishCurtain = () => {
+    curtainActive = false;
+    overlay.hidden = true;
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.classList.remove("is-visible", "is-greeting", "is-opening");
+    appView.classList.remove("curtain-revealing");
+    document.body.style.overflow = "";
+    overlay.onclick = null;
+  };
+
+  const triggerOpening = () => {
+    if (hasOpened) return;
+    hasOpened = true;
+    if (!hasSwitched) {
+      hasSwitched = true;
+      onSwitchReady();
+    }
+    appView.classList.remove("curtain-revealing");
+    void appView.offsetWidth;
+    appView.classList.add("curtain-revealing");
+    overlay.classList.add("is-opening");
+
+    curtainTimers.push(setTimeout(finishCurtain, 1180));
+  };
+
+  // Allow user to tap curtain if in a hurry
+  overlay.onclick = () => {
+    if (!curtainActive) return;
+    clearCurtainTimers();
+    triggerOpening();
+  };
+
+  // Frame 1: fade closed Turkish curtain in smoothly
+  requestAnimationFrame(() => {
+    overlay.classList.add("is-visible");
+  });
+
+  // 260ms: swap authView -> appView behind the closed curtain & bloom personal medallion
+  curtainTimers.push(
+    setTimeout(() => {
+      if (!hasSwitched) {
+        hasSwitched = true;
+        onSwitchReady();
+      }
+      overlay.classList.add("is-greeting");
+    }, 260)
+  );
+
+  // 920ms: part the Turkish curtains wide to reveal the family dashboard
+  curtainTimers.push(setTimeout(triggerOpening, 920));
+}
