@@ -12,6 +12,132 @@ const supabase = hasSupabase ? createClient(cleanUrl, anonKey) : null;
 
 const STORAGE_KEY = "sabtikafamily_dark_ceria_v8_demo";
 const HIDE_BALANCE_KEY = "sabtikafamily_hide_balance_v8";
+const STICKER_STORAGE_KEY = "sabtikafamily_stickers_v11";
+
+const DEFAULT_STICKER_CFG = {
+  mode: "auto", // "auto" | "custom" | "off"
+  selected: ["gugur", "hagia"],
+  density: "medium" // "low" | "medium" | "high"
+};
+
+const STICKER_KINDS = {
+  gugur: { glyph: "🍂", label: "Daun Gugur" },
+  dingin: { glyph: "❄️", label: "Salju 3D" },
+  semi: { glyph: "🌷", label: "Tulip Semi" },
+  panas: { glyph: "☀️", label: "Surya & Ombak" },
+  hagia: { glyph: "🕌", label: "Lentera Emas" }
+};
+
+const THEME_TO_STICKER = {
+  "istanbul-gugur": "gugur",
+  "istanbul-panas": "panas",
+  "istanbul-dingin": "dingin",
+  "istanbul-semi": "semi",
+  "hagia-sophia": "hagia"
+};
+
+const STICKER_SLOTS = [
+  { top: "11%", left: "3%", rot: -16, tiltY: 16, scale: 0.95, size: 22, op: 0.24 },
+  { top: "16%", left: "93%", rot: 18, tiltY: -18, scale: 0.9, size: 20, op: 0.22 },
+  { top: "31%", left: "6%", rot: 12, tiltY: 14, scale: 0.85, size: 19, op: 0.18 },
+  { top: "38%", left: "91%", rot: -14, tiltY: -15, scale: 1.0, size: 22, op: 0.2 },
+  { top: "56%", left: "2.5%", rot: -22, tiltY: 18, scale: 0.92, size: 21, op: 0.2 },
+  { top: "63%", left: "94%", rot: 15, tiltY: -16, scale: 0.88, size: 19, op: 0.18 },
+  { top: "79%", left: "5%", rot: 19, tiltY: 12, scale: 0.96, size: 21, op: 0.22 },
+  { top: "82%", left: "89%", rot: -18, tiltY: -14, scale: 0.9, size: 20, op: 0.19 },
+  { top: "23%", left: "48%", rot: 8, tiltY: 10, scale: 0.8, size: 18, op: 0.12 },
+  { top: "71%", left: "52%", rot: -11, tiltY: -12, scale: 0.82, size: 18, op: 0.12 },
+  { top: "46%", left: "1.5%", rot: 24, tiltY: 16, scale: 0.84, size: 18, op: 0.14 },
+  { top: "90%", left: "46%", rot: -9, tiltY: 10, scale: 0.86, size: 18, op: 0.13 }
+];
+
+function loadStickerCfg() {
+  try {
+    const raw = localStorage.getItem(STICKER_STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        mode: ["auto", "custom", "off"].includes(p.mode) ? p.mode : "auto",
+        selected: Array.isArray(p.selected) && p.selected.length ? p.selected.filter((k) => STICKER_KINDS[k]) : ["gugur", "hagia"],
+        density: ["low", "medium", "high"].includes(p.density) ? p.density : "medium"
+      };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return { ...DEFAULT_STICKER_CFG, selected: [...DEFAULT_STICKER_CFG.selected] };
+}
+
+let stickerCfg = loadStickerCfg();
+
+function saveStickerCfg() {
+  try {
+    localStorage.setItem(STICKER_STORAGE_KEY, JSON.stringify(stickerCfg));
+  } catch {
+    // ignore storage quota
+  }
+}
+
+function renderAmbientStickers() {
+  const layer = document.getElementById("ambient-3d-layer");
+  if (!layer) return;
+
+  if (stickerCfg.mode === "off") {
+    layer.innerHTML = "";
+    return;
+  }
+
+  let activeKinds = [];
+  if (stickerCfg.mode === "auto") {
+    const mapped = THEME_TO_STICKER[currentThemeId] || "hagia";
+    activeKinds = [mapped];
+  } else {
+    activeKinds = stickerCfg.selected.length ? stickerCfg.selected : [THEME_TO_STICKER[currentThemeId] || "hagia"];
+  }
+
+  const countMap = { low: 4, medium: 8, high: 12 };
+  const limit = countMap[stickerCfg.density] || 8;
+  const slots = STICKER_SLOTS.slice(0, limit);
+  const isLight = document.documentElement.dataset.themeMode === "light";
+
+  layer.innerHTML = slots
+    .map((slot, idx) => {
+      const kind = activeKinds[idx % activeKinds.length];
+      const meta = STICKER_KINDS[kind] || STICKER_KINDS.hagia;
+      const opacity = isLight ? Math.min(0.28, slot.op * 1.15) : slot.op;
+      return `
+        <div
+          class="sticker-3d-piece"
+          data-kind="${kind}"
+          style="top:${slot.top};left:${slot.left};--rot:${slot.rot}deg;--tilt-y:${slot.tiltY}deg;--scale:${slot.scale};opacity:${opacity.toFixed(2)};font-size:${slot.size}px;"
+        >
+          <span class="sticker-3d-glyph">${meta.glyph}</span>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function syncStickerModalUI() {
+  document.querySelectorAll("#sticker-mode-control .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.stickerMode === stickerCfg.mode);
+  });
+
+  const picker = document.getElementById("sticker-custom-picker");
+  const densityRow = document.getElementById("sticker-density-row");
+  picker.hidden = stickerCfg.mode !== "custom";
+  densityRow.hidden = stickerCfg.mode === "off";
+
+  const selSet = new Set(stickerCfg.selected);
+  picker.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+    cb.checked = selSet.has(cb.value);
+  });
+
+  document.querySelectorAll("#sticker-density-control .seg-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.stickerDensity === stickerCfg.density);
+  });
+}
+
 const THEME_STORAGE_KEY = "sabtikafamily_theme_v10";
 const DEFAULT_THEME_ID = "hagia-sophia";
 
@@ -2413,6 +2539,7 @@ function applyThemeById(themeId, persistLocal = true) {
   root.style.setProperty("--login-blur", "9px");
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
+  renderAmbientStickers();
   if (metaTheme) metaTheme.setAttribute("content", t.bg);
 
   if (persistLocal) {
@@ -2466,6 +2593,7 @@ function renderSettingsModalUI() {
     `;
   }).join("");
 
+  syncStickerModalUI();
   listEl.querySelectorAll("[data-theme-id]").forEach((btn) => {
     btn.addEventListener("click", () => selectAndSyncTheme(btn.dataset.themeId));
   });
@@ -2618,6 +2746,41 @@ document.getElementById("close-profile-btn").addEventListener("click", closeProf
 document.getElementById("open-settings-btn").addEventListener("click", openSettingsModal);
 document.getElementById("close-settings-btn").addEventListener("click", closeSettingsModal);
 document.getElementById("done-settings-btn").addEventListener("click", closeSettingsModal);
+
+document.querySelectorAll("#sticker-mode-control .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    stickerCfg.mode = btn.dataset.stickerMode;
+    saveStickerCfg();
+    syncStickerModalUI();
+    renderAmbientStickers();
+  });
+});
+
+document.querySelectorAll('#sticker-custom-picker input[type="checkbox"]').forEach((cb) => {
+  cb.addEventListener("change", () => {
+    const checked = Array.from(document.querySelectorAll('#sticker-custom-picker input[type="checkbox"]:checked')).map((i) => i.value);
+    if (!checked.length) {
+      cb.checked = true;
+      showToast("Pilih minimal 1 pernak-pernik 3D ya ✨");
+      return;
+    }
+    stickerCfg.selected = checked;
+    saveStickerCfg();
+    renderAmbientStickers();
+  });
+});
+
+document.querySelectorAll("#sticker-density-control .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    stickerCfg.density = btn.dataset.stickerDensity;
+    saveStickerCfg();
+    syncStickerModalUI();
+    renderAmbientStickers();
+  });
+});
+
+renderAmbientStickers();
+
 settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) closeSettingsModal(); });
 
 document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
