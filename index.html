@@ -8,16 +8,19 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SabtikaFamily" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <title>SabtikaFamily — Ruang Hangat Keluarga</title>
-  <link rel="manifest" href="manifest.json?v=15" />
-  <link rel="icon" href="assets/favicon.ico?v=15" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=15" />
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=15" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=15" />
+  <link rel="manifest" href="manifest.json?v=18" />
+  <link rel="icon" href="assets/favicon.ico?v=18" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=18" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=18" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=18" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=17" />
+  <link rel="stylesheet" href="assets/style.css?v=18" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -58,7 +61,7 @@
   <div id="auth-view" class="auth-wrapper">
     <div class="auth-card">
       <div class="brand auth-brand">
-        <div class="brand-badge">🏡</div>
+        <div class="brand-badge"><img src="assets/icon-192.png?v=18" alt="SabtikaFamily" class="brand-badge-img" /></div>
         <div>
           <h1>SabtikaFamily</h1>
           <p class="muted small">Ruang hangat &amp; privat keluarga kecil kita</p>
@@ -93,7 +96,7 @@
     <header class="topbar">
       <div class="container topbar-inner">
         <div class="brand">
-          <div class="brand-badge">🏡</div>
+          <div class="brand-badge"><img src="assets/icon-192.png?v=18" alt="SabtikaFamily" class="brand-badge-img" /></div>
           <div>
             <strong class="brand-title">SabtikaFamily</strong>
             <div class="muted xs brand-sub">Ruang Hangat Keluarga</div>
@@ -108,10 +111,6 @@
         </nav>
 
         <div class="topbar-actions">
-          <button type="button" class="theme-status-pill" id="active-theme-pill" title="Ganti tema Turki &amp; efek 3D" aria-label="Ganti tema Turki dan efek 3D">
-            <span id="active-theme-pill-icon">🕌</span>
-            <span id="active-theme-pill-label">Hagia Sophia</span>
-          </button>
           <button type="button" class="user-pill" id="user-pill" title="Atur nama panggilan & avatar">
             <span id="user-avatar">😊</span>
             <span id="user-label">Keluarga</span>
@@ -834,6 +833,6 @@
   <div id="print-report" class="print-report" aria-hidden="true"></div>
 
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js?v=17"></script>
+  <script type="module" src="assets/app.js?v=18"></script>
 </body>
 </html>
