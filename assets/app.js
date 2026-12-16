@@ -817,6 +817,9 @@ function updateProfileUI() {
     month: "long",
     year: "numeric"
   }).format(new Date());
+  if (typeof updateTurkishTerraceStage === "function") {
+    updateTurkishTerraceStage();
+  }
 }
 
 function saveDemoState() {
@@ -1409,6 +1412,9 @@ function renderAll() {
   renderGoalsAndWishlist();
   renderHomeTab();
   renderMemories();
+  if (typeof updateTurkishTerraceStage === "function") {
+    updateTurkishTerraceStage();
+  }
 }
 
 function renderFinance() {
@@ -1666,31 +1672,72 @@ function renderFinanceGoalsPreview() {
     .join("");
 }
 
+let wishDeckIndex = 0;
+let wishViewMode = "deck"; // "deck" | "grid"
+
+function buildCappadociaBalloonSvg(idx) {
+  const palettes = [
+    { top: "#f43f5e", mid: "#fbbf24", stripe: "#2dd4bf" },
+    { top: "#8b5cf6", mid: "#f97316", stripe: "#fde047" },
+    { top: "#0ea5e9", mid: "#10b981", stripe: "#fb7185" },
+    { top: "#ec4899", mid: "#f59e0b", stripe: "#38bdf8" }
+  ];
+  const p = palettes[idx % palettes.length];
+  return `
+    <svg viewBox="0 0 64 78" aria-hidden="true">
+      <path d="M32 6 C17 6, 10 18, 12 31 C14 42, 23 49, 26 54 L38 54 C41 49, 50 42, 52 31 C54 18, 47 6, 32 6 Z"
+            fill="${p.top}" stroke="#fef08a" stroke-width="1.4"/>
+      <path d="M32 6 C23 6, 19 18, 20 31 C21 42, 27 49, 29 54 L35 54 C37 49, 43 42, 44 31 C45 18, 41 6, 32 6 Z"
+            fill="${p.mid}"/>
+      <path d="M12 27 Q32 33 52 27 L50 34 Q32 40 14 34 Z" fill="${p.stripe}" opacity="0.92"/>
+      <line x1="27" y1="54" x2="28" y2="62" stroke="#fde68a" stroke-width="1.4"/>
+      <line x1="37" y1="54" x2="36" y2="62" stroke="#fde68a" stroke-width="1.4"/>
+      <rect x="26" y="62" width="12" height="9" rx="2.5" fill="#92400e" stroke="#fde68a" stroke-width="1.2"/>
+    </svg>
+  `;
+}
+
 function renderGoalsAndWishlist() {
   const goalsEl = document.getElementById("goals-list");
   if (!state.goals.length) {
-    goalsEl.innerHTML = `<div class="card empty-state">Belum ada target tabungan. Klik <strong>+ Buat Target</strong> untuk memulai! 🎯</div>`;
+    goalsEl.innerHTML = `<div class="card empty-state">Belum ada target tabungan. Klik <strong>+ Buat Target</strong> untuk menerbangkan balon tabungan pertama! 🎈</div>`;
   } else {
     goalsEl.innerHTML = state.goals
-      .map((g) => {
+      .map((g, idx) => {
         const cur = Number(g.current_amount || 0);
         const tgt = Math.max(1, Number(g.target_amount || 1));
         const pct = Math.min(100, Math.round((cur / tgt) * 100));
+        const altitudePct = Math.min(62, Math.max(8, Math.round(8 + (pct / 100) * 54)));
         return `
-          <div class="card">
+          <div class="card balloon-goal-card">
             <div class="card-top-row">
               <strong>${escapeHtml(g.title)}</strong>
               <div class="card-tools">
-                <span class="pill pill-mint">${pct}%</span>
                 <button type="button" class="btn btn-ghost btn-xs" data-edit-goal="${g.id}" title="Edit target">✏️</button>
                 <button type="button" class="btn btn-ghost btn-xs" data-del-goal="${g.id}" title="Hapus target">✕</button>
               </div>
             </div>
-            <div class="muted xs" style="margin-top:4px;">
-              ${formatRp(cur)} dari ${formatRp(g.target_amount)}
+
+            <div class="cappadocia-sky-stage" aria-label="Balon udara tabungan ${pct}%">
+              <span class="cappadocia-cloud cappadocia-cloud-1">☁️</span>
+              <span class="cappadocia-cloud cappadocia-cloud-2">☁️</span>
+              <div class="cappadocia-altitude-track">
+                <div class="cappadocia-altitude-fill" style="height:${pct}%"></div>
+              </div>
+              <div class="cappadocia-balloon-actor" style="--altitude:${altitudePct}%">
+                ${buildCappadociaBalloonSvg(idx)}
+              </div>
+              <span class="cappadocia-pct-badge">🎈 ${pct}%</span>
+              <svg class="cappadocia-valley-svg" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 44 L0 26 L36 16 L62 28 L108 14 L145 30 L210 18 L265 29 L318 12 L362 26 L400 18 L400 44 Z" fill="rgba(15, 10, 24, 0.72)"/>
+              </svg>
+            </div>
+
+            <div class="muted xs">
+              Terkumpul <strong class="text-mint">${formatRp(cur)}</strong> dari <strong>${formatRp(g.target_amount)}</strong>
               ${g.target_date ? ` • Target ${escapeHtml(formatDateId(g.target_date))}` : ""}
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+
             <form class="inline-form" data-topup-goal="${g.id}">
               <input type="number" min="1" step="any" required placeholder="Nominal setor (Rp)" />
               <button type="submit" class="btn btn-mint btn-sm">+ Setor</button>
@@ -1712,47 +1759,136 @@ function renderGoalsAndWishlist() {
   }
 
   const wishEl = document.getElementById("wish-list");
-  if (!state.wishlist.length) {
-    wishEl.innerHTML = `<div class="card empty-state">Belum ada ide di wishlist. Klik <strong>+ Tambah Ide</strong>! 🎁</div>`;
-  } else {
-    wishEl.innerHTML = state.wishlist
-      .map((w) => {
-        const statusPill =
-          w.status === "tercapai"
-            ? `<span class="pill pill-mint">Tercapai 🎉</span>`
-            : w.status === "ditabung"
-              ? `<span class="pill pill-amber">Ditabung 🎯</span>`
-              : `<span class="pill pill-violet">Ide Seru ✨</span>`;
+  const viewBtn = document.getElementById("toggle-wish-view-btn");
+  if (viewBtn) {
+    viewBtn.textContent = wishViewMode === "deck" ? "🃏 Tumpukan 3D" : "📋 Semua Kartu";
+  }
 
-        return `
-          <div class="card">
-            <div class="card-top-row">
-              <strong>${escapeHtml(w.title)}</strong>
-              ${statusPill}
-            </div>
-            <div class="tx-meta" style="margin-top:6px;">
-              ${Number(w.estimated_amount) > 0 ? `<span class="text-amber xs" style="font-weight:600;">Perkiraan: ${formatRp(w.estimated_amount)}</span>` : ""}
-              ${getAuthorBadge(w.created_by)}
-            </div>
-            ${w.notes ? `<p class="muted small" style="margin:8px 0 0;">${escapeHtml(w.notes)}</p>` : ""}
-            <div class="row-actions">
-              <button type="button" class="btn btn-glass btn-xs" data-vote="${w.id}">👍 Vote (${w.votes || 0})</button>
-              ${w.status === "ide" && Number(w.estimated_amount) > 0 ? `<button type="button" class="btn btn-mint-soft btn-xs" data-promote="${w.id}">🎯 Jadikan Target</button>` : ""}
-              ${w.status !== "tercapai" ? `<button type="button" class="btn btn-amber-soft btn-xs" data-achieve="${w.id}">🎉 Tercapai</button>` : ""}
-              <button type="button" class="btn btn-ghost btn-xs" data-edit-wish="${w.id}" title="Edit">✏️</button>
-              <button type="button" class="btn btn-ghost btn-xs" data-del-wish="${w.id}">Hapus</button>
-            </div>
+  if (!state.wishlist.length) {
+    wishEl.className = "wish-deck-wrapper";
+    wishEl.innerHTML = `<div class="card empty-state">Belum ada ide di wishlist. Klik <strong>+ Tambah Ide</strong>! 🎁</div>`;
+    return;
+  }
+
+  if (wishDeckIndex >= state.wishlist.length) wishDeckIndex = 0;
+  if (wishDeckIndex < 0) wishDeckIndex = state.wishlist.length - 1;
+
+  const renderWishCardHtml = (w, idx, isDeck) => {
+    const statusPill =
+      w.status === "tercapai"
+        ? `<span class="pill pill-mint">Tercapai 🎉</span>`
+        : w.status === "ditabung"
+          ? `<span class="pill pill-amber">Ditabung 🎯</span>`
+          : `<span class="pill pill-violet">Ide Seru ✨</span>`;
+
+    let posClass = "";
+    if (isDeck) {
+      const rel = (idx - wishDeckIndex + state.wishlist.length) % state.wishlist.length;
+      if (rel === 0) posClass = "is-deck-item deck-pos-0";
+      else if (rel === 1) posClass = "is-deck-item deck-pos-1";
+      else if (rel === 2) posClass = "is-deck-item deck-pos-2";
+      else posClass = "is-deck-item deck-pos-hidden";
+    }
+
+    return `
+      <div class="card wish-deck-card ${posClass}" data-wish-idx="${idx}">
+        <div>
+          <div class="card-top-row">
+            <strong>${escapeHtml(w.title)}</strong>
+            ${statusPill}
           </div>
-        `;
-      })
+          <div class="tx-meta" style="margin-top:6px;">
+            ${Number(w.estimated_amount) > 0 ? `<span class="text-amber xs" style="font-weight:600;">Perkiraan: ${formatRp(w.estimated_amount)}</span>` : ""}
+            ${getAuthorBadge(w.created_by)}
+          </div>
+          ${w.notes ? `<p class="muted small" style="margin:8px 0 0;">${escapeHtml(w.notes)}</p>` : ""}
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-glass btn-xs" data-vote="${w.id}">👍 Vote (${w.votes || 0})</button>
+          ${w.status === "ide" && Number(w.estimated_amount) > 0 ? `<button type="button" class="btn btn-mint-soft btn-xs" data-promote="${w.id}">🎯 Jadikan Target</button>` : ""}
+          ${w.status !== "tercapai" ? `<button type="button" class="btn btn-amber-soft btn-xs" data-achieve="${w.id}">🎉 Tercapai</button>` : ""}
+          <button type="button" class="btn btn-ghost btn-xs" data-edit-wish="${w.id}" title="Edit">✏️</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-del-wish="${w.id}">Hapus</button>
+        </div>
+      </div>
+    `;
+  };
+
+  if (wishViewMode === "grid") {
+    wishEl.className = "cards-grid";
+    wishEl.innerHTML = state.wishlist.map((w, idx) => renderWishCardHtml(w, idx, false)).join("");
+  } else {
+    wishEl.className = "wish-deck-wrapper";
+    const total = state.wishlist.length;
+    const dotsHtml = state.wishlist
+      .map(
+        (_, i) =>
+          `<button type="button" class="wish-deck-dot ${i === wishDeckIndex ? "active" : ""}" data-deck-dot="${i}" aria-label="Kartu ${i + 1}"></button>`
+      )
       .join("");
 
-    wishEl.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", () => voteWishlist(b.dataset.vote)));
-    wishEl.querySelectorAll("[data-promote]").forEach((b) => b.addEventListener("click", () => promoteWishlist(b.dataset.promote)));
-    wishEl.querySelectorAll("[data-achieve]").forEach((b) => b.addEventListener("click", () => achieveWishlist(b.dataset.achieve)));
-    wishEl.querySelectorAll("[data-edit-wish]").forEach((b) => b.addEventListener("click", () => openEditWishlist(b.dataset.editWish)));
-    wishEl.querySelectorAll("[data-del-wish]").forEach((b) => b.addEventListener("click", () => deleteWishlist(b.dataset.delWish)));
+    wishEl.innerHTML = `
+      <div class="wish-deck-stage">
+        ${state.wishlist.map((w, idx) => renderWishCardHtml(w, idx, true)).join("")}
+      </div>
+      ${
+        total > 1
+          ? `
+        <div class="wish-deck-controls">
+          <button type="button" class="btn btn-glass btn-xs" data-deck-nav="prev">‹ Geser</button>
+          <div class="wish-deck-dots">${dotsHtml}</div>
+          <button type="button" class="btn btn-glass btn-xs" data-deck-nav="next">Geser ›</button>
+        </div>
+      `
+          : ""
+      }
+    `;
+
+    const stepDeck = (delta) => {
+      wishDeckIndex = (wishDeckIndex + delta + total) % total;
+      renderGoalsAndWishlist();
+    };
+
+    const prevBtn = wishEl.querySelector('[data-deck-nav="prev"]');
+    const nextBtn = wishEl.querySelector('[data-deck-nav="next"]');
+    if (prevBtn) prevBtn.addEventListener("click", () => stepDeck(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => stepDeck(1));
+    wishEl.querySelectorAll("[data-deck-dot]").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        wishDeckIndex = Number(dot.dataset.deckDot) || 0;
+        renderGoalsAndWishlist();
+      });
+    });
+
+    // Touch / pointer swipe gesture on deck stage
+    const stage = wishEl.querySelector(".wish-deck-stage");
+    if (stage && total > 1) {
+      let startX = 0;
+      let dragging = false;
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        startX = e.clientX;
+        dragging = true;
+      });
+      stage.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 42) {
+          stepDeck(dx < 0 ? 1 : -1);
+        }
+      });
+      stage.addEventListener("pointercancel", () => {
+        dragging = false;
+      });
+    }
   }
+
+  wishEl.querySelectorAll("[data-vote]").forEach((b) => b.addEventListener("click", () => voteWishlist(b.dataset.vote)));
+  wishEl.querySelectorAll("[data-promote]").forEach((b) => b.addEventListener("click", () => promoteWishlist(b.dataset.promote)));
+  wishEl.querySelectorAll("[data-achieve]").forEach((b) => b.addEventListener("click", () => achieveWishlist(b.dataset.achieve)));
+  wishEl.querySelectorAll("[data-edit-wish]").forEach((b) => b.addEventListener("click", () => openEditWishlist(b.dataset.editWish)));
+  wishEl.querySelectorAll("[data-del-wish]").forEach((b) => b.addEventListener("click", () => deleteWishlist(b.dataset.delWish)));
 }
 
 function renderHomeTab() {
@@ -1862,48 +1998,91 @@ function renderMemories() {
 
   el.innerHTML = state.memories
     .map((m) => {
-      let mediaHtml = `<div class="memory-placeholder">🏡✨</div>`;
       const safeMediaUrl = sanitizeSafeUrl(m.photo_url, true);
+      const isVid = safeMediaUrl && isVideoMemory(m);
+      let mediaHtml = `<div class="memory-placeholder" style="border-radius:12px;height:185px;">🏡✨</div>`;
+      let zoomBtnHtml = "";
       if (safeMediaUrl) {
-        mediaHtml = isVideoMemory(m)
-          ? `<video class="memory-video" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`
-          : `<img class="memory-photo" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}" src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(m.title)}" />`;
+        if (isVid) {
+          mediaHtml = `<video class="memory-video" style="border-radius:12px;height:205px;" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`;
+        } else {
+          mediaHtml = `<img class="memory-photo" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}" src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(m.title)}" />`;
+          zoomBtnHtml = `<button type="button" class="polaroid-zoom-pill" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}">🔍 Perbesar</button>`;
+        }
       }
 
       return `
-        <article class="card memory-card">
-          ${mediaHtml}
-          <div class="memory-body">
-            <div class="card-top-row">
-              <h3>${escapeHtml(m.title)}</h3>
-              <div class="card-tools">
-                <button type="button" class="btn btn-ghost btn-xs" data-edit-mem="${m.id}" title="Edit">✏️</button>
-                <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+        <div class="polaroid-3d-scene" data-polaroid-card="${m.id}">
+          <div class="polaroid-3d-inner">
+            <!-- SISI DEPAN POLAROID 3D -->
+            <article class="card polaroid-face polaroid-front">
+              <div class="polaroid-photo-frame">
+                ${mediaHtml}
+                ${zoomBtnHtml}
               </div>
-            </div>
-            <div class="tx-meta" style="margin-top:5px;">
-              <span class="muted xs">📅 ${escapeHtml(formatDateId(m.memory_date))}</span>
-              ${getAuthorBadge(m.created_by)}
-            </div>
-            ${m.story ? `<p class="memory-story">${escapeHtml(m.story)}</p>` : ""}
+              <div class="polaroid-caption-bar">
+                <div style="min-width:0;">
+                  <h3 style="margin:0;font-size:15.5px;font-weight:800;">${escapeHtml(m.title)}</h3>
+                  <div class="tx-meta" style="margin-top:5px;">
+                    <span class="muted xs">📅 ${escapeHtml(formatDateId(m.memory_date))}</span>
+                    ${getAuthorBadge(m.created_by)}
+                  </div>
+                </div>
+                <span class="polaroid-flip-hint">↻ Balik</span>
+              </div>
+            </article>
+
+            <!-- SISI BELAKANG CERITA KENANGAN -->
+            <article class="card polaroid-face polaroid-back">
+              <div class="card-top-row">
+                <strong style="font-size:15px;">📖 ${escapeHtml(m.title)}</strong>
+                <span class="polaroid-flip-hint">↻ Depan</span>
+              </div>
+              <div class="polaroid-back-story">${escapeHtml(m.story || "Momen hangat keluarga SabtikaFamily yang tak terlupakan ✨")}</div>
+              <div class="card-top-row">
+                <div class="tx-meta" style="margin-top:0;">
+                  <span class="muted xs">📅 ${escapeHtml(formatDateId(m.memory_date))}</span>
+                  ${getAuthorBadge(m.created_by)}
+                </div>
+                <div class="card-tools">
+                  <button type="button" class="btn btn-ghost btn-xs" data-edit-mem="${m.id}" title="Edit">✏️</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+                </div>
+              </div>
+            </article>
           </div>
-        </article>
+        </div>
       `;
     })
     .join("");
 
-  el.querySelectorAll("[data-zoom-src]").forEach((img) => {
-    img.addEventListener("click", () => openLightbox(img.dataset.zoomSrc, img.dataset.zoomCap));
+  el.querySelectorAll("[data-polaroid-card]").forEach((scene) => {
+    scene.addEventListener("click", (e) => {
+      if (e.target.closest("button, video")) return;
+      scene.classList.toggle("is-flipped");
+    });
   });
-  el.querySelectorAll("[data-edit-mem]").forEach((b) => {
-    b.addEventListener("click", () => openEditMemory(b.dataset.editMem));
+
+  el.querySelectorAll("[data-zoom-src]").forEach((node) => {
+    node.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openLightbox(node.dataset.zoomSrc, node.dataset.zoomCap);
+    });
   });
-  el.querySelectorAll("[data-del-mem]").forEach((b) => {
-    b.addEventListener("click", () => deleteMemory(b.dataset.delMem));
-  });
+  el.querySelectorAll("[data-edit-mem]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openEditMemory(b.dataset.editMem);
+    })
+  );
+  el.querySelectorAll("[data-del-mem]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteMemory(b.dataset.delMem);
+    })
+  );
 }
 
-// === EXPORT CSV & PDF ===
 function exportCsvReport() {
   const { visibleTx } = getFilteredFinanceTransactions();
   if (!visibleTx.length) {
@@ -4470,7 +4649,91 @@ function resetLoginCurtain() {
 // =========================================================
 // BOOTSTRAP AMAN (JALAN SETELAH SEMUA MODUL SIAP)
 // =========================================================
+function updateTurkishTerraceStage() {
+  const stage = document.getElementById("turkish-terrace-stage");
+  if (!stage) return;
+
+  const hour = new Date().getHours();
+  let tod = "malam";
+  let badgeLabel = "🌙 Malam Bosphorus";
+  if (hour >= 4 && hour < 11) {
+    tod = "pagi";
+    badgeLabel = "🌅 Pagi Cappadocia";
+  } else if (hour >= 11 && hour < 15) {
+    tod = "siang";
+    badgeLabel = "☀️ Siang Bosphorus";
+  } else if (hour >= 15 && hour < 19) {
+    tod = "sore";
+    badgeLabel = "🌇 Senja Istanbul";
+  }
+  stage.dataset.timeOfDay = tod;
+
+  const badgeEl = document.getElementById("terrace-time-badge");
+  if (badgeEl) badgeEl.textContent = badgeLabel;
+
+  // Highlight active family member avatar on terrace
+  const activeKey = guessKoreanAvatarByText(myProfile.display_name) || guessKoreanAvatarByText(currentUser?.email) || "";
+  const cleanKey = activeKey.replace("preset:", "");
+  document.querySelectorAll("#terrace-family-cast .terrace-member-item").forEach((btn) => {
+    btn.classList.toggle("is-active-member", btn.dataset.memberKey === cleanKey);
+  });
+
+  // Update contextual family speech bubble
+  const bubbleEl = document.getElementById("terrace-speech-bubble");
+  if (bubbleEl) {
+    const latestTx = state.transactions?.[0];
+    const latestMem = state.memories?.[0];
+    if (latestTx) {
+      const who = getMemberName(latestTx.created_by);
+      const kind = latestTx.type === "income" ? "pemasukan" : latestTx.type === "saving" ? "setoran tabungan" : "pengeluaran";
+      bubbleEl.textContent = `💬 Kabar Teras: ${who} baru mencatat ${kind} "${latestTx.description || latestTx.category}" (${formatRp(latestTx.amount)}) ✨`;
+    } else if (latestMem) {
+      const who = getMemberName(latestMem.created_by);
+      bubbleEl.textContent = `📸 Kenangan terbaru dari ${who}: "${latestMem.title}" — buka tab Kenangan untuk membalik kartunya!`;
+    } else {
+      bubbleEl.textContent = `✨ Halo ${myProfile.display_name || "Keluarga"}! Kelima anggota keluarga berkumpul di Teras SabtikaFamily.`;
+    }
+  }
+}
+
+function initV19Interactive3D() {
+  // 1. Terrace family avatar buttons -> open profile or switch filter
+  document.querySelectorAll("#terrace-family-cast .terrace-member-item").forEach((btn) => {
+    btn.addEventListener("click", openProfileModal);
+  });
+
+  // 2. Wishlist 3D deck vs grid toggle
+  const wishToggleBtn = document.getElementById("toggle-wish-view-btn");
+  if (wishToggleBtn) {
+    wishToggleBtn.addEventListener("click", () => {
+      wishViewMode = wishViewMode === "deck" ? "grid" : "deck";
+      renderGoalsAndWishlist();
+    });
+  }
+
+  // 3. Ottoman Arch 3D Parallax Tilt (pointer + subtle mobile tilt)
+  const archCard = document.getElementById("ottoman-arch-card");
+  if (archCard) {
+    archCard.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const rect = archCard.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+      archCard.style.transform = `perspective(900px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
+    });
+    archCard.addEventListener("pointerleave", () => {
+      archCard.style.transform = "";
+    });
+  }
+}
+
 function bootApp() {
+  try {
+    initV19Interactive3D();
+    updateTurkishTerraceStage();
+  } catch (err) {
+    console.error("Boot v19 3D error:", err);
+  }
   try {
     applyThemeById(currentThemeId, false);
   } catch (err) {

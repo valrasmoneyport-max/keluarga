@@ -3451,3 +3451,658 @@ textarea:focus {
     transition-duration: 0.25s !important;
   }
 }
+
+
+/* =========================================================
+   v19 — LIVING TURKISH TERRACE, OTTOMAN ARCH, BALLOONS, 3D SWIPE DECK & FLIP POLAROIDS
+   ========================================================= */
+
+/* 1. LIVING TURKISH TERRACE STAGE (Real-time Sky + 5 Family Avatars) */
+.terrace-stage {
+  --terrace-sky: linear-gradient(135deg, #171226 0%, #2a183b 52%, #4a1d3d 100%);
+  --terrace-orb-color: #fde68a;
+  --terrace-orb-glow: rgba(251, 191, 36, 0.55);
+  --terrace-ink: #f8fafc;
+  --terrace-muted: rgba(248, 250, 252, 0.78);
+  position: relative;
+  border-radius: calc(var(--radius) + 6px);
+  padding: 16px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--terrace-sky);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 38%, rgba(255, 255, 255, 0.18));
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.25);
+  color: var(--terrace-ink);
+  isolation: isolate;
+}
+
+.terrace-stage[data-time-of-day="pagi"] {
+  --terrace-sky: linear-gradient(135deg, #1e3a5f 0%, #0e7490 48%, #d97706 100%);
+  --terrace-orb-color: #fef08a;
+  --terrace-orb-glow: rgba(253, 224, 71, 0.68);
+}
+
+.terrace-stage[data-time-of-day="siang"] {
+  --terrace-sky: linear-gradient(135deg, #075985 0%, #0284c7 52%, #0d9488 100%);
+  --terrace-orb-color: #fef9c3;
+  --terrace-orb-glow: rgba(254, 240, 138, 0.65);
+}
+
+.terrace-stage[data-time-of-day="sore"] {
+  --terrace-sky: linear-gradient(135deg, #3b1224 0%, #9a3412 52%, #d97706 100%);
+  --terrace-orb-color: #fdba74;
+  --terrace-orb-glow: rgba(251, 146, 60, 0.65);
+}
+
+.terrace-stage[data-time-of-day="malam"] {
+  --terrace-sky: linear-gradient(135deg, #0b1121 0%, #1e1b4b 54%, #4c1d3d 100%);
+  --terrace-orb-color: #fef3c7;
+  --terrace-orb-glow: rgba(253, 230, 138, 0.5);
+}
+
+.terrace-sky-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.terrace-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.15;
+  background-image:
+    radial-gradient(1.5px 1.5px at 14% 22%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 34% 14%, #fde68a, transparent),
+    radial-gradient(2px 2px at 56% 26%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 78% 16%, #fef08a, transparent),
+    radial-gradient(1.5px 1.5px at 88% 34%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 24% 40%, #fff, transparent);
+  transition: opacity 0.4s ease;
+}
+
+.terrace-stage[data-time-of-day="malam"] .terrace-stars,
+.terrace-stage[data-time-of-day="sore"] .terrace-stars {
+  opacity: 0.85;
+}
+
+.terrace-celestial-orb {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, var(--terrace-orb-color) 65%);
+  box-shadow: 0 0 26px 8px var(--terrace-orb-glow);
+  opacity: 0.72;
+}
+
+.terrace-far-balloon {
+  position: absolute;
+  font-size: 16px;
+  opacity: 0.55;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  animation: terraceBalloonFloat 7s ease-in-out infinite alternate;
+}
+
+.terrace-balloon-1 {
+  top: 18px;
+  right: 24%;
+}
+
+.terrace-balloon-2 {
+  top: 34px;
+  right: 36%;
+  font-size: 13px;
+  animation-delay: -3.2s;
+}
+
+@keyframes terraceBalloonFloat {
+  0% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  100% { transform: translate3d(6px, -8px, 0) rotate(4deg); }
+}
+
+.terrace-lanterns-row {
+  position: absolute;
+  top: -2px;
+  left: 52%;
+  display: flex;
+  gap: 26px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.terrace-stage[data-time-of-day="malam"] .terrace-lanterns-row,
+.terrace-stage[data-time-of-day="sore"] .terrace-lanterns-row {
+  opacity: 0.82;
+}
+
+.terrace-fener {
+  font-size: 15px;
+  transform-origin: top center;
+  filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.75));
+  animation: fenerSway 3.6s ease-in-out infinite alternate;
+}
+
+.terrace-fener:nth-child(2) { animation-delay: -1.2s; font-size: 13px; }
+.terrace-fener:nth-child(3) { animation-delay: -2.4s; }
+
+@keyframes fenerSway {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(6deg); }
+}
+
+.terrace-skyline-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 78px;
+  color: #090d16;
+}
+
+.terrace-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.terrace-top-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .terrace-top-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.terrace-sky-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fef3c7;
+  margin-bottom: 4px;
+}
+
+.terrace-stage h1 {
+  margin: 0;
+  font-size: clamp(19px, 5.2vw, 24px);
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.terrace-date-text {
+  margin: 2px 0 0;
+  color: var(--terrace-muted);
+}
+
+/* 5 Family Avatars Gathering Bar */
+.terrace-family-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(11, 16, 28, 0.44);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+@media (min-width: 760px) {
+  .terrace-family-deck {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+}
+
+.terrace-cast-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 520px) {
+  .terrace-cast-row {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+}
+
+.terrace-member-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  color: #f8fafc;
+  cursor: pointer;
+  animation: memberBreath 3.8s ease-in-out infinite alternate;
+  transition: transform 0.18s ease;
+}
+
+.terrace-member-item:nth-child(2) { animation-delay: -0.7s; }
+.terrace-member-item:nth-child(3) { animation-delay: -1.4s; }
+.terrace-member-item:nth-child(4) { animation-delay: -2.1s; }
+.terrace-member-item:nth-child(5) { animation-delay: -2.8s; }
+
+@keyframes memberBreath {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-3px); }
+}
+
+.terrace-member-item:hover {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.terrace-member-ring {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.14));
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.36);
+  display: block;
+  overflow: hidden;
+}
+
+.terrace-member-item.is-active-member .terrace-member-ring {
+  background: linear-gradient(135deg, #fde047, #f59e0b, #fb7185);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.72), 0 6px 14px rgba(0, 0, 0, 0.42);
+  transform: scale(1.07);
+}
+
+.terrace-member-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.terrace-member-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.92);
+  line-height: 1;
+}
+
+.terrace-member-item.is-active-member .terrace-member-name {
+  color: #fde047;
+}
+
+.terrace-speech-bubble {
+  font-size: 12px;
+  line-height: 1.38;
+  font-weight: 600;
+  color: #fef3c7;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(253, 224, 71, 0.24);
+  flex: 1;
+  min-width: 0;
+}
+
+/* 2. OTTOMAN ARCH BALANCE SANCTUARY + 3D PARALLAX */
+.ottoman-arch-sanctuary {
+  border-radius: 36px 36px var(--radius) var(--radius) !important;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 52%, rgba(253, 224, 71, 0.45)) !important;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+}
+
+.arch-rim-glow {
+  position: absolute;
+  inset: 5px;
+  border-radius: 31px 31px calc(var(--radius) - 4px) calc(var(--radius) - 4px);
+  border: 1px solid rgba(254, 240, 138, 0.26);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.arch-top-crown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.arch-ornament-gem {
+  color: #fde047;
+  font-size: 13px;
+  text-shadow: 0 0 10px rgba(253, 224, 71, 0.8);
+}
+
+.arch-amount-ring {
+  margin: 8px 0 6px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: rgba(10, 14, 24, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28);
+  transform: translateZ(16px);
+}
+
+.arch-amount-ring .hero-amount {
+  margin: 0;
+}
+
+/* 3. CAPPADOCIA HOT AIR BALLOON SAVINGS SKY (Tab 2 Goals) */
+.balloon-goal-card {
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cappadocia-sky-stage {
+  position: relative;
+  height: 126px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #172554 0%, #3b1d5e 48%, #c2410c 88%, #f59e0b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.cappadocia-cloud {
+  position: absolute;
+  font-size: 18px;
+  opacity: 0.45;
+  pointer-events: none;
+  animation: cloudDrift 11s ease-in-out infinite alternate;
+}
+
+.cappadocia-cloud-1 { top: 14px; left: 12%; }
+.cappadocia-cloud-2 { top: 28px; right: 16%; font-size: 15px; animation-delay: -4s; }
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-6px); }
+  100% { transform: translateX(8px); }
+}
+
+.cappadocia-altitude-track {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  bottom: 16px;
+  width: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.cappadocia-altitude-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fde047, #2dd4bf);
+}
+
+.cappadocia-balloon-actor {
+  position: absolute;
+  left: 50%;
+  bottom: var(--altitude, 12%);
+  transform: translateX(-50%);
+  width: 58px;
+  height: 70px;
+  transition: bottom 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: balloonHover 3.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.48));
+}
+
+@keyframes balloonHover {
+  0% { transform: translateX(-50%) translateY(0px) rotate(-3deg); }
+  100% { transform: translateX(-50%) translateY(-5px) rotate(3deg); }
+}
+
+.cappadocia-pct-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #fef08a;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.cappadocia-valley-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 34px;
+  pointer-events: none;
+}
+
+/* 4. 3D SWIPEABLE CARD DECK FOR WISHLIST (Tab 2) */
+.wish-deck-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wish-deck-stage {
+  position: relative;
+  min-height: 218px;
+  perspective: 1100px;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.wish-deck-card {
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, box-shadow 0.32s ease;
+}
+
+.wish-deck-card.is-deck-item {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wish-deck-card.deck-pos-0 {
+  position: relative;
+  z-index: 4;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+}
+
+.wish-deck-card.deck-pos-1 {
+  z-index: 3;
+  opacity: 0.72;
+  pointer-events: none;
+  transform: translate3d(14px, 10px, -45px) rotateY(-4deg) scale(0.96);
+}
+
+.wish-deck-card.deck-pos-2 {
+  z-index: 2;
+  opacity: 0.42;
+  pointer-events: none;
+  transform: translate3d(26px, 18px, -90px) rotateY(-7deg) scale(0.92);
+}
+
+.wish-deck-card.deck-pos-hidden {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-30px, 12px, -120px) scale(0.88);
+}
+
+.wish-deck-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--row-bg);
+  border: 1px solid var(--border);
+}
+
+.wish-deck-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wish-deck-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.wish-deck-dot.active {
+  width: 22px;
+  background: var(--accent);
+}
+
+/* 5. 3D FLIPPABLE POLAROID MEMORY CARDS (Tab 4) */
+.polaroid-3d-scene {
+  perspective: 1200px;
+}
+
+.polaroid-3d-inner {
+  position: relative;
+  width: 100%;
+  min-height: 318px;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.polaroid-3d-scene.is-flipped .polaroid-3d-inner {
+  transform: rotateY(180deg);
+}
+
+.polaroid-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.polaroid-front {
+  padding: 10px 10px 14px !important;
+  gap: 10px;
+}
+
+.polaroid-photo-frame {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0e18;
+}
+
+.polaroid-photo-frame .memory-photo {
+  height: 205px;
+  border-radius: 12px;
+}
+
+.polaroid-zoom-pill {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(11, 16, 28, 0.72);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.polaroid-caption-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 0;
+}
+
+.polaroid-flip-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.polaroid-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface) 94%, var(--accent) 6%), var(--surface)) !important;
+}
+
+.polaroid-back-story {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--note-box-bg);
+  border: 1px dashed var(--border-strong);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terrace-far-balloon,
+  .terrace-fener,
+  .terrace-member-item,
+  .cappadocia-cloud,
+  .cappadocia-balloon-actor {
+    animation: none !important;
+  }
+  .polaroid-3d-inner {
+    transition-duration: 0.2s !important;
+  }
+}
