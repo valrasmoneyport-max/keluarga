@@ -3566,17 +3566,17 @@ textarea:focus {
 
 .terrace-lanterns-row {
   position: absolute;
-  top: -2px;
-  left: 52%;
+  top: -3px;
+  left: 60%;
   display: flex;
-  gap: 26px;
+  gap: 22px;
   opacity: 0;
   transition: opacity 0.4s ease;
 }
 
 .terrace-stage[data-time-of-day="malam"] .terrace-lanterns-row,
 .terrace-stage[data-time-of-day="sore"] .terrace-lanterns-row {
-  opacity: 0.82;
+  opacity: 0.62;
 }
 
 .terrace-fener {
