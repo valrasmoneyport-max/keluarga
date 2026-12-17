@@ -25,7 +25,8 @@ const STICKER_KINDS = {
   dingin: { glyph: "❄️", label: "Salju 3D" },
   semi: { glyph: "🌷", label: "Tulip Semi" },
   panas: { glyph: "☀️", label: "Surya & Ombak" },
-  hagia: { glyph: "🕌", label: "Lentera Emas" }
+  hagia: { glyph: "🕌", label: "Lentera Emas" },
+  scarlet: { glyph: "🎈", label: "Awan & Scarlet" }
 };
 
 const THEME_TO_STICKER = {
@@ -33,7 +34,8 @@ const THEME_TO_STICKER = {
   "istanbul-panas": "panas",
   "istanbul-dingin": "dingin",
   "istanbul-semi": "semi",
-  "hagia-sophia": "hagia"
+  "hagia-sophia": "hagia",
+  "langit-scarlet": "scarlet"
 };
 
 // Detailed 3D SVG variants for realistic falling leaves & seasonal ornaments
@@ -160,6 +162,43 @@ const FALLING_3D_SVGS = {
     `<svg viewBox="0 0 64 64" aria-hidden="true">
       <polygon points="32,8 38,25 56,25 41,36 47,54 32,43 17,54 23,36 8,25 26,25" fill="#facc15" stroke="#fef9c3" stroke-width="1.4" stroke-linejoin="round"/>
       <circle cx="32" cy="31" r="6" fill="#fffbeb"/>
+    </svg>`
+  ],
+  scarlet: [
+    // Variant 0: Fluffy 3D White Cloud
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fsc1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="70%" stop-color="#E6F2FB"/>
+          <stop offset="100%" stop-color="#B9DCF2"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 44 C10 44, 7 39, 9 34 C11 29, 16 28, 20 29 C23 22, 31 19, 38 23 C43 22, 49 26, 50 32 C54 33, 56 38, 53 42 C51 44, 48 45, 45 45 L18 45 Z" fill="url(#fsc1)" stroke="#FFFFFF" stroke-width="1.4"/>
+    </svg>`,
+    // Variant 1: Scarlet & White Mini Hot-Air Balloon
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="fsc2" cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#ff7a7d"/>
+          <stop offset="48%" stop-color="#EB2C31"/>
+          <stop offset="100%" stop-color="#991B1B"/>
+        </radialGradient>
+      </defs>
+      <path d="M32 6 C19 6, 14 17, 15 28 C16 37, 24 43, 27 47 L37 47 C40 43, 48 37, 49 28 C50 17, 45 6, 32 6 Z" fill="url(#fsc2)" stroke="#FFFFFF" stroke-width="1.4"/>
+      <path d="M32 6 C26 6, 23 17, 24 28 C25 37, 28 43, 29.5 47 L34.5 47 C36 43, 39 37, 40 28 C41 17, 38 6, 32 6 Z" fill="#FFFFFF" opacity="0.92"/>
+      <rect x="27" y="51" width="10" height="7" rx="2" fill="#1565A0" stroke="#FFFFFF" stroke-width="1.1"/>
+    </svg>`,
+    // Variant 2: Sky-Blue 3D Star Sparkle
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="fsc3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="45%" stop-color="#7CC4EA"/>
+          <stop offset="100%" stop-color="#1565A0"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 6 L39 25 L58 32 L39 39 L32 58 L25 39 L6 32 L25 25 Z" fill="url(#fsc3)" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"/>
     </svg>`
   ]
 };
@@ -415,6 +454,33 @@ const TURKISH_THEMES = [
     badge3d: "inset 0 2px 2px rgba(254, 240, 138, 0.4), inset 0 -2.5px 4px rgba(0, 0, 0, 0.52), 0 6px 18px rgba(234, 179, 8, 0.24)",
     heroBevel: "inset 0 1.5px 0 rgba(254, 240, 138, 0.34), inset 0 -3px 0 rgba(0, 0, 0, 0.45)",
     hero3dShadow: "0 18px 40px -10px rgba(124, 45, 18, 0.48), 0 3.5px 0 rgba(234, 179, 8, 0.22)"
+  },
+  {
+    id: "langit-scarlet",
+    icon: "🎈",
+    name: "Langit Scarlet",
+    badge: "Terang • 3D Segar",
+    desc: "Komposisi 60–30–10: putih bersih, biru langit cerah, aksen merah scarlet tegas & pemasukan hijau zamrud.",
+    mode: "light",
+    bg: "#F8F9FB",
+    surface: "#FFFFFF",
+    accent: "#1565A0",
+    accentDeep: "#1D78B4",
+    accent2: "#EB2C31",
+    btnPrimary1: "#EB2C31",
+    btnPrimary2: "#C41E22",
+    heroGrad: "linear-gradient(135deg, #1565A0 0%, #2C97D4 62%, #1D78B4 100%)",
+    iconGrad: "linear-gradient(135deg, #2C97D4 0%, #EB2C31 100%)",
+    radius: 18,
+    btnDepth: "4px",
+    btnPrimaryLedge: "#8B1114",
+    btnAccentLedge: "#0E4470",
+    cardBevel: "inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -2px 0 rgba(21, 101, 160, 0.09)",
+    cardShadow: "0 10px 26px -8px rgba(21, 101, 160, 0.14), 0 3px 0 rgba(203, 224, 240, 0.85)",
+    cardHoverShadow: "0 16px 32px -8px rgba(21, 101, 160, 0.2), 0 4px 0 rgba(169, 209, 236, 0.92)",
+    badge3d: "inset 0 2px 3px rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(14, 68, 112, 0.28), 0 6px 14px rgba(44, 151, 212, 0.28)",
+    heroBevel: "inset 0 1.5px 0 rgba(255, 255, 255, 0.48), inset 0 -3px 0 rgba(14, 68, 112, 0.36)",
+    hero3dShadow: "0 18px 36px -10px rgba(21, 101, 160, 0.38), 0 4px 0 rgba(14, 68, 112, 0.48)"
   }
 ];
 
@@ -1723,23 +1789,30 @@ let wishDeckIndex = 0;
 let wishViewMode = "deck"; // "deck" | "grid"
 
 function buildCappadociaBalloonSvg(idx) {
-  const palettes = [
-    { top: "#f43f5e", mid: "#fbbf24", stripe: "#2dd4bf" },
-    { top: "#8b5cf6", mid: "#f97316", stripe: "#fde047" },
-    { top: "#0ea5e9", mid: "#10b981", stripe: "#fb7185" },
-    { top: "#ec4899", mid: "#f59e0b", stripe: "#38bdf8" }
-  ];
+  const isScarlet = currentThemeId === "langit-scarlet";
+  const palettes = isScarlet
+    ? [
+        { top: "#EB2C31", mid: "#FFFFFF", stripe: "#2C97D4", stroke: "#FFFFFF", basket: "#1565A0" },
+        { top: "#1565A0", mid: "#FFFFFF", stripe: "#EB2C31", stroke: "#FFFFFF", basket: "#0E4470" },
+        { top: "#2C97D4", mid: "#EB2C31", stripe: "#F8F9FB", stroke: "#FFFFFF", basket: "#1565A0" }
+      ]
+    : [
+        { top: "#f43f5e", mid: "#fbbf24", stripe: "#2dd4bf", stroke: "#fef08a", basket: "#92400e" },
+        { top: "#8b5cf6", mid: "#f97316", stripe: "#fde047", stroke: "#fef08a", basket: "#92400e" },
+        { top: "#0ea5e9", mid: "#10b981", stripe: "#fb7185", stroke: "#fef08a", basket: "#92400e" },
+        { top: "#ec4899", mid: "#f59e0b", stripe: "#38bdf8", stroke: "#fef08a", basket: "#92400e" }
+      ];
   const p = palettes[idx % palettes.length];
   return `
     <svg viewBox="0 0 64 78" aria-hidden="true">
       <path d="M32 6 C17 6, 10 18, 12 31 C14 42, 23 49, 26 54 L38 54 C41 49, 50 42, 52 31 C54 18, 47 6, 32 6 Z"
-            fill="${p.top}" stroke="#fef08a" stroke-width="1.4"/>
+            fill="${p.top}" stroke="${p.stroke}" stroke-width="1.4"/>
       <path d="M32 6 C23 6, 19 18, 20 31 C21 42, 27 49, 29 54 L35 54 C37 49, 43 42, 44 31 C45 18, 41 6, 32 6 Z"
             fill="${p.mid}"/>
       <path d="M12 27 Q32 33 52 27 L50 34 Q32 40 14 34 Z" fill="${p.stripe}" opacity="0.92"/>
-      <line x1="27" y1="54" x2="28" y2="62" stroke="#fde68a" stroke-width="1.4"/>
-      <line x1="37" y1="54" x2="36" y2="62" stroke="#fde68a" stroke-width="1.4"/>
-      <rect x="26" y="62" width="12" height="9" rx="2.5" fill="#92400e" stroke="#fde68a" stroke-width="1.2"/>
+      <line x1="27" y1="54" x2="28" y2="62" stroke="${p.stroke}" stroke-width="1.4"/>
+      <line x1="37" y1="54" x2="36" y2="62" stroke="${p.stroke}" stroke-width="1.4"/>
+      <rect x="26" y="62" width="12" height="9" rx="2.5" fill="${p.basket}" stroke="${p.stroke}" stroke-width="1.2"/>
     </svg>
   `;
 }
@@ -3103,6 +3176,9 @@ function applyThemeById(themeId, persistLocal = true) {
 async function selectAndSyncTheme(themeId) {
   applyThemeById(themeId, true);
   renderSettingsModalUI();
+  if ((currentUser || isDemo) && typeof renderGoalsAndWishlist === "function") {
+    renderGoalsAndWishlist();
+  }
   const t = resolveThemeById(themeId);
   showToast(`Tema ${t.icon} ${t.name} diterapkan!`);
 
@@ -3795,7 +3871,8 @@ const THEME_TO_SOUND = {
   "istanbul-panas": "waves",
   "istanbul-gugur": "wind",
   "istanbul-semi": "wind",
-  "hagia-sophia": "fire"
+  "hagia-sophia": "fire",
+  "langit-scarlet": "waves"
 };
 
 let soundCfg = (() => {
