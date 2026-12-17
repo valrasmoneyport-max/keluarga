@@ -1,10 +1,10 @@
-const CACHE_NAME = "sabtikafamily-v21-shell";
+const CACHE_NAME = "sabtikafamily-v21-1-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=21",
-  "./assets/style.css?v=21",
-  "./assets/app.js?v=21",
+  "./manifest.json?v=21.1",
+  "./assets/style.css?v=21.1",
+  "./assets/app.js?v=21.1",
   "./assets/config.js",
   "./assets/favicon.ico?v=21",
   "./assets/favicon.svg?v=21",
