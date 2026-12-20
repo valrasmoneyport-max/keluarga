@@ -2261,6 +2261,8 @@ textarea:focus {
   --ornament-3d-panas: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3CradialGradient%20id=%22sunSphere%22%20cx=%2235%25%22%20cy=%2230%25%22%20r=%2268%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#fef9c3%22/%3E%3Cstop%20offset=%2242%25%22%20stop-color=%22#facc15%22/%3E%3Cstop%20offset=%2282%25%22%20stop-color=%22#f97316%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#c2410c%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id=%22bosphorusWave%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#a5f3fc%22/%3E%3Cstop%20offset=%2245%25%22%20stop-color=%22#06b6d4%22/%3E%3Cstop%20offset=%2285%25%22%20stop-color=%22#0284c7%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#0f766e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20stroke=%22#fde047%22%20stroke-width=%223.1%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%2236%22%20y1=%225%22%20x2=%2236%22%20y2=%2211%22/%3E%3Cline%20x1=%2213%22%20y1=%2227%22%20x2=%2219%22%20y2=%2227%22/%3E%3Cline%20x1=%2253%22%20y1=%2227%22%20x2=%2259%22%20y2=%2227%22/%3E%3Cline%20x1=%2220%22%20y1=%2211%22%20x2=%2224%22%20y2=%2215%22/%3E%3Cline%20x1=%2248%22%20y1=%2215%22%20x2=%2252%22%20y2=%2211%22/%3E%3C/g%3E%3Ccircle%20cx=%2236%22%20cy=%2227%22%20r=%2214%22%20fill=%22url(#sunSphere)%22%20stroke=%22#fef08a%22%20stroke-width=%221.4%22/%3E%3Cellipse%20cx=%2232%22%20cy=%2222%22%20rx=%225%22%20ry=%223%22%20fill=%22#ffffff%22%20opacity=%220.55%22%20transform=%22rotate(-22%2032%2022)%22/%3E%3C!--%20Curling%20turquoise%20wave%20crest%20in%20front%20--%3E%3Cpath%20d=%22M9%2044%20C17%2033,%2027%2044,%2035%2037%20C42%2031,%2049%2034,%2054%2039%20C48%2038,%2044%2041,%2046%2045%20C51%2045,%2056%2041,%2059%2038%20C57%2051,%2046%2058,%2033%2058%20C20%2058,%2011%2052,%209%2044%20Z%22%20fill=%22url(#bosphorusWave)%22%20stroke=%22#ecfeff%22%20stroke-width=%221.3%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M16%2045%20C23%2041,%2030%2046,%2038%2042%22%20fill=%22none%22%20stroke=%22#ffffff%22%20stroke-width=%221.5%22%20stroke-linecap=%22round%22%20opacity=%220.8%22/%3E%3C/svg%3E");
   --ornament-3d-hagia: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22brassCap%22%20x1=%2215%25%22%20y1=%2210%25%22%20x2=%2285%25%22%20y2=%2290%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#fef08a%22/%3E%3Cstop%20offset=%2245%25%22%20stop-color=%22#eab308%22/%3E%3Cstop%20offset=%2285%25%22%20stop-color=%22#b45309%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#78350f%22/%3E%3C/linearGradient%3E%3CradialGradient%20id=%22lanternCore%22%20cx=%2245%25%22%20cy=%2240%25%22%20r=%2262%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#ffffff%22/%3E%3Cstop%20offset=%2238%25%22%20stop-color=%22#fde047%22/%3E%3Cstop%20offset=%2282%25%22%20stop-color=%22#ea580c%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#7c2d12%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx=%2234%22%20cy=%227%22%20r=%223.4%22%20fill=%22none%22%20stroke=%22#fde047%22%20stroke-width=%222.4%22/%3E%3Cpath%20d=%22M22%2020%20C24%2012,%2044%2012,%2046%2020%20Z%22%20fill=%22url(#brassCap)%22%20stroke=%22#fef08a%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M21%2021%20L47%2021%20L50%2036%20L45%2051%20L23%2051%20L18%2036%20Z%22%20fill=%22url(#lanternCore)%22%20stroke=%22#fde047%22%20stroke-width=%221.7%22/%3E%3Cpath%20d=%22M27%2021%20L26%2036%20L28%2051%20M41%2021%20L42%2036%20L40%2051%20M19%2036%20L49%2036%22%20fill=%22none%22%20stroke=%22#92400e%22%20stroke-width=%221.5%22%20opacity=%220.72%22/%3E%3Cpath%20d=%22M24%2052%20L44%2052%20L38%2059%20L30%2059%20Z%22%20fill=%22url(#brassCap)%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2263%22%20r=%222.4%22%20fill=%22#fde047%22/%3E%3C/svg%3E");
   --ornament-3d-scarlet: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3CradialGradient%20id=%22scBalloon%22%20cx=%2235%25%22%20cy=%2228%25%22%20r=%2272%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#ff7a7d%22/%3E%3Cstop%20offset=%2242%25%22%20stop-color=%22#EB2C31%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#991B1B%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id=%22scCloud%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%220%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#FFFFFF%22/%3E%3Cstop%20offset=%2268%25%22%20stop-color=%22#E6F2FB%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#B9DCF2%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22scStripe%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#FFFFFF%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#DBEAFE%22/%3E%3C/linearGradient%3E%3C/defs%3E%3C!--%20Subtle%20sky%20halo%20behind%20balloon%20--%3E%3Ccircle%20cx=%2238%22%20cy=%2224%22%20r=%2219%22%20fill=%22#2C97D4%22%20opacity=%220.24%22/%3E%3C!--%20Scarlet%20&%20white%20hot-air%20balloon%20--%3E%3Cpath%20d=%22M39%207%20C27%207,%2022%2017,%2023%2027%20C24%2035,%2031%2040,%2034%2044%20L44%2044%20C47%2040,%2054%2035,%2055%2027%20C56%2017,%2051%207,%2039%207%20Z%22%20fill=%22url(#scBalloon)%22%20stroke=%22#FFFFFF%22%20stroke-width=%221.4%22/%3E%3Cpath%20d=%22M39%207%20C33%207,%2030%2017,%2031%2027%20C32%2035,%2035%2040,%2036.5%2044%20L41.5%2044%20C43%2040,%2046%2035,%2047%2027%20C48%2017,%2045%207,%2039%207%20Z%22%20fill=%22url(#scStripe)%22%20opacity=%220.92%22/%3E%3Cpath%20d=%22M23.5%2024%20Q39%2029%2054.5%2024%20L53%2029%20Q39%2034%2025%2029%20Z%22%20fill=%22#2C97D4%22%20opacity=%220.9%22/%3E%3Cellipse%20cx=%2233%22%20cy=%2215%22%20rx=%223%22%20ry=%225%22%20fill=%22#FFFFFF%22%20opacity=%220.38%22%20transform=%22rotate(-18%2033%2015)%22/%3E%3Cline%20x1=%2235%22%20y1=%2244%22%20x2=%2236%22%20y2=%2250%22%20stroke=%22#1565A0%22%20stroke-width=%221.3%22/%3E%3Cline%20x1=%2243%22%20y1=%2244%22%20x2=%2242%22%20y2=%2250%22%20stroke=%22#1565A0%22%20stroke-width=%221.3%22/%3E%3Crect%20x=%2234%22%20y=%2250%22%20width=%2210%22%20height=%227%22%20rx=%222%22%20fill=%22#1565A0%22%20stroke=%22#FFFFFF%22%20stroke-width=%221.1%22/%3E%3C!--%20Fluffy%20white%203D%20cloud%20perched%20at%20front-left%20--%3E%3Cpath%20d=%22M12%2056%20C7%2056,%204%2052,%206%2047%20C7%2043,%2012%2041,%2016%2042%20C18%2037,%2025%2035,%2030%2039%20C34%2038,%2038%2041,%2038%2045%20C42%2046,%2044%2050,%2042%2054%20C41%2056,%2038%2057,%2035%2057%20L14%2057%20Z%22%20fill=%22url(#scCloud)%22%20stroke=%22#FFFFFF%22%20stroke-width=%221.2%22/%3E%3C/svg%3E");
+  --ornament-3d-ekspedisi: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22expBrass%22%20x1=%2212%25%22%20y1=%228%25%22%20x2=%2288%25%22%20y2=%2292%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#FEF08A%22/%3E%3Cstop%20offset=%2238%25%22%20stop-color=%22#D99B26%22/%3E%3Cstop%20offset=%2278%25%22%20stop-color=%22#926011%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#523208%22/%3E%3C/linearGradient%3E%3CradialGradient%20id=%22expDial%22%20cx=%2242%25%22%20cy=%2236%25%22%20r=%2265%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#FFFBEB%22/%3E%3Cstop%20offset=%2268%25%22%20stop-color=%22#F3E8D0%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#C8B082%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx=%2234%22%20cy=%229%22%20r=%225%22%20fill=%22none%22%20stroke=%22url(#expBrass)%22%20stroke-width=%223%22/%3E%3Crect%20x=%2230%22%20y=%2212%22%20width=%228%22%20height=%225%22%20rx=%222%22%20fill=%22url(#expBrass)%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2239%22%20r=%2224%22%20fill=%22url(#expBrass)%22%20stroke=%22#FEF08A%22%20stroke-width=%221.3%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2239%22%20r=%2218.5%22%20fill=%22url(#expDial)%22%20stroke=%22#785210%22%20stroke-width=%221.5%22/%3E%3Cg%20stroke=%22#785210%22%20stroke-width=%221.3%22%20stroke-linecap=%22round%22%3E%3Cline%20x1=%2234%22%20y1=%2222.5%22%20x2=%2234%22%20y2=%2226%22/%3E%3Cline%20x1=%2234%22%20y1=%2252%22%20x2=%2234%22%20y2=%2255.5%22/%3E%3Cline%20x1=%2217.5%22%20y1=%2239%22%20x2=%2221%22%20y2=%2239%22/%3E%3Cline%20x1=%2247%22%20y1=%2239%22%20x2=%2250.5%22%20y2=%2239%22/%3E%3C/g%3E%3Cpolygon%20points=%2234,24%2038.5,39%2034,37%2029.5,39%22%20fill=%22#C83E2B%22%20stroke=%22#7F1D1D%22%20stroke-width=%220.7%22/%3E%3Cpolygon%20points=%2234,54%2038.5,39%2034,41%2029.5,39%22%20fill=%22#1E3A30%22%20stroke=%22#0F1F1A%22%20stroke-width=%220.7%22/%3E%3Ccircle%20cx=%2234%22%20cy=%2239%22%20r=%223.4%22%20fill=%22url(#expBrass)%22%20stroke=%22#FFFBEB%22%20stroke-width=%220.9%22/%3E%3C/svg%3E");
+  --ornament-3d-ekspedisi-alt: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2068%2068%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22mapPaper%22%20x1=%2210%25%22%20y1=%2210%25%22%20x2=%2290%25%22%20y2=%2290%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#FFFBEB%22/%3E%3Cstop%20offset=%2252%25%22%20stop-color=%22#F3E2BD%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#C9A86C%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id=%22mapRoll%22%20x1=%220%25%22%20y1=%220%25%22%20x2=%22100%25%22%20y2=%22100%25%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22#FEF08A%22/%3E%3Cstop%20offset=%2250%25%22%20stop-color=%22#B47B1B%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22#5B3A0B%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%22M12%2020%20L27%2014%20L43%2021%20L57%2015%20L54%2048%20L40%2054%20L24%2047%20L10%2053%20Z%22%20fill=%22url(#mapPaper)%22%20stroke=%22#926011%22%20stroke-width=%221.6%22%20stroke-linejoin=%22round%22/%3E%3Cline%20x1=%2227%22%20y1=%2214%22%20x2=%2224%22%20y2=%2247%22%20stroke=%22#A67C37%22%20stroke-width=%221.2%22%20opacity=%220.55%22/%3E%3Cline%20x1=%2243%22%20y1=%2221%22%20x2=%2240%22%20y2=%2254%22%20stroke=%22#A67C37%22%20stroke-width=%221.2%22%20opacity=%220.55%22/%3E%3Cpath%20d=%22M17%2044%20Q25%2032%2033%2035%20T48%2025%22%20fill=%22none%22%20stroke=%22#B91C1C%22%20stroke-width=%222%22%20stroke-dasharray=%223.5%203%22%20stroke-linecap=%22round%22/%3E%3Cpath%20d=%22M45%2022%20L51%2028%20M51%2022%20L45%2028%22%20stroke=%22#B91C1C%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22/%3E%3Ccircle%20cx=%2217%22%20cy=%2244%22%20r=%222.6%22%20fill=%22#059669%22%20stroke=%22#FFFBEB%22%20stroke-width=%220.9%22/%3E%3Crect%20x=%2244%22%20y=%2242%22%20width=%2217%22%20height=%227%22%20rx=%223.5%22%20transform=%22rotate(-24%2052%2045)%22%20fill=%22url(#mapRoll)%22%20stroke=%22#FEF08A%22%20stroke-width=%221%22/%3E%3C/svg%3E");
   --card-corner-ornament: var(--ornament-3d-hagia);
   --card-corner-ornament-alt: var(--ornament-3d-hagia);
 }
@@ -2271,6 +2273,7 @@ textarea:focus {
 :root[data-ornament-primary="panas"] { --card-corner-ornament: var(--ornament-3d-panas); }
 :root[data-ornament-primary="hagia"] { --card-corner-ornament: var(--ornament-3d-hagia); }
 :root[data-ornament-primary="scarlet"] { --card-corner-ornament: var(--ornament-3d-scarlet); }
+:root[data-ornament-primary="ekspedisi"] { --card-corner-ornament: var(--ornament-3d-ekspedisi); }
 
 :root[data-ornament-secondary="gugur"] { --card-corner-ornament-alt: var(--ornament-3d-gugur); }
 :root[data-ornament-secondary="dingin"] { --card-corner-ornament-alt: var(--ornament-3d-dingin); }
@@ -2278,6 +2281,7 @@ textarea:focus {
 :root[data-ornament-secondary="panas"] { --card-corner-ornament-alt: var(--ornament-3d-panas); }
 :root[data-ornament-secondary="hagia"] { --card-corner-ornament-alt: var(--ornament-3d-hagia); }
 :root[data-ornament-secondary="scarlet"] { --card-corner-ornament-alt: var(--ornament-3d-scarlet); }
+:root[data-ornament-secondary="ekspedisi"] { --card-corner-ornament-alt: var(--ornament-3d-ekspedisi-alt); }
 
 /* 3D Ornament perched neatly on the top-right corner of every box/card */
 .card:not(.empty-state) {
@@ -3133,6 +3137,17 @@ textarea:focus {
   --curtain-gold-2: #EB2C31;
   --curtain-gold-3: #0E4470;
   --curtain-glow: rgba(235, 44, 49, 0.42);
+}
+
+.login-curtain-overlay[data-curtain-theme="peta-ekspedisi"] {
+  --curtain-base-1: #1b3b2f;
+  --curtain-base-2: #10241d;
+  --curtain-base-3: #08130f;
+  --curtain-gold-1: #FEF08A;
+  --curtain-gold-2: #D99B26;
+  --curtain-gold-3: #785210;
+  --curtain-glow: rgba(217, 155, 38, 0.48);
+  --curtain-text: #F3E8D0;
 }
 
 /* Pelmet / Bagian Atas Tirai */
@@ -4337,4 +4352,361 @@ textarea:focus {
   background: #0F172A;
   border-color: #2C97D4;
   color: #F8F9FB;
+}
+
+
+/* =========================================================
+   v22 — MODE PETUALANG & TEMA "PETA EKSPEDISI" (IBNUZAKI)
+   ========================================================= */
+
+/* Baris pil teras + pangkat penjelajah rapi di bawah sapaan (header tetap bersih) */
+.terrace-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.terrace-pills-row .terrace-sky-pill {
+  margin-bottom: 0;
+}
+
+.explorer-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(146, 96, 17, 0.85), rgba(217, 155, 38, 0.92));
+  border: 1px solid rgba(254, 240, 138, 0.65);
+  color: #1A1205;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Cincin kompas kuningan halus & lencana mini pada avatar Ibnuzaki di Teras */
+.terrace-member-item.is-explorer-cast {
+  position: relative;
+}
+
+.terrace-member-item.is-explorer-cast .terrace-member-ring {
+  background: linear-gradient(135deg, #FEF08A, #D99B26, #785210);
+  box-shadow: 0 0 12px rgba(217, 155, 38, 0.48), 0 5px 12px rgba(0, 0, 0, 0.36);
+}
+
+.terrace-explorer-pin {
+  position: absolute;
+  top: -2px;
+  right: -1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #111C18;
+  border: 1px solid #D99B26;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.author-explorer-mark {
+  font-size: 11px;
+  line-height: 1;
+  margin-left: 1px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* Medali Kompas & Pangkat di Tirai Login */
+.curtain-avatar-ring {
+  position: relative;
+}
+
+.curtain-compass-needle {
+  display: none;
+  position: absolute;
+  bottom: -6px;
+  right: -4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FEF08A, #B47B1B);
+  border: 2px solid #FFFBEB;
+  place-items: center;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  animation: curtainCompassSpin 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+}
+
+.login-curtain-overlay[data-curtain-theme="peta-ekspedisi"] .curtain-compass-needle {
+  display: grid;
+}
+
+@keyframes curtainCompassSpin {
+  0% { transform: rotate(-28deg) scale(0.96); }
+  100% { transform: rotate(28deg) scale(1.06); }
+}
+
+.curtain-rank-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(217, 155, 38, 0.28), rgba(146, 96, 17, 0.45));
+  border: 1px solid rgba(254, 240, 138, 0.6);
+  color: #FEF08A;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* Preset Audio ke-5 (Malam Hutan & Jangkrik) membentang rapi 2 kolom di grid soundscape */
+.sound-preset-wide {
+  grid-column: 1 / -1;
+}
+
+/* Kontrol Mode Petualang di Modal Pengaturan */
+.explorer-settings-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--row-bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border-strong));
+}
+
+.explorer-toggle-row {
+  padding: 4px 0;
+  font-size: 12.5px;
+  line-height: 1.38;
+}
+
+/* =========================================================
+   TEMA EKSKLUSIF "PETA EKSPEDISI" (HIJAU HUTAN PINUS + PERKAMEN + KUNINGAN)
+   ========================================================= */
+:root[data-theme-id="peta-ekspedisi"] body {
+  background-color: #111C18;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22240%22%20height=%22240%22%20viewBox=%220%200%20240%20240%22%3E%3Cg%20fill=%22none%22%20stroke=%22#D99B26%22%20stroke-width=%220.9%22%20opacity=%220.16%22%3E%3Cpath%20d=%22M-20%2040%20C30%2015,%2085%2055,%20135%2035%20C185%2015,%20220%2045,%20260%2030%22/%3E%3Cpath%20d=%22M-20%2075%20C40%2050,%2095%2095,%20145%2070%20C195%2045,%20215%2080,%20260%2065%22/%3E%3Cpath%20d=%22M-20%20120%20C25%20100,%2075%20145,%20130%20118%20C185%2090,%20210%20130,%20260%20112%22/%3E%3Cpath%20d=%22M-20%20165%20C45%20140,%20100%20185,%20155%20160%20C205%20138,%20225%20170,%20260%20155%22/%3E%3Cpath%20d=%22M-20%20210%20C35%20190,%2090%20225,%20145%20205%20C195%20188,%20220%20218,%20260%20202%22/%3E%3Cellipse%20cx=%2275%22%20cy=%2295%22%20rx=%2234%22%20ry=%2218%22%20transform=%22rotate(-14%2075%2095)%22/%3E%3Cellipse%20cx=%22185%22%20cy=%22175%22%20rx=%2228%22%20ry=%2214%22%20transform=%22rotate(12%20185%20175)%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 260px 260px;
+}
+
+:root[data-theme-id="peta-ekspedisi"] .card {
+  background: linear-gradient(165deg, rgba(25, 42, 35, 0.94), rgba(17, 29, 24, 0.96));
+  background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22240%22%20height=%22240%22%20viewBox=%220%200%20240%20240%22%3E%3Cg%20fill=%22none%22%20stroke=%22#D99B26%22%20stroke-width=%220.9%22%20opacity=%220.16%22%3E%3Cpath%20d=%22M-20%2040%20C30%2015,%2085%2055,%20135%2035%20C185%2015,%20220%2045,%20260%2030%22/%3E%3Cpath%20d=%22M-20%2075%20C40%2050,%2095%2095,%20145%2070%20C195%2045,%20215%2080,%20260%2065%22/%3E%3Cpath%20d=%22M-20%20120%20C25%20100,%2075%20145,%20130%20118%20C185%2090,%20210%20130,%20260%20112%22/%3E%3Cpath%20d=%22M-20%20165%20C45%20140,%20100%20185,%20155%20160%20C205%20138,%20225%20170,%20260%20155%22/%3E%3Cpath%20d=%22M-20%20210%20C35%20190,%2090%20225,%20145%20205%20C195%20188,%20220%20218,%20260%20202%22/%3E%3Cellipse%20cx=%2275%22%20cy=%2295%22%20rx=%2234%22%20ry=%2218%22%20transform=%22rotate(-14%2075%2095)%22/%3E%3Cellipse%20cx=%22185%22%20cy=%22175%22%20rx=%2228%22%20ry=%2214%22%20transform=%22rotate(12%20185%20175)%22/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(165deg, rgba(25, 42, 35, 0.94), rgba(17, 29, 24, 0.96));
+  background-size: 220px 220px, cover;
+  border-color: rgba(217, 155, 38, 0.32);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .ottoman-arch-sanctuary {
+  background: linear-gradient(135deg, #2d2210 0%, #5c4114 48%, #8f641c 100%) !important;
+  border-color: rgba(254, 240, 138, 0.62) !important;
+  box-shadow: 0 18px 38px -10px rgba(0, 0, 0, 0.65), 0 0 26px -6px rgba(217, 155, 38, 0.35);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .arch-amount-ring {
+  background: rgba(12, 21, 18, 0.42);
+  border-color: rgba(254, 240, 138, 0.28);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-stage {
+  --terrace-sky: linear-gradient(135deg, #0c1914 0%, #19352a 52%, #2c4a35 100%);
+  --terrace-orb-color: #FEF08A;
+  --terrace-orb-glow: rgba(217, 155, 38, 0.52);
+  border-color: rgba(217, 155, 38, 0.45);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-stage[data-time-of-day="pagi"] {
+  --terrace-sky: linear-gradient(135deg, #163026 0%, #275341 55%, #8a6423 100%);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-stage[data-time-of-day="siang"] {
+  --terrace-sky: linear-gradient(135deg, #13362b 0%, #1f5443 52%, #3a7558 100%);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-stage[data-time-of-day="sore"] {
+  --terrace-sky: linear-gradient(135deg, #1b2820 0%, #4d3a1c 54%, #9a5d1c 100%);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-stage[data-time-of-day="malam"] {
+  --terrace-sky: linear-gradient(135deg, #091310 0%, #132922 55%, #1e3b2f 100%);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-skyline-svg {
+  color: #07100c;
+}
+
+:root[data-theme-id="peta-ekspedisi"] .terrace-speech-bubble {
+  color: #F3E8D0;
+  border-color: rgba(217, 155, 38, 0.36);
+  background: rgba(17, 28, 24, 0.56);
+}
+
+:root[data-theme-id="peta-ekspedisi"] .text-mint {
+  color: #34D399;
+}
+
+:root[data-theme-id="peta-ekspedisi"] .text-coral {
+  color: #FB923C;
+}
+
+/* =========================================================
+   JALUR PENDAKIAN GUNUNG 3D (TAB 2 TARGET TABUNGAN — MODE PETUALANG)
+   ========================================================= */
+.expedition-trail-stage {
+  position: relative;
+  height: 136px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0f241d 0%, #1d3c30 48%, #2e4d3a 82%, #13211b 100%);
+  border: 1px solid rgba(217, 155, 38, 0.36);
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.42);
+}
+
+.expedition-mountain-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.expedition-milestone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.expedition-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(243, 232, 208, 0.35);
+  border: 1.5px solid rgba(254, 240, 138, 0.6);
+}
+
+.expedition-milestone.reached .expedition-dot {
+  background: #FACC15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+}
+
+.expedition-ms-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #F3E8D0;
+  background: rgba(11, 20, 17, 0.72);
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.expedition-hiker-pin {
+  position: absolute;
+  transform: translate(-50%, -75%);
+  font-size: 20px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: hikerBounce 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes hikerBounce {
+  0% { transform: translate(-50%, -75%) translateY(0px); }
+  100% { transform: translate(-50%, -75%) translateY(-4px); }
+}
+
+.expedition-stage-tag {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(11, 20, 17, 0.78);
+  border: 1px solid rgba(217, 155, 38, 0.5);
+  color: #FEF08A;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+/* Kartu Wishlist Bergaya Perkamen Halus Saat Mode Petualang Aktif */
+:root[data-explorer-mode="on"] .wish-deck-card {
+  border-color: rgba(217, 155, 38, 0.42);
+}
+
+/* =========================================================
+   LOGBOOK PERKAMEN & CAP PASPOR (TAB 4 KENANGAN — MODE PETUALANG)
+   ========================================================= */
+:root[data-explorer-mode="on"] .polaroid-back {
+  background: linear-gradient(155deg, #F8F0DC 0%, #EFE1BE 100%) !important;
+  border: 1.5px solid #B47B1B !important;
+  color: #2B2115 !important;
+}
+
+:root[data-explorer-mode="on"] .polaroid-back strong,
+:root[data-explorer-mode="on"] .polaroid-back .muted,
+:root[data-explorer-mode="on"] .polaroid-back .polaroid-flip-hint {
+  color: #4A3720 !important;
+}
+
+:root[data-explorer-mode="on"] .polaroid-back .btn-ghost {
+  color: #3E2C18;
+  border-color: rgba(120, 82, 16, 0.3);
+  background: rgba(120, 82, 16, 0.08);
+}
+
+:root[data-explorer-mode="on"] .polaroid-back .polaroid-back-story {
+  background: rgba(255, 251, 235, 0.62);
+  border-color: rgba(146, 96, 17, 0.38);
+  color: #2D2218;
+  position: relative;
+}
+
+.passport-stamp-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 48px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 2px dashed rgba(153, 27, 27, 0.62);
+  box-shadow: inset 0 0 0 3px rgba(153, 27, 27, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  color: rgba(153, 27, 27, 0.78);
+  transform: rotate(-14deg);
+  pointer-events: none;
+  background: rgba(248, 240, 220, 0.45);
+}
+
+.passport-stamp-top {
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.passport-stamp-icon {
+  font-size: 13px;
+  line-height: 1.1;
+  margin: 1px 0;
+}
+
+.passport-stamp-date {
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-compass-needle,
+  .expedition-hiker-pin {
+    animation: none !important;
+  }
 }
