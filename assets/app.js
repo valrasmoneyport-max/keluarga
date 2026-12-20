@@ -1055,8 +1055,8 @@ function compressAvatarImageFile(file) {
 function getMemberName(userId) {
   if (!userId) return "Keluarga";
   const p = profilesMap[userId];
-  if (p && p.display_name) return p.display_name;
-  if (currentUser && userId === currentUser.id) return myProfile.display_name || "Saya";
+  if (p && p.display_name) return formatCleanDisplayName(p.display_name);
+  if (currentUser && userId === currentUser.id) return formatCleanDisplayName(myProfile.display_name || "Saya", currentUser?.email);
   return "Anggota";
 }
 
@@ -1685,27 +1685,30 @@ async function resolveMemoryMediaUrl(rawPath, preferBlobDownload = false) {
   if (!supabase) return { url: "", error: "Supabase belum aktif" };
 
   let lastErr = null;
+  const encodedPath = path.split("/").map((seg) => encodeURIComponent(seg)).join("/");
 
-  // 1. Coba signed URL (6 jam) jika tidak sedang meminta fallback blob langsung
+  // 1. Coba signed URL (6 jam)
   if (!preferBlobDownload) {
     try {
       const { data, error } = await supabase.storage.from("family-memories").createSignedUrl(path, 21600);
       if (!error && data?.signedUrl) {
         let signed = String(data.signedUrl).trim();
-        if (signed.startsWith("/") && cleanUrl) {
+        if (signed.startsWith("/object/") && cleanUrl) {
+          signed = `${cleanUrl}/storage/v1${signed}`;
+        } else if (signed.startsWith("/") && cleanUrl) {
           signed = `${cleanUrl}${signed}`;
         }
         if (sanitizeSafeUrl(signed, true)) {
           return { url: signed, error: null };
         }
       }
-      if (error) lastErr = error.message || "Gagal membuat tautan foto";
+      if (error) lastErr = error.message || String(error);
     } catch (err) {
       lastErr = err?.message || "Gagal membuat tautan foto";
     }
   }
 
-  // 2. Fallback tangguh: unduh langsung memakai sesi terautentikasi -> Blob URL lokal
+  // 2. Fallback SDK: unduh langsung memakai sesi terautentikasi -> Blob URL lokal
   try {
     const { data: blob, error: dlErr } = await supabase.storage.from("family-memories").download(path);
     if (!dlErr && blob && blob.size > 0) {
@@ -1713,9 +1716,54 @@ async function resolveMemoryMediaUrl(rawPath, preferBlobDownload = false) {
       memoryBlobUrls.push(blobUrl);
       return { url: blobUrl, error: null };
     }
-    if (dlErr) lastErr = dlErr.message || lastErr;
+    if (dlErr) lastErr = dlErr.message || dlErr.error || lastErr;
   } catch (err) {
     lastErr = err?.message || lastErr;
+  }
+
+  // 3. Fallback Direct Authenticated Fetch ke endpoint Storage Supabase
+  if (cleanUrl) {
+    try {
+      const { data: sessData } = await supabase.auth.getSession();
+      const token = sessData?.session?.access_token;
+      if (token) {
+        const authResp = await fetch(`${cleanUrl}/storage/v1/object/authenticated/family-memories/${encodedPath}`, {
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${token}`
+          }
+        });
+        if (authResp.ok) {
+          const blob = await authResp.blob();
+          if (blob && blob.size > 0) {
+            const blobUrl = URL.createObjectURL(blob);
+            memoryBlobUrls.push(blobUrl);
+            return { url: blobUrl, error: null };
+          }
+        } else {
+          const errTxt = await authResp.text().catch(() => "");
+          lastErr = `HTTP ${authResp.status}${errTxt ? `: ${errTxt.slice(0, 90)}` : ""}`;
+        }
+      }
+    } catch (err) {
+      lastErr = err?.message || lastErr;
+    }
+
+    // 4. Fallback Public URL (bila bucket family-memories diatur Public di Dashboard Supabase)
+    try {
+      const pubUrl = `${cleanUrl}/storage/v1/object/public/family-memories/${encodedPath}`;
+      const pubResp = await fetch(pubUrl);
+      if (pubResp.ok) {
+        const blob = await pubResp.blob();
+        if (blob && blob.size > 0) {
+          const blobUrl = URL.createObjectURL(blob);
+          memoryBlobUrls.push(blobUrl);
+          return { url: blobUrl, error: null };
+        }
+      }
+    } catch {
+      // ignore public fallback failure
+    }
   }
 
   return { url: "", error: lastErr || "Foto tidak dapat diakses di Storage" };
@@ -1768,11 +1816,15 @@ async function loadFromSupabase() {
   revokeMemoryBlobUrls();
 
   let memoryMediaErrCount = 0;
+  let firstMemErrDetail = "";
   const memories = await Promise.all(
     (memRes.data || []).map(async (m) => {
       if (!m.photo_path) return { ...m, photo_url: "", photo_error: "" };
       const { url, error } = await resolveMemoryMediaUrl(m.photo_path, false);
-      if (!url) memoryMediaErrCount += 1;
+      if (!url) {
+        memoryMediaErrCount += 1;
+        if (!firstMemErrDetail && error) firstMemErrDetail = error;
+      }
       return { ...m, photo_url: url, photo_error: error || "" };
     })
   );
@@ -1785,7 +1837,7 @@ async function loadFromSupabase() {
 
   if (memoryMediaErrCount > 0) {
     showNotice(
-      `Ada ${memoryMediaErrCount} foto kenangan yang belum bisa diakses dari Storage Supabase. Jalankan supabase/fix_memories_storage.sql di SQL Editor Supabase agar semua anggota keluarga bisa melihat foto bersama.`
+      `Ada ${memoryMediaErrCount} foto kenangan belum bisa dibuka dari Storage Supabase (${firstMemErrDetail || "cek kebijakan Storage"}). Buka Supabase Dashboard → Storage → family-memories → Policies lalu pastikan izin SELECT untuk authenticated aktif.`
     );
   }
 
