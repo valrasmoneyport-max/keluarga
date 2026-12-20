@@ -291,10 +291,13 @@ function renderAmbientStickers() {
   const layer = document.getElementById("ambient-3d-layer");
   const root = document.documentElement;
 
+  root.dataset.stickerDensity = stickerCfg.density || "medium";
+
   if (stickerCfg.mode === "off") {
     root.dataset.ornamentPrimary = "off";
     root.dataset.ornamentSecondary = "off";
     if (layer) layer.innerHTML = "";
+    if (typeof syncExplorerVinesAttr === "function") syncExplorerVinesAttr();
     return;
   }
 
@@ -311,6 +314,7 @@ function renderAmbientStickers() {
   // Sync 3D corner ornaments on every .card box across the app
   root.dataset.ornamentPrimary = activeKinds[0];
   root.dataset.ornamentSecondary = activeKinds[1] || activeKinds[0];
+  if (typeof syncExplorerVinesAttr === "function") syncExplorerVinesAttr();
 
   if (!layer) return;
 
@@ -733,7 +737,7 @@ function sanitizeSafeUrl(rawUrl, allowBlob = false) {
   if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
     return s;
   }
-  if (allowBlob && /^blob:https?:\/\/[^\s"'<>]+$/i.test(s)) {
+  if (allowBlob && /^blob:(?:https?:\/\/|null\/)[^\s"'<>]+$/i.test(s)) {
     return s;
   }
   try {
@@ -853,6 +857,7 @@ function loadExplorerPrefs() {
       return {
         enabled: typeof p.enabled === "boolean" ? p.enabled : isIbnu,
         expeditionTerms: typeof p.expeditionTerms === "boolean" ? p.expeditionTerms : true,
+        vines: typeof p.vines === "boolean" ? p.vines : true,
         themeOverride: Boolean(p.themeOverride),
         customAvatarOverride: Boolean(p.customAvatarOverride)
       };
@@ -860,7 +865,7 @@ function loadExplorerPrefs() {
   } catch {
     // ignore
   }
-  return { enabled: isIbnu, expeditionTerms: true, themeOverride: false, customAvatarOverride: false };
+  return { enabled: isIbnu, expeditionTerms: true, vines: true, themeOverride: false, customAvatarOverride: false };
 }
 
 function saveExplorerPrefs(prefs) {
@@ -871,7 +876,14 @@ function saveExplorerPrefs(prefs) {
   }
 }
 
-let explorerPrefs = { enabled: false, expeditionTerms: true, themeOverride: false, customAvatarOverride: false };
+let explorerPrefs = { enabled: false, expeditionTerms: true, vines: true, themeOverride: false, customAvatarOverride: false };
+
+function syncExplorerVinesAttr() {
+  const root = document.documentElement;
+  const inExpVisual = Boolean(explorerPrefs?.enabled || currentThemeId === "peta-ekspedisi");
+  const vinesAllowed = explorerPrefs?.vines !== false && stickerCfg?.mode !== "off";
+  root.dataset.explorerVines = inExpVisual && vinesAllowed ? "on" : "off";
+}
 
 function isExplorerModeActive() {
   return Boolean(explorerPrefs?.enabled);
@@ -933,13 +945,19 @@ function syncExplorerModeUI() {
   setTxt("wish-section-title", "🗺️ Misi & Destinasi (Wishlist)", "🎁 Papan Ide & Wishlist Bersama");
   setTxt("memories-section-title", "📖 Logbook Kenangan Keluarga", "📸 Jurnal Kenangan Keluarga");
 
+  syncExplorerVinesAttr();
+
   // Sync checkboxes in Settings Modal
   const modeCb = document.getElementById("explorer-mode-toggle");
   const termsCb = document.getElementById("explorer-terms-toggle");
   const termsRow = document.getElementById("explorer-terms-row");
+  const vinesCb = document.getElementById("explorer-vines-toggle");
+  const vinesRow = document.getElementById("explorer-vines-row");
   if (modeCb) modeCb.checked = active;
   if (termsCb) termsCb.checked = Boolean(explorerPrefs.expeditionTerms);
   if (termsRow) termsRow.hidden = !active;
+  if (vinesCb) vinesCb.checked = explorerPrefs.vines !== false;
+  if (vinesRow) vinesRow.hidden = !(active || currentThemeId === "peta-ekspedisi");
 }
 
 function isImageAvatar(avatarVal) {
@@ -1201,6 +1219,9 @@ function switchTab(tabName) {
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
+  if (tabName === "memories" && typeof refreshMemoryUrlsIfNeeded === "function") {
+    refreshMemoryUrlsIfNeeded(false);
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1632,6 +1653,102 @@ async function loadV8TablesQuietly() {
   state.notes = !noteRes.error && Array.isArray(noteRes.data) ? noteRes.data : [];
 }
 
+let memoryBlobUrls = [];
+let memoriesSignedAt = 0;
+
+function revokeMemoryBlobUrls() {
+  memoryBlobUrls.forEach((u) => {
+    try {
+      URL.revokeObjectURL(u);
+    } catch {
+      // ignore
+    }
+  });
+  memoryBlobUrls = [];
+}
+
+function normalizeStoragePath(rawPath) {
+  let p = String(rawPath || "").trim();
+  if (!p) return "";
+  if (/^https?:\/\//i.test(p)) return p;
+  p = p.replace(/^\/+/, "");
+  if (p.startsWith("family-memories/")) {
+    p = p.slice("family-memories/".length);
+  }
+  return p;
+}
+
+async function resolveMemoryMediaUrl(rawPath, preferBlobDownload = false) {
+  const path = normalizeStoragePath(rawPath);
+  if (!path) return { url: "", error: null };
+  if (/^https?:\/\//i.test(path)) return { url: path, error: null };
+  if (!supabase) return { url: "", error: "Supabase belum aktif" };
+
+  let lastErr = null;
+
+  // 1. Coba signed URL (6 jam) jika tidak sedang meminta fallback blob langsung
+  if (!preferBlobDownload) {
+    try {
+      const { data, error } = await supabase.storage.from("family-memories").createSignedUrl(path, 21600);
+      if (!error && data?.signedUrl) {
+        let signed = String(data.signedUrl).trim();
+        if (signed.startsWith("/") && cleanUrl) {
+          signed = `${cleanUrl}${signed}`;
+        }
+        if (sanitizeSafeUrl(signed, true)) {
+          return { url: signed, error: null };
+        }
+      }
+      if (error) lastErr = error.message || "Gagal membuat tautan foto";
+    } catch (err) {
+      lastErr = err?.message || "Gagal membuat tautan foto";
+    }
+  }
+
+  // 2. Fallback tangguh: unduh langsung memakai sesi terautentikasi -> Blob URL lokal
+  try {
+    const { data: blob, error: dlErr } = await supabase.storage.from("family-memories").download(path);
+    if (!dlErr && blob && blob.size > 0) {
+      const blobUrl = URL.createObjectURL(blob);
+      memoryBlobUrls.push(blobUrl);
+      return { url: blobUrl, error: null };
+    }
+    if (dlErr) lastErr = dlErr.message || lastErr;
+  } catch (err) {
+    lastErr = err?.message || lastErr;
+  }
+
+  return { url: "", error: lastErr || "Foto tidak dapat diakses di Storage" };
+}
+
+async function refreshMemoryUrlsIfNeeded(force = false) {
+  if (!supabase || isDemo || !state.memories.length) return;
+  const expired = Date.now() - memoriesSignedAt > 30 * 60 * 1000;
+  const hasMissing = state.memories.some((m) => m.photo_path && !m.photo_url);
+  if (!force && !expired && !hasMissing) return;
+
+  let changed = false;
+  let storageErrCount = 0;
+  const updated = await Promise.all(
+    state.memories.map(async (m) => {
+      if (!m.photo_path) return m;
+      if (!force && !expired && m.photo_url) return m;
+      const res = await resolveMemoryMediaUrl(m.photo_path, false);
+      if (res.url) {
+        changed = true;
+        return { ...m, photo_url: res.url, photo_error: "" };
+      }
+      storageErrCount += 1;
+      return { ...m, photo_error: res.error || "Gagal memuat foto" };
+    })
+  );
+  memoriesSignedAt = Date.now();
+  state.memories = updated;
+  if (changed || storageErrCount > 0) {
+    renderMemories();
+  }
+}
+
 async function loadFromSupabase() {
   showNotice("");
   const [txRes, goalRes, wishRes, memRes] = await Promise.all([
@@ -1648,19 +1765,29 @@ async function loadFromSupabase() {
   }
 
   await loadProfilesQuietly();
+  revokeMemoryBlobUrls();
 
+  let memoryMediaErrCount = 0;
   const memories = await Promise.all(
     (memRes.data || []).map(async (m) => {
-      if (!m.photo_path) return { ...m, photo_url: "" };
-      const { data } = await supabase.storage.from("family-memories").createSignedUrl(m.photo_path, 3600);
-      return { ...m, photo_url: data?.signedUrl || "" };
+      if (!m.photo_path) return { ...m, photo_url: "", photo_error: "" };
+      const { url, error } = await resolveMemoryMediaUrl(m.photo_path, false);
+      if (!url) memoryMediaErrCount += 1;
+      return { ...m, photo_url: url, photo_error: error || "" };
     })
   );
+  memoriesSignedAt = Date.now();
 
   state.transactions = txRes.data || [];
   state.goals = goalRes.data || [];
   state.wishlist = wishRes.data || [];
   state.memories = memories;
+
+  if (memoryMediaErrCount > 0) {
+    showNotice(
+      `Ada ${memoryMediaErrCount} foto kenangan yang belum bisa diakses dari Storage Supabase. Jalankan supabase/fix_memories_storage.sql di SQL Editor Supabase agar semua anggota keluarga bisa melihat foto bersama.`
+    );
+  }
 
   await loadV8TablesQuietly();
   renderAll();
@@ -2395,13 +2522,18 @@ function renderMemories() {
     .map((m) => {
       const safeMediaUrl = sanitizeSafeUrl(m.photo_url, true);
       const isVid = safeMediaUrl && isVideoMemory(m);
-      let mediaHtml = `<div class="memory-placeholder" style="border-radius:10px;height:185px;">🏡✨</div>`;
+      let mediaHtml = m.photo_path
+        ? `<div class="memory-photo-fallback">
+            <span>🖼️ Foto belum termuat (${escapeHtml(m.photo_error || "izin Storage / koneksi")})</span>
+            <button type="button" class="btn btn-glass btn-xs" data-retry-mem="${escapeHtml(m.id)}">🔄 Muat Ulang Foto</button>
+          </div>`
+        : `<div class="memory-placeholder" style="border-radius:10px;height:185px;">🏡✨</div>`;
       let zoomBtnHtml = "";
       if (safeMediaUrl) {
         if (isVid) {
-          mediaHtml = `<video class="memory-video" style="border-radius:10px;height:205px;" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`;
+          mediaHtml = `<video class="memory-video" data-mem-id="${escapeHtml(m.id)}" data-mem-path="${escapeHtml(m.photo_path || "")}" style="border-radius:10px;height:205px;" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`;
         } else {
-          mediaHtml = `<img class="memory-photo" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}" src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(m.title)}" />`;
+          mediaHtml = `<img class="memory-photo" data-mem-id="${escapeHtml(m.id)}" data-mem-path="${escapeHtml(m.photo_path || "")}" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}" src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(m.title)}" loading="lazy" />`;
           zoomBtnHtml = `<button type="button" class="polaroid-zoom-pill" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}">🔍 Perbesar</button>`;
         }
       }
@@ -2511,6 +2643,52 @@ function renderMemories() {
       deleteMemory(b.dataset.delMem);
     })
   );
+
+  // Pemulihan otomatis jika gambar signed URL gagal termuat -> coba unduh langsung via Blob terautentikasi
+  el.querySelectorAll("img.memory-photo[data-mem-path]").forEach((img) => {
+    img.addEventListener("error", async () => {
+      if (img.dataset.blobRetryDone === "1") return;
+      img.dataset.blobRetryDone = "1";
+      const memId = img.dataset.memId;
+      const memPath = img.dataset.memPath;
+      if (!memPath || !supabase || isDemo) return;
+      const res = await resolveMemoryMediaUrl(memPath, true);
+      if (res.url) {
+        img.src = res.url;
+        img.dataset.zoomSrc = res.url;
+        const frame = img.closest(".polaroid-photo-frame");
+        const zoomBtn = frame ? frame.querySelector(".polaroid-zoom-pill") : null;
+        if (zoomBtn) zoomBtn.dataset.zoomSrc = res.url;
+        state.memories = state.memories.map((m) => (m.id === memId ? { ...m, photo_url: res.url, photo_error: "" } : m));
+      } else {
+        state.memories = state.memories.map((m) =>
+          m.id === memId ? { ...m, photo_url: "", photo_error: res.error || "Foto tidak bisa dibuka" } : m
+        );
+        renderMemories();
+      }
+    });
+  });
+
+  el.querySelectorAll("[data-retry-mem]").forEach((btn) => {
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      const memId = btn.dataset.retryMem;
+      const target = state.memories.find((x) => x.id === memId);
+      if (!target || !target.photo_path) return;
+      btn.disabled = true;
+      btn.textContent = "Memuat...";
+      const res = await resolveMemoryMediaUrl(target.photo_path, true);
+      if (res.url) {
+        state.memories = state.memories.map((m) => (m.id === memId ? { ...m, photo_url: res.url, photo_error: "" } : m));
+        renderMemories();
+        showToast("Foto kenangan berhasil dimuat! 📸");
+      } else {
+        state.memories = state.memories.map((m) => (m.id === memId ? { ...m, photo_error: res.error || "Gagal memuat" } : m));
+        renderMemories();
+        showToast("Gagal memuat foto — pastikan kebijakan Storage Supabase sudah aktif.");
+      }
+    });
+  });
 }
 
 function exportCsvReport() {
@@ -3266,8 +3444,8 @@ async function saveMemory({ title, story, memory_date, file }, editId) {
       await supabase.storage.from("family-memories").remove([existing.photo_path]);
     }
     photoPath = nextPath;
-    const { data: signed } = await supabase.storage.from("family-memories").createSignedUrl(photoPath, 3600);
-    newSignedUrl = signed?.signedUrl || "";
+    const signedRes = await resolveMemoryMediaUrl(photoPath, false);
+    newSignedUrl = signedRes.url || "";
   }
 
   if (editId) {
@@ -3619,6 +3797,7 @@ function enterApp(user, demo = false, playCurtain = false) {
 }
 
 function wipeSensitiveSessionMemory() {
+  if (typeof revokeMemoryBlobUrls === "function") revokeMemoryBlobUrls();
   state = {
     transactions: [],
     goals: [],
@@ -3631,7 +3810,7 @@ function wipeSensitiveSessionMemory() {
   };
   profilesMap = {};
   myProfile = { display_name: "Keluarga", avatar: "😊" };
-  explorerPrefs = { enabled: false, expeditionTerms: true };
+  explorerPrefs = { enabled: false, expeditionTerms: true, vines: true, themeOverride: false, customAvatarOverride: false };
   if (typeof syncExplorerModeUI === "function") syncExplorerModeUI();
   const balEl = document.getElementById("sum-balance");
   const incEl = document.getElementById("sum-income");
@@ -5284,6 +5463,15 @@ function initV19Interactive3D() {
       saveExplorerPrefs(explorerPrefs);
       syncExplorerModeUI();
       if (currentUser || isDemo) renderFinance();
+    });
+  }
+  const expVinesCb = document.getElementById("explorer-vines-toggle");
+  if (expVinesCb) {
+    expVinesCb.addEventListener("change", () => {
+      explorerPrefs.vines = expVinesCb.checked;
+      saveExplorerPrefs(explorerPrefs);
+      syncExplorerModeUI();
+      showToast(explorerPrefs.vines ? "🌿 Sulur pohon merambat diaktifkan!" : "Sulur pohon merambat disembunyikan.");
     });
   }
 
