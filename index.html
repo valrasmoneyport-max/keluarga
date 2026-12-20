@@ -8,24 +8,31 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SabtikaFamily" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in; media-src 'self' blob: https://*.supabase.co https://*.supabase.in; connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co wss://*.supabase.in https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <title>SabtikaFamily — Ruang Hangat Keluarga</title>
-  <link rel="manifest" href="manifest.json?v=23" />
-  <link rel="icon" href="assets/favicon.ico?v=23" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=23" />
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=23" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=23" />
+  <link rel="manifest" href="manifest.json?v=24" />
+  <link rel="icon" href="assets/favicon.ico?v=24" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=24" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=24" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=24" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=23" />
+  <link rel="stylesheet" href="assets/style.css?v=24" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
   <div id="ambient-3d-layer" class="ambient-3d-layer" aria-hidden="true"></div>
+  <!-- HIASAN SULUR & POHON MERAMBAT ALAM BEBAS (v24 MODE PETUALANG) -->
+  <div id="expedition-vines-layer" class="expedition-vines-layer" aria-hidden="true">
+    <span class="exp-vine-strand exp-vine-tl"></span>
+    <span class="exp-vine-strand exp-vine-tr"></span>
+    <span class="exp-vine-strand exp-vine-bl"></span>
+    <span class="exp-vine-strand exp-vine-br"></span>
+  </div>
 
   <!-- TIRAI KAIN ELEGAN BERTEMA TURKI (v13 LOGIN REVEAL) -->
   <div id="login-curtain-overlay" class="login-curtain-overlay" hidden aria-hidden="true">
@@ -63,7 +70,7 @@
   <div id="auth-view" class="auth-wrapper">
     <div class="auth-card">
       <div class="brand auth-brand">
-        <div class="brand-badge"><img src="assets/icon-192.png?v=23" alt="SabtikaFamily" class="brand-badge-img" /></div>
+        <div class="brand-badge"><img src="assets/icon-192.png?v=24" alt="SabtikaFamily" class="brand-badge-img" /></div>
         <div>
           <h1>SabtikaFamily</h1>
           <p class="muted small">Ruang hangat &amp; privat keluarga kecil kita</p>
@@ -98,7 +105,7 @@
     <header class="topbar">
       <div class="container topbar-inner">
         <div class="brand">
-          <div class="brand-badge"><img src="assets/icon-192.png?v=23" alt="SabtikaFamily" class="brand-badge-img" /></div>
+          <div class="brand-badge"><img src="assets/icon-192.png?v=24" alt="SabtikaFamily" class="brand-badge-img" /></div>
           <div>
             <strong class="brand-title">SabtikaFamily</strong>
             <div class="muted xs brand-sub">Ruang Hangat Keluarga</div>
@@ -520,7 +527,7 @@
         <div class="section-block">
           <div class="section-header">
             <div>
-              <h2>📸 Jurnal &amp; Album Kenangan Privat</h2>
+              <h2 id="memories-section-title">📸 Jurnal &amp; Album Kenangan Privat</h2>
               <p class="muted xs">Simpan momen hangat keluarga lengkap dengan foto atau video pendek</p>
             </div>
             <button type="button" class="btn btn-coral btn-sm" data-open-modal="memory">+ Simpan Kenangan</button>
@@ -895,6 +902,10 @@
             <input type="checkbox" id="explorer-terms-toggle" checked />
             <span>Gunakan istilah ekspedisi (<em>Bekal Perjalanan</em>, <em>Suplai Masuk</em>, <em>Logistik Keluar</em>)</span>
           </label>
+          <label class="check-field explorer-toggle-row" id="explorer-vines-row">
+            <input type="checkbox" id="explorer-vines-toggle" checked />
+            <span>🌿 Tampilkan hiasan pohon &amp; sulur merambat di tepi layar &amp; bingkai kartu</span>
+          </label>
           <p class="muted xs" style="margin:2px 0 0;">Otomatis aktif saat login akun <strong>Ibnuzaki</strong>, dan tetap bisa dimatikan atau dicoba akun lain kapan saja.</p>
         </div>
 
@@ -919,6 +930,6 @@
   <div id="print-report" class="print-report" aria-hidden="true"></div>
 
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js?v=23"></script>
+  <script type="module" src="assets/app.js?v=24"></script>
 </body>
 </html>
