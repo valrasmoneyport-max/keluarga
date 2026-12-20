@@ -12,15 +12,15 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <title>SabtikaFamily — Ruang Hangat Keluarga</title>
-  <link rel="manifest" href="manifest.json?v=21.1" />
-  <link rel="icon" href="assets/favicon.ico?v=21" sizes="any" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=21" />
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=21" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=21" />
+  <link rel="manifest" href="manifest.json?v=22" />
+  <link rel="icon" href="assets/favicon.ico?v=22" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=22" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=22" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=22" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=21.1" />
+  <link rel="stylesheet" href="assets/style.css?v=22" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -47,11 +47,13 @@
     <div class="curtain-seam-glow"></div>
     <div class="curtain-centerpiece">
       <div class="curtain-arch-frame">
-        <div class="curtain-eyebrow">✦ SABTIKAFAMILY ✦</div>
+        <div class="curtain-eyebrow" id="curtain-eyebrow-text">✦ SABTIKAFAMILY ✦</div>
         <div class="curtain-avatar-ring">
+          <span class="curtain-compass-needle" aria-hidden="true">🧭</span>
           <div id="curtain-avatar-slot" class="curtain-avatar-slot">🏡</div>
         </div>
         <div id="curtain-greeting-text" class="curtain-greeting-text">Selamat datang! ✨</div>
+        <div id="curtain-rank-badge" class="curtain-rank-badge" hidden></div>
         <div id="curtain-sub-text" class="curtain-sub-text">Membuka ruang hangat keluarga...</div>
       </div>
     </div>
@@ -61,7 +63,7 @@
   <div id="auth-view" class="auth-wrapper">
     <div class="auth-card">
       <div class="brand auth-brand">
-        <div class="brand-badge"><img src="assets/icon-192.png?v=21" alt="SabtikaFamily" class="brand-badge-img" /></div>
+        <div class="brand-badge"><img src="assets/icon-192.png?v=22" alt="SabtikaFamily" class="brand-badge-img" /></div>
         <div>
           <h1>SabtikaFamily</h1>
           <p class="muted small">Ruang hangat &amp; privat keluarga kecil kita</p>
@@ -96,7 +98,7 @@
     <header class="topbar">
       <div class="container topbar-inner">
         <div class="brand">
-          <div class="brand-badge"><img src="assets/icon-192.png?v=21" alt="SabtikaFamily" class="brand-badge-img" /></div>
+          <div class="brand-badge"><img src="assets/icon-192.png?v=22" alt="SabtikaFamily" class="brand-badge-img" /></div>
           <div>
             <strong class="brand-title">SabtikaFamily</strong>
             <div class="muted xs brand-sub">Ruang Hangat Keluarga</div>
@@ -152,7 +154,10 @@
                 <span id="greeting-avatar-slot">😊</span>
               </button>
               <div>
-                <div class="terrace-sky-pill" id="terrace-time-badge">🌙 Malam Bosphorus</div>
+                <div class="terrace-pills-row">
+                  <div class="terrace-sky-pill" id="terrace-time-badge">🌙 Malam Bosphorus</div>
+                  <div class="explorer-rank-pill" id="explorer-rank-pill" hidden>🧭 Pramuka Muda</div>
+                </div>
                 <h1 id="greeting-title">Halo Keluarga! ✨</h1>
                 <p id="greeting-date" class="terrace-date-text small"></p>
               </div>
@@ -180,8 +185,9 @@
                 <span class="terrace-member-ring"><img src="assets/avatars/valen.jpg" alt="Valen" /></span>
                 <span class="terrace-member-name">Valen</span>
               </button>
-              <button type="button" class="terrace-member-item" data-member-key="ibnuzaki" title="Profil Ibnuzaki">
-                <span class="terrace-member-ring"><img src="assets/avatars/ibnuzaki.jpg" alt="Ibnuzaki" /></span>
+              <button type="button" class="terrace-member-item is-explorer-cast" data-member-key="ibnuzaki" title="Profil Penjelajah Ibnuzaki">
+                <span class="terrace-member-ring"><img src="assets/avatars/ibnuzaki.jpg?v=22" alt="Ibnuzaki" /></span>
+                <span class="terrace-explorer-pin" aria-hidden="true">🧭</span>
                 <span class="terrace-member-name">Ibnuzaki</span>
               </button>
               <button type="button" class="terrace-member-item" data-member-key="ayyubi" title="Profil Ayyubi">
@@ -220,7 +226,7 @@
             <div class="arch-parallax-layer arch-rim-glow" aria-hidden="true"></div>
             <div class="arch-top-crown">
               <span class="arch-ornament-gem">✦</span>
-              <span class="label-soft">Sisa Kas Bersih 💰</span>
+              <span class="label-soft" id="balance-card-title">Sisa Kas Bersih 💰</span>
               <div class="balance-head-actions">
                 <button type="button" id="toggle-balance-btn" class="eye-btn" title="Sembunyikan/tampilkan sisa kas" aria-label="Sembunyikan atau tampilkan sisa kas">👁️</button>
                 <span id="balance-badge" class="pill pill-mint">Kas Sehat</span>
@@ -246,7 +252,7 @@
 
           <div class="card stat-card">
             <div class="card-top-row">
-              <span class="muted small">Pemasukan 📈</span>
+              <span class="muted small" id="income-card-title">Pemasukan 📈</span>
               <span class="dot dot-mint"></span>
             </div>
             <div id="sum-income" class="stat-value text-mint">Rp 0</div>
@@ -255,7 +261,7 @@
 
           <div class="card stat-card">
             <div class="card-top-row">
-              <span class="muted small">Pengeluaran 🛍️</span>
+              <span class="muted small" id="expense-card-title">Pengeluaran 🛍️</span>
               <span class="dot dot-coral"></span>
             </div>
             <div id="sum-expense" class="stat-value text-coral">Rp 0</div>
@@ -304,7 +310,7 @@
 
           <div class="card">
             <div class="card-head">
-              <h2>🧾 Riwayat Transaksi</h2>
+              <h2 id="tx-history-title">🧾 Riwayat Transaksi</h2>
               <button type="button" class="btn btn-mint-soft btn-xs" data-open-modal="tx">+ Transaksi</button>
             </div>
             <div id="tx-list" class="tx-list"></div>
@@ -317,7 +323,7 @@
         <div class="section-block">
           <div class="section-header">
             <div>
-              <h2>🎯 Target Tabungan Bersama</h2>
+              <h2 id="goals-section-title">🎯 Target Tabungan Bersama</h2>
               <p class="muted xs">Cicil impian keluarga bareng-bareng dan pantau progresnya</p>
             </div>
             <button type="button" class="btn btn-mint-soft btn-sm" data-open-modal="goal">+ Buat Target</button>
@@ -328,7 +334,7 @@
         <div class="section-block">
           <div class="section-header">
             <div>
-              <h2>🎁 Papan Ide &amp; Wishlist Bersama</h2>
+              <h2 id="wish-section-title">🎁 Papan Ide &amp; Wishlist Bersama</h2>
               <p class="muted xs">Geser tumpukan kartu 3D ke samping untuk melihat ide &amp; vote bersama</p>
             </div>
             <div class="card-tools">
@@ -429,6 +435,10 @@
                 <button type="button" class="sound-preset-btn" data-sound="fire">
                   <span class="sound-ico">🔥</span>
                   <span class="sound-meta"><strong>Api Unggun</strong><small>Malam santai</small></span>
+                </button>
+                <button type="button" class="sound-preset-btn sound-preset-wide" data-sound="forest">
+                  <span class="sound-ico">🌲</span>
+                  <span class="sound-meta"><strong>Malam Hutan &amp; Jangkrik</strong><small>Kemah tenang • Mode Petualang</small></span>
                 </button>
               </div>
 
@@ -791,7 +801,7 @@
               <span>Valen</span>
             </button>
             <button type="button" class="korean-avatar-opt" data-avatar="preset:ibnuzaki" data-suggested-name="Ibnuzaki">
-              <img src="assets/avatars/ibnuzaki.jpg" alt="Avatar Ibnuzaki" loading="lazy" />
+              <img src="assets/avatars/ibnuzaki.jpg?v=22" alt="Avatar Ibnuzaki" loading="lazy" />
               <span>Ibnuzaki</span>
             </button>
             <button type="button" class="korean-avatar-opt" data-avatar="preset:ayyubi" data-suggested-name="Ayyubi">
@@ -835,15 +845,15 @@
       <div class="modal-header">
         <div>
           <h2 id="settings-modal-title">⚙️ Tema &amp; Pernak-Pernik 3D</h2>
-          <p class="muted xs" style="margin:3px 0 0;">5 tema Turki + Langit Scarlet &amp; ornamen 3D</p>
+          <p class="muted xs" style="margin:3px 0 0;">Tema Turki, Langit Scarlet, Peta Ekspedisi &amp; ornamen 3D</p>
         </div>
         <button type="button" id="close-settings-btn" class="btn btn-ghost btn-xs" aria-label="Tutup">✕</button>
       </div>
 
       <div class="stack">
         <div class="settings-section">
-          <div class="settings-label">🎨 6 Tema Aplikasi</div>
-          <div id="theme-presets-grid" class="theme-list-v10" role="radiogroup" aria-label="Pilihan 6 tema aplikasi"></div>
+          <div class="settings-label">🎨 7 Tema Aplikasi</div>
+          <div id="theme-presets-grid" class="theme-list-v10" role="radiogroup" aria-label="Pilihan 7 tema aplikasi"></div>
         </div>
 
         <div class="settings-section">
@@ -861,6 +871,7 @@
             <label class="sticker-opt-chip"><input type="checkbox" value="panas" /> <span>☀️ Surya &amp; Ombak</span></label>
             <label class="sticker-opt-chip"><input type="checkbox" value="hagia" /> <span>🕌 Lentera Emas</span></label>
             <label class="sticker-opt-chip"><input type="checkbox" value="scarlet" /> <span>🎈 Awan &amp; Scarlet</span></label>
+            <label class="sticker-opt-chip"><input type="checkbox" value="ekspedisi" /> <span>🧭 Kompas &amp; Peta</span></label>
           </div>
 
           <div class="setting-row" id="sticker-density-row">
@@ -871,6 +882,19 @@
               <button type="button" class="seg-btn" data-sticker-density="high">Banyak</button>
             </div>
           </div>
+        </div>
+
+        <div class="settings-section explorer-settings-box">
+          <div class="settings-label">🧭 Mode Petualang (Ekspedisi Ibnuzaki)</div>
+          <label class="check-field explorer-toggle-row">
+            <input type="checkbox" id="explorer-mode-toggle" />
+            <span>Aktifkan Mode Petualang (jalur pendakian, pangkat &amp; logbook cap paspor)</span>
+          </label>
+          <label class="check-field explorer-toggle-row" id="explorer-terms-row">
+            <input type="checkbox" id="explorer-terms-toggle" checked />
+            <span>Gunakan istilah ekspedisi (<em>Bekal Perjalanan</em>, <em>Suplai Masuk</em>, <em>Logistik Keluar</em>)</span>
+          </label>
+          <p class="muted xs" style="margin:2px 0 0;">Otomatis aktif saat login akun <strong>Ibnuzaki</strong>, dan tetap bisa dimatikan atau dicoba akun lain kapan saja.</p>
         </div>
 
         <div class="settings-footer-v10">
@@ -894,6 +918,6 @@
   <div id="print-report" class="print-report" aria-hidden="true"></div>
 
   <script src="assets/config.js"></script>
-  <script type="module" src="assets/app.js?v=21.1"></script>
+  <script type="module" src="assets/app.js?v=22"></script>
 </body>
 </html>

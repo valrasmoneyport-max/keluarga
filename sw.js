@@ -1,23 +1,23 @@
-const CACHE_NAME = "sabtikafamily-v21-1-shell";
+const CACHE_NAME = "sabtikafamily-v22-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=21.1",
-  "./assets/style.css?v=21.1",
-  "./assets/app.js?v=21.1",
+  "./manifest.json?v=22",
+  "./assets/style.css?v=22",
+  "./assets/app.js?v=22",
   "./assets/config.js",
-  "./assets/favicon.ico?v=21",
-  "./assets/favicon.svg?v=21",
-  "./assets/icon-192.png?v=21",
+  "./assets/favicon.ico?v=22",
+  "./assets/favicon.svg?v=22",
+  "./assets/icon-192.png?v=22",
   "./assets/icon-512.png?v=15",
   "./assets/icon-192-maskable.png?v=15",
   "./assets/icon-512-maskable.png?v=15",
-  "./assets/apple-touch-icon.png?v=21",
+  "./assets/apple-touch-icon.png?v=22",
   "./assets/login-bg.jpg",
   "./assets/avatars/ayah.jpg",
   "./assets/avatars/mamah.jpg",
   "./assets/avatars/valen.jpg",
-  "./assets/avatars/ibnuzaki.jpg",
+  "./assets/avatars/ibnuzaki.jpg?v=22",
   "./assets/avatars/ayyubi.jpg"
 ];
 
