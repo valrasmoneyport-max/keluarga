@@ -299,7 +299,9 @@ function renderAmbientStickers() {
   }
 
   let activeKinds = [];
-  if (stickerCfg.mode === "auto") {
+  if (currentThemeId === "peta-ekspedisi" && stickerCfg.mode === "auto") {
+    activeKinds = ["ekspedisi"];
+  } else if (stickerCfg.mode === "auto") {
     const mapped = THEME_TO_STICKER[currentThemeId] || "hagia";
     activeKinds = [mapped];
   } else {
@@ -819,7 +821,7 @@ document.addEventListener(
 
 
 // === v22 MODE PETUALANG (KONSEP EKSPEDISI KHUSUS AKUN IBNUZAKI) ===
-const EXPLORER_PREFS_PREFIX = "sabtikafamily_explorer_v22_";
+const EXPLORER_PREFS_PREFIX = "sabtikafamily_explorer_v23_";
 
 function isIbnuzakiIdentity(displayName, email = "", avatarVal = "") {
   return (
@@ -827,6 +829,14 @@ function isIbnuzakiIdentity(displayName, email = "", avatarVal = "") {
     guessKoreanAvatarByText(email) === "preset:ibnuzaki" ||
     avatarVal === "preset:ibnuzaki"
   );
+}
+
+function formatCleanDisplayName(displayName, email = "") {
+  const raw = String(displayName || "").trim() || "Keluarga";
+  if (isIbnuzakiIdentity(raw, email) && /^ibnuzaki[\d._-]*$/i.test(raw)) {
+    return "Ibnuzaki";
+  }
+  return raw;
 }
 
 function getExplorerPrefsKey() {
@@ -842,13 +852,15 @@ function loadExplorerPrefs() {
       const p = JSON.parse(raw);
       return {
         enabled: typeof p.enabled === "boolean" ? p.enabled : isIbnu,
-        expeditionTerms: typeof p.expeditionTerms === "boolean" ? p.expeditionTerms : true
+        expeditionTerms: typeof p.expeditionTerms === "boolean" ? p.expeditionTerms : true,
+        themeOverride: Boolean(p.themeOverride),
+        customAvatarOverride: Boolean(p.customAvatarOverride)
       };
     }
   } catch {
     // ignore
   }
-  return { enabled: isIbnu, expeditionTerms: true };
+  return { enabled: isIbnu, expeditionTerms: true, themeOverride: false, customAvatarOverride: false };
 }
 
 function saveExplorerPrefs(prefs) {
@@ -859,7 +871,7 @@ function saveExplorerPrefs(prefs) {
   }
 }
 
-let explorerPrefs = { enabled: false, expeditionTerms: true };
+let explorerPrefs = { enabled: false, expeditionTerms: true, themeOverride: false, customAvatarOverride: false };
 
 function isExplorerModeActive() {
   return Boolean(explorerPrefs?.enabled);
@@ -1035,13 +1047,20 @@ function getAuthorBadge(userId) {
   const p = profilesMap[userId];
   if (p && p.display_name) {
     const av = resolveEffectiveAvatar(p.avatar, p.display_name);
-    const mark = isIbnuzakiIdentity(p.display_name, "", av) ? `<span class="author-explorer-mark" title="Penjelajah">🧭</span>` : "";
-    return `<span class="author-tag">${renderAvatarHtml(av, p.display_name, "avatar-img avatar-img-tag")} <span>${escapeHtml(p.display_name)}</span>${mark}</span>`;
+    const cleanName = formatCleanDisplayName(p.display_name);
+    const isExpUser = isIbnuzakiIdentity(p.display_name, "", av);
+    const effAv = isExpUser ? "preset:ibnuzaki" : av;
+    const mark = isExpUser ? `<span class="author-explorer-mark" title="Penjelajah">🧭</span>` : "";
+    return `<span class="author-tag">${renderAvatarHtml(effAv, cleanName, "avatar-img avatar-img-tag")} <span>${escapeHtml(cleanName)}</span>${mark}</span>`;
   }
   if (currentUser && userId === currentUser.id) {
-    const av = resolveEffectiveAvatar(myProfile.avatar, myProfile.display_name, currentUser?.email);
-    const mark = isIbnuzakiIdentity(myProfile.display_name, currentUser?.email, av) ? `<span class="author-explorer-mark" title="Penjelajah">🧭</span>` : "";
-    return `<span class="author-tag">${renderAvatarHtml(av, myProfile.display_name, "avatar-img avatar-img-tag")} <span>${escapeHtml(myProfile.display_name)}</span>${mark}</span>`;
+    const cleanName = formatCleanDisplayName(myProfile.display_name, currentUser?.email);
+    const isExpUser = isIbnuzakiIdentity(myProfile.display_name, currentUser?.email, myProfile.avatar);
+    const av = isExpUser && !explorerPrefs.customAvatarOverride
+      ? "preset:ibnuzaki"
+      : resolveEffectiveAvatar(myProfile.avatar, cleanName, currentUser?.email);
+    const mark = isExpUser ? `<span class="author-explorer-mark" title="Penjelajah">🧭</span>` : "";
+    return `<span class="author-tag">${renderAvatarHtml(av, cleanName, "avatar-img avatar-img-tag")} <span>${escapeHtml(cleanName)}</span>${mark}</span>`;
   }
   return "";
 }
@@ -1077,8 +1096,14 @@ function showMemError(msg) {
 }
 
 function updateProfileUI() {
-  const displayName = myProfile.display_name || "Keluarga";
-  const effAvatar = resolveEffectiveAvatar(myProfile.avatar, displayName, currentUser?.email);
+  const displayName = formatCleanDisplayName(myProfile.display_name || "Keluarga", currentUser?.email);
+  const useExplorerAvatar =
+    isExplorerModeActive() &&
+    isIbnuzakiIdentity(myProfile.display_name, currentUser?.email, myProfile.avatar) &&
+    !explorerPrefs.customAvatarOverride;
+  const effAvatar = useExplorerAvatar
+    ? "preset:ibnuzaki"
+    : resolveEffectiveAvatar(myProfile.avatar, displayName, currentUser?.email);
   myProfile.avatar = effAvatar;
   userLabel.textContent = displayName;
   userAvatar.innerHTML = renderAvatarHtml(effAvatar, displayName, "avatar-img avatar-img-header");
@@ -1108,8 +1133,8 @@ function updateProfileUI() {
   }
 
   document.getElementById("greeting-title").textContent = isExplorerModeActive()
-    ? `Siap Berpetualang, ${myProfile.display_name}! 🧭`
-    : `${sapaan}, ${myProfile.display_name}! ${emoji}`;
+    ? `Selamat Berpetualang, ${displayName}! 🧭`
+    : `${sapaan}, ${displayName}! ${emoji}`;
   document.getElementById("greeting-date").textContent = new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     day: "numeric",
@@ -1981,39 +2006,36 @@ let wishViewMode = "deck"; // "deck" | "grid"
 
 function buildExpeditionTrailHtml(pct) {
   const clamped = Math.min(100, Math.max(0, Number(pct) || 0));
-  // Smooth hiking coordinates from Basecamp (12%, 18%) -> Pos 1 (36%, 36%) -> Pos 2 (62%, 58%) -> Puncak! (86%, 80%)
-  const hikerX = (12 + (clamped / 100) * 74).toFixed(1);
-  const hikerY = (18 + (clamped / 100) * 62).toFixed(1);
+  const hikerX = (14 + (clamped / 100) * 70).toFixed(1);
+  const hikerY = (18 + (clamped / 100) * 58).toFixed(1);
   const stageName =
-    clamped >= 100 ? "🏁 Puncak Tercapai!" : clamped >= 65 ? "⛺ Menuju Puncak" : clamped >= 30 ? "⛰️ Pos 2 Pendakian" : "🥾 Start Basecamp";
+    clamped >= 100 ? "🏁 Puncak Tercapai!" : clamped >= 65 ? "⛺ Pos 2 • Menuju Puncak" : clamped >= 25 ? "⛰️ Pos 1 Pendakian" : "🥾 Basecamp";
 
   return `
     <div class="expedition-trail-stage" aria-label="Jalur pendakian tabungan ${clamped}%">
-      <svg class="expedition-mountain-svg" viewBox="0 0 360 136" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 136 L0 94 L68 58 L132 82 L212 36 L296 66 L360 22 L360 136 Z" fill="rgba(10, 22, 18, 0.56)"/>
-        <path d="M0 136 L0 108 L90 78 L168 96 L262 46 L326 24 L360 44 L360 136 Z" fill="rgba(7, 15, 12, 0.78)"/>
-        <path d="M42 112 Q115 95 152 84 T245 55 T312 28" fill="none" stroke="rgba(254, 240, 138, 0.48)" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>
+      <svg class="expedition-mountain-svg" viewBox="0 0 360 158" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M36 132 Q115 112 162 96 T256 62 T316 28" fill="none" stroke="#FEF08A" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.88"/>
       </svg>
       <span class="expedition-stage-tag">${stageName}</span>
-      <span class="cappadocia-pct-badge">🧭 ${clamped}%</span>
-      <div class="expedition-milestone ${clamped >= 0 ? "reached" : ""}" style="left:12%;bottom:14%;">
+      <span class="cappadocia-pct-badge">🧭 ${clamped}% Tercapai</span>
+      <div class="expedition-milestone ${clamped >= 0 ? "reached" : ""}" style="left:14%;bottom:14%;">
         <span class="expedition-dot"></span>
-        <span class="expedition-ms-label">Basecamp</span>
+        <span class="expedition-ms-label">Basecamp (0%)</span>
       </div>
-      <div class="expedition-milestone ${clamped >= 30 ? "reached" : ""}" style="left:36%;bottom:32%;">
+      <div class="expedition-milestone ${clamped >= 25 ? "reached" : ""}" style="left:39%;bottom:32%;">
         <span class="expedition-dot"></span>
-        <span class="expedition-ms-label">Pos 1</span>
+        <span class="expedition-ms-label">Pos 1 (25%)</span>
       </div>
-      <div class="expedition-milestone ${clamped >= 65 ? "reached" : ""}" style="left:62%;bottom:54%;">
+      <div class="expedition-milestone ${clamped >= 65 ? "reached" : ""}" style="left:64%;bottom:54%;">
         <span class="expedition-dot"></span>
-        <span class="expedition-ms-label">Pos 2</span>
+        <span class="expedition-ms-label">Pos 2 (75%)</span>
       </div>
-      <div class="expedition-milestone ${clamped >= 100 ? "reached" : ""}" style="left:86%;bottom:74%;">
+      <div class="expedition-milestone ${clamped >= 100 ? "reached" : ""}" style="left:85%;bottom:74%;">
         <span class="expedition-dot"></span>
-        <span class="expedition-ms-label">Puncak!</span>
+        <span class="expedition-ms-label">🚩 Puncak!</span>
       </div>
       <div class="expedition-hiker-pin" style="left:${hikerX}%;bottom:${hikerY}%;">
-        ${clamped >= 100 ? "🚩" : "⛺"}
+        ${clamped >= 100 ? "🚩" : "⛺🔥"}
       </div>
     </div>
   `;
@@ -2088,14 +2110,30 @@ function renderGoalsAndWishlist() {
             </div>`
             }
 
-            <div class="muted xs">
-              Terkumpul <strong class="text-mint">${formatRp(cur)}</strong> dari <strong>${formatRp(g.target_amount)}</strong>
-              ${g.target_date ? ` • Target ${escapeHtml(formatDateId(g.target_date))}` : ""}
+            <div class="expedition-goal-progress-wrap">
+              <div class="muted xs">
+                Terkumpul <strong class="text-mint">${formatRp(cur)}</strong> / <strong>${formatRp(g.target_amount)}</strong>
+                ${g.target_date ? ` • Target ${escapeHtml(formatDateId(g.target_date))}` : ""}
+              </div>
+              ${
+                isExplorerModeActive()
+                  ? `<div class="expedition-goal-bar-track"><div class="expedition-goal-bar-fill" style="width:${pct}%"></div></div>
+                     <div class="expedition-goal-motivate">${
+                       pct >= 100
+                         ? "🎉 Target ekspedisi tercapai di puncak!"
+                         : pct >= 65
+                           ? "Tinggal pos terakhir menuju puncak! 🎒"
+                           : pct >= 25
+                             ? "Terus melangkah menuju pos berikutnya! ⛰️"
+                             : "Siapkan bekal awal dari Basecamp! 🥾"
+                     }</div>`
+                  : ""
+              }
             </div>
 
             <form class="inline-form" data-topup-goal="${g.id}">
               <input type="number" min="1" step="any" required placeholder="Nominal setor (Rp)" />
-              <button type="submit" class="btn btn-mint btn-sm">+ Setor</button>
+              <button type="submit" class="btn btn-mint btn-sm">${isExplorerModeActive() ? "⛺ Setor Ekspedisi" : "+ Setor"}</button>
             </form>
           </div>
         `;
@@ -2351,19 +2389,56 @@ function renderMemories() {
     return;
   }
 
+  const expMode = isExplorerModeActive();
+
   el.innerHTML = state.memories
     .map((m) => {
       const safeMediaUrl = sanitizeSafeUrl(m.photo_url, true);
       const isVid = safeMediaUrl && isVideoMemory(m);
-      let mediaHtml = `<div class="memory-placeholder" style="border-radius:12px;height:185px;">🏡✨</div>`;
+      let mediaHtml = `<div class="memory-placeholder" style="border-radius:10px;height:185px;">🏡✨</div>`;
       let zoomBtnHtml = "";
       if (safeMediaUrl) {
         if (isVid) {
-          mediaHtml = `<video class="memory-video" style="border-radius:12px;height:205px;" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`;
+          mediaHtml = `<video class="memory-video" style="border-radius:10px;height:205px;" controls playsinline preload="metadata" src="${escapeHtml(safeMediaUrl)}"></video>`;
         } else {
           mediaHtml = `<img class="memory-photo" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}" src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(m.title)}" />`;
           zoomBtnHtml = `<button type="button" class="polaroid-zoom-pill" data-zoom-src="${escapeHtml(safeMediaUrl)}" data-zoom-cap="${escapeHtml(m.title)}">🔍 Perbesar</button>`;
         }
+      }
+
+      if (expMode) {
+        const stampDate = (formatDateId(m.memory_date) || "SABTIKA").toUpperCase();
+        return `
+          <article class="exp-logbook-entry">
+            <div class="exp-parchment-sheet">
+              <span class="exp-paperclip" aria-hidden="true"></span>
+              <div class="exp-parchment-text">${escapeHtml(m.story || "Momen petualangan hangat bersama keluarga SabtikaFamily yang tak terlupakan!")}</div>
+              <div class="exp-passport-stamp" aria-hidden="true">
+                <span class="exp-passport-stamp-top">EKSPEDISI SABTIKA</span>
+                <span class="exp-passport-stamp-mid">⛰️</span>
+                <span class="exp-passport-stamp-date">${escapeHtml(stampDate)}</span>
+                <span class="exp-passport-stamp-top">PASSPORT STAMP</span>
+              </div>
+            </div>
+            <div class="exp-polaroid-overlap">
+              <div class="polaroid-photo-frame">
+                ${mediaHtml}
+                ${zoomBtnHtml}
+              </div>
+              <div class="exp-polaroid-caption-row">
+                <h3 class="exp-polaroid-title">${escapeHtml(m.title)}</h3>
+                <span class="xs" style="color:#6B5C49;white-space:nowrap;">${escapeHtml(formatDateId(m.memory_date))}</span>
+              </div>
+              <div class="exp-polaroid-meta">
+                <div>${getAuthorBadge(m.created_by)}</div>
+                <div class="card-tools">
+                  <button type="button" class="btn btn-ghost btn-xs" data-edit-mem="${m.id}" title="Edit">✏️</button>
+                  <button type="button" class="btn btn-ghost btn-xs" data-del-mem="${m.id}">Hapus</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
       }
 
       return `
@@ -2394,15 +2469,6 @@ function renderMemories() {
                 <span class="polaroid-flip-hint">↻ Depan</span>
               </div>
               <div class="polaroid-back-story">${escapeHtml(m.story || "Momen hangat keluarga SabtikaFamily yang tak terlupakan ✨")}</div>
-              ${
-                isExplorerModeActive()
-                  ? `<div class="passport-stamp-badge" aria-hidden="true">
-                      <span class="passport-stamp-top">EKSPEDISI</span>
-                      <span class="passport-stamp-icon">⛰️</span>
-                      <span class="passport-stamp-date">${escapeHtml(formatDateId(m.memory_date) || "SABTIKA")}</span>
-                    </div>`
-                  : ""
-              }
               <div class="card-top-row">
                 <div class="tx-meta" style="margin-top:0;">
                   <span class="muted xs">📅 ${escapeHtml(formatDateId(m.memory_date))}</span>
@@ -3253,6 +3319,10 @@ async function deleteMemory(id) {
 
 async function saveProfile(displayName, avatar) {
   myProfile = { display_name: displayName, avatar };
+  if (isIbnuzakiIdentity(displayName, currentUser?.email, avatar)) {
+    explorerPrefs.customAvatarOverride = avatar !== "preset:ibnuzaki";
+    saveExplorerPrefs(explorerPrefs);
+  }
   updateProfileUI();
 
   if (isDemo) {
@@ -3418,6 +3488,14 @@ function applyThemeById(themeId, persistLocal = true) {
 }
 
 async function selectAndSyncTheme(themeId) {
+  if (isExplorerModeActive()) {
+    explorerPrefs.themeOverride = themeId !== "peta-ekspedisi";
+    saveExplorerPrefs(explorerPrefs);
+  }
+  if (themeId === "peta-ekspedisi" && stickerCfg.mode !== "off") {
+    stickerCfg.mode = "auto";
+    saveStickerCfg();
+  }
   applyThemeById(themeId, true);
   renderSettingsModalUI();
   if ((currentUser || isDemo) && typeof renderGoalsAndWishlist === "function") {
@@ -3516,10 +3594,14 @@ function enterApp(user, demo = false, playCurtain = false) {
       explorerPrefs = loadExplorerPrefs();
       const hasMetaTheme =
         user.user_metadata?.theme_id_v10 && TURKISH_THEMES.some((t) => t.id === user.user_metadata.theme_id_v10);
-      if (hasMetaTheme) {
+      if (explorerPrefs.enabled && !explorerPrefs.themeOverride) {
+        if (stickerCfg.mode !== "off") {
+          stickerCfg.mode = "auto";
+          saveStickerCfg();
+        }
+        applyThemeById("peta-ekspedisi", true);
+      } else if (hasMetaTheme) {
         applyThemeById(user.user_metadata.theme_id_v10, true);
-      } else if (explorerPrefs.enabled) {
-        applyThemeById("peta-ekspedisi", false);
       }
       syncExplorerModeUI();
       profilesMap[user.id] = { ...myProfile };
@@ -4945,18 +5027,20 @@ function resolveCurtainPreviewIdentity(user, demo) {
   const rawName = (user?.email || "Keluarga").split("@")[0];
   const fallbackName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
   const cachedProf = loadLocalProfileCache(user?.id);
-  const displayName = user?.user_metadata?.display_name || cachedProf?.display_name || fallbackName;
-  const avatar = resolveEffectiveAvatar(
+  const rawDisplayName = user?.user_metadata?.display_name || cachedProf?.display_name || fallbackName;
+  const displayName = formatCleanDisplayName(rawDisplayName, user?.email);
+  const rawAvatar = resolveEffectiveAvatar(
     user?.user_metadata?.avatar || cachedProf?.avatar,
-    displayName,
+    rawDisplayName,
     user?.email
   );
-  const isExplorer = isIbnuzakiIdentity(displayName, user?.email, avatar);
+  const isExplorer = isIbnuzakiIdentity(rawDisplayName, user?.email, rawAvatar);
+  const avatar = isExplorer ? "preset:ibnuzaki" : rawAvatar;
   const metaTheme =
     user?.user_metadata?.theme_id_v10 && TURKISH_THEMES.some((t) => t.id === user.user_metadata.theme_id_v10)
       ? user.user_metadata.theme_id_v10
       : "";
-  const themeId = metaTheme || (isExplorer ? "peta-ekspedisi" : currentThemeId);
+  const themeId = isExplorer ? "peta-ekspedisi" : (metaTheme || currentThemeId);
 
   return { displayName, avatar, themeId, isExplorer: isExplorer || themeId === "peta-ekspedisi" };
 }
@@ -5177,7 +5261,12 @@ function initV19Interactive3D() {
   if (expModeCb) {
     expModeCb.addEventListener("change", () => {
       explorerPrefs.enabled = expModeCb.checked;
+      explorerPrefs.themeOverride = false;
       saveExplorerPrefs(explorerPrefs);
+      if (explorerPrefs.enabled && stickerCfg.mode !== "off") {
+        stickerCfg.mode = "auto";
+        saveStickerCfg();
+      }
       if (explorerPrefs.enabled && currentThemeId !== "peta-ekspedisi") {
         selectAndSyncTheme("peta-ekspedisi");
       } else if (!explorerPrefs.enabled && currentThemeId === "peta-ekspedisi") {
