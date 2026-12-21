@@ -3894,7 +3894,18 @@ function exitApp() {
 // === PWA SERVICE WORKER & INSTALL BUTTON ===
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    let swRefreshed = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (swRefreshed) return;
+      swRefreshed = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker
+      .register("./sw.js?v=25", { updateViaCache: "none" })
+      .then((reg) => {
+        if (reg && typeof reg.update === "function") reg.update().catch(() => {});
+      })
+      .catch(() => {});
   });
 }
 
