@@ -1,18 +1,18 @@
-const CACHE_NAME = "sabtikafamily-v24-1-shell";
+const CACHE_NAME = "sabtikafamily-v25-shell";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json?v=24.1",
-  "./assets/style.css?v=24.1",
-  "./assets/app.js?v=24.1",
+  "./manifest.json?v=25",
+  "./assets/style.css?v=25",
+  "./assets/app.js?v=25",
   "./assets/config.js",
-  "./assets/favicon.ico?v=24",
-  "./assets/favicon.svg?v=24",
-  "./assets/icon-192.png?v=24",
+  "./assets/favicon.ico?v=25",
+  "./assets/favicon.svg?v=25",
+  "./assets/icon-192.png?v=25",
   "./assets/icon-512.png?v=15",
   "./assets/icon-192-maskable.png?v=15",
   "./assets/icon-512-maskable.png?v=15",
-  "./assets/apple-touch-icon.png?v=24",
+  "./assets/apple-touch-icon.png?v=25",
   "./assets/login-bg.jpg",
   "./assets/avatars/ayah.jpg",
   "./assets/avatars/mamah.jpg",
@@ -37,7 +37,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first hanya untuk aset statis lokal; JANGAN PERNAH cache request Supabase / signed URL
+// Network-first anti-cache-nyangkut untuk aset statis lokal; JANGAN PERNAH cache request Supabase / signed URL
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -45,8 +45,15 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.search.includes("token=") || url.pathname.includes("/auth/") || url.pathname.includes("/rest/")) return;
 
+  const isCodeAsset =
+    req.mode === "navigate" ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js");
+
   event.respondWith(
-    fetch(req)
+    fetch(isCodeAsset ? new Request(req, { cache: "no-cache" }) : req)
       .then((res) => {
         if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
